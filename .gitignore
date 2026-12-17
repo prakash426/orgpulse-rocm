@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.sf/
+.sfdx/
+*.key
+*.pem
+id_ed25519*
+local_orgs/
+*.log
+benchmarks/raw_private/
