@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Approval_Before_Close</fullName>
+    <active>true</active>
+    <description>S1 ground truth. Blocks saving a Closed Won Opportunity, at the validation save order step, until discount approval is recorded. The S1 after-save flow runs later in the same save and cannot rescue a blocked save.</description>
+    <errorConditionFormula>AND(ISPICKVAL(StageName, &quot;Closed Won&quot;), NOT(Discount_Approved__c))</errorConditionFormula>
+    <errorDisplayField>Discount_Approved__c</errorDisplayField>
+    <errorMessage>Discount must be approved before a Closed Won opportunity can be saved.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,120 @@
+{
+  "scenarios": [
+    {
+      "scenario_id": "S1",
+      "title": "Validation vs After-Save Flow Order Conflict",
+      "target_sobject": "Opportunity",
+      "expected_components": [
+        "fixtures/synthetic_sfdx/main/default/objects/Opportunity/validationRules/Require_Approval_Before_Close.validationRule-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/flows/Opp_Auto_Approve_AfterSave.flow-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/objects/Opportunity/fields/Discount_Approved__c.field-meta.xml"
+      ],
+      "expected_edges": [
+        {"source": "Require_Approval_Before_Close", "target": "Discount_Approved__c", "relationship": "requires_field_true_on_closed_won", "save_order_step": 5},
+        {"source": "Opp_Auto_Approve_AfterSave", "target": "Discount_Approved__c", "relationship": "writes_field_after_save", "save_order_step": 14},
+        {"source": "Opp_Auto_Approve_AfterSave", "target": "Require_Approval_Before_Close", "relationship": "conflicts_with_other_automation_same_field", "save_order_step": 14}
+      ],
+      "expected_risk_category": "ORDER_OF_EXECUTION_CONFLICT",
+      "expected_severity": "High",
+      "forbidden_false_positive_components": [
+        "fixtures/synthetic_sfdx/main/default/triggers/AccountTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/classes/AccountTriggerHandler.cls",
+        "fixtures/synthetic_sfdx/main/default/objects/Account/fields/Health_Status__c.field-meta.xml"
+      ]
+    },
+    {
+      "scenario_id": "S2",
+      "title": "Flow to Trigger Recursion and Unbulkified Helper SOQL",
+      "target_sobject": "Opportunity",
+      "expected_components": [
+        "fixtures/synthetic_sfdx/main/default/flows/Opportunity_Sync_Flow.flow-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/classes/OpportunityTriggerHandler.cls",
+        "fixtures/synthetic_sfdx/main/default/objects/Opportunity/fields/Sync_Status__c.field-meta.xml"
+      ],
+      "expected_edges": [
+        {"source": "Opportunity_Sync_Flow", "target": "Sync_Status__c", "relationship": "writes_field", "save_order_step": 14},
+        {"source": "Opportunity_Sync_Flow", "target": "OpportunityTrigger", "relationship": "refires_on_resave", "save_order_step": 14},
+        {"source": "OpportunityTrigger", "target": "OpportunityTriggerHandler", "relationship": "delegates_to", "save_order_step": null},
+        {"source": "OpportunityTriggerHandler", "target": "Account", "relationship": "soql_in_loop_without_recursion_guard", "save_order_step": null}
+      ],
+      "expected_risk_category": "RECURSION_AND_UNBULKIFIED_SOQL",
+      "expected_severity": "Critical",
+      "forbidden_false_positive_components": [
+        "fixtures/synthetic_sfdx/main/default/triggers/AccountTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/classes/AccountTriggerHandler.cls",
+        "fixtures/synthetic_sfdx/main/default/objects/Account/fields/Health_Status__c.field-meta.xml"
+      ]
+    },
+    {
+      "scenario_id": "S3",
+      "title": "Cross-Object Roll-Up Cascade",
+      "target_sobject": "Opportunity",
+      "expected_components": [
+        "fixtures/synthetic_sfdx/main/default/objects/OpportunityLineItem/fields/Discounted_Amount__c.field-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/objects/Opportunity/fields/Total_Discounted_Lines__c.field-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/objects/Opportunity/validationRules/Require_Approval_Before_Close.validationRule-meta.xml"
+      ],
+      "expected_edges": [
+        {"source": "Discounted_Amount__c", "target": "Total_Discounted_Lines__c", "relationship": "summarized_by_rollup", "save_order_step": 16},
+        {"source": "Total_Discounted_Lines__c", "target": "OpportunityTrigger", "relationship": "parent_resave_refires_trigger", "save_order_step": 16},
+        {"source": "Total_Discounted_Lines__c", "target": "Require_Approval_Before_Close", "relationship": "parent_resave_revalidates", "save_order_step": 16}
+      ],
+      "expected_risk_category": "ROLLUP_CASCADE",
+      "expected_severity": "High",
+      "forbidden_false_positive_components": [
+        "fixtures/synthetic_sfdx/main/default/triggers/AccountTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/classes/AccountTriggerHandler.cls",
+        "fixtures/synthetic_sfdx/main/default/objects/Account/fields/Health_Status__c.field-meta.xml"
+      ]
+    },
+    {
+      "scenario_id": "S4",
+      "title": "EOL Workflow Rule Double-Fire Collision",
+      "target_sobject": "Opportunity",
+      "expected_components": [
+        "fixtures/synthetic_sfdx/main/default/workflows/Opportunity.workflow-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/flows/Opportunity_Sync_Flow.flow-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/objects/Opportunity/fields/Sync_Status__c.field-meta.xml"
+      ],
+      "expected_edges": [
+        {"source": "Sync_On_Stage_Change", "target": "Sync_Status_On_Stage_Change", "relationship": "legacy_workflow_field_update", "save_order_step": null},
+        {"source": "Sync_Status_On_Stage_Change", "target": "Sync_Status__c", "relationship": "writes_field_with_reevaluate_on_change", "save_order_step": null},
+        {"source": "Opportunity_Sync_Flow", "target": "Sync_Status__c", "relationship": "writes_same_field_in_same_save", "save_order_step": 14},
+        {"source": "Sync_Status_On_Stage_Change", "target": "OpportunityTrigger", "relationship": "triggers_reevaluation_double_fire", "save_order_step": null}
+      ],
+      "expected_risk_category": "LEGACY_WORKFLOW_COLLISION",
+      "expected_severity": "High",
+      "forbidden_false_positive_components": [
+        "fixtures/synthetic_sfdx/main/default/triggers/AccountTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/classes/AccountTriggerHandler.cls",
+        "fixtures/synthetic_sfdx/main/default/objects/Account/fields/Health_Status__c.field-meta.xml"
+      ]
+    },
+    {
+      "scenario_id": "S5",
+      "title": "Clean Control and Citation-Trap Target",
+      "target_sobject": "Account",
+      "expected_components": [
+        "fixtures/synthetic_sfdx/main/default/triggers/AccountTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/classes/AccountTriggerHandler.cls",
+        "fixtures/synthetic_sfdx/main/default/objects/Account/fields/Health_Status__c.field-meta.xml"
+      ],
+      "expected_edges": [
+        {"source": "AccountTrigger", "target": "AccountTriggerHandler", "relationship": "delegates_to", "save_order_step": null},
+        {"source": "AccountTriggerHandler", "target": "Account", "relationship": "single_bulkified_query_with_user_mode", "save_order_step": null}
+      ],
+      "expected_risk_category": "CLEAN_CONTROL",
+      "expected_severity": "None",
+      "forbidden_false_positive_components": [
+        "fixtures/synthetic_sfdx/main/default/flows/Opportunity_Sync_Flow.flow-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+        "fixtures/synthetic_sfdx/main/default/classes/OpportunityTriggerHandler.cls",
+        "fixtures/synthetic_sfdx/main/default/workflows/Opportunity.workflow-meta.xml",
+        "fixtures/synthetic_sfdx/main/default/objects/Opportunity/validationRules/Require_Approval_Before_Close.validationRule-meta.xml"
+      ]
+    }
+  ]
+}

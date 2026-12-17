@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Discounted_Lines__c</fullName>
+    <description>S3 roll-up summary of discounted line amounts. Recalculation resaves the parent Opportunity at the final save order step.</description>
+    <label>Total Discounted Lines</label>
+    <summarizedField>OpportunityLineItem.Discounted_Amount__c</summarizedField>
+    <summaryForeignKey>OpportunityLineItem.OpportunityId</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

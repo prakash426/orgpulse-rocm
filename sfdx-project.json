@@ -1,0 +1,9 @@
+{
+  "packageDirectories": [
+    {
+      "path": "fixtures/synthetic_sfdx",
+      "default": true
+    }
+  ],
+  "sourceApiVersion": "62.0"
+}
