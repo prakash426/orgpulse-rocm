@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 128" width="1000" height="128" role="img" aria-label="OrgPulse parser terminal typing animation">
+  <title>Terminal: parse synthetic fixture, run static rules, verify quotes</title>
+  <defs>
+    <clipPath id="clip1"><rect x="24" y="30" width="760" height="24"><animate attributeName="width" values="0;760;760" keyTimes="0;0.2;1" dur="8s" repeatCount="indefinite"/></rect></clipPath>
+    <clipPath id="clip2"><rect x="24" y="60" width="760" height="24"><animate attributeName="width" values="0;760;760" keyTimes="0;0.2;1" dur="8s" begin="2s" repeatCount="indefinite"/></rect></clipPath>
+    <clipPath id="clip3"><rect x="24" y="90" width="760" height="24"><animate attributeName="width" values="0;760;760" keyTimes="0;0.2;1" dur="8s" begin="4s" repeatCount="indefinite"/></rect></clipPath>
+  </defs>
+  <rect x="0" y="0" width="1000" height="128" rx="14" fill="#050d16" stroke="#134e4a" stroke-width="2"/>
+  <circle cx="28" cy="18" r="5" fill="#f87171"/>
+  <circle cx="48" cy="18" r="5" fill="#fbbf24"/>
+  <circle cx="68" cy="18" r="5" fill="#34d399"/>
+  <text x="88" y="22" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#5b7a8c">orgpulse — deterministic engine</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17">
+    <text x="24" y="48" fill="#a7f3d0" clip-path="url(#clip1)">&gt; parse_sfdx_directory(synthetic) -&gt; 13 components OK</text>
+    <text x="24" y="78" fill="#67e8f9" clip-path="url(#clip2)">&gt; run_static_rules -&gt; DET-001 CRITICAL · DET-003 HIGH</text>
+    <text x="24" y="108" fill="#fde68a" clip-path="url(#clip3)">&gt; every exact_quote in raw_text: True</text>
+  </g>
+</svg>
