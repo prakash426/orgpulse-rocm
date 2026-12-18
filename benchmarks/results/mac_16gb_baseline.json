@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-18T18:14:06.862060+00:00",
+  "scope": "Local 16 GB Mac baseline at $0 cloud GPU cost. Step A script scripts/run_scaling_eval.py presence is recorded at runtime; this bench is independent of it and adds no core changes.",
+  "step_a_run_scaling_eval_present": false,
+  "device": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "total_ram_gb": 17.18,
+    "note": "Apple MacBook Air M4, 16 GB unified memory (shared CPU/GPU)."
+  },
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "model": "llama3.1:latest",
+  "timeout_s": 120.0,
+  "ollama_model_info": {
+    "name": "llama3.1:latest",
+    "size_bytes": 4920753328,
+    "size_gb": 4.92,
+    "parameter_size": "8.0B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 131072,
+    "family": "llama"
+  },
+  "opportunity_combined": {
+    "target_sobject": "Opportunity",
+    "approx_prompt_tokens": 4274,
+    "approx_prompt_chars": 17097,
+    "cold_start_included": true,
+    "schema_valid": true,
+    "schema_error": null,
+    "finding_count": 0,
+    "verdict_counts": {},
+    "quote_match_counts": {},
+    "error": null,
+    "latency_s": 20.18,
+    "prompt_tokens": 2050,
+    "completion_tokens": 22,
+    "total_tokens": 2072,
+    "decode_tok_per_s": 1.09,
+    "raw_content_excerpt": "{ \"target_sobject\" : \"Opportunity\", \"findings\" : []}"
+  },
+  "test_32k_context": {
+    "approx_prompt_tokens_sent": 32788,
+    "prompt_chars": 131154,
+    "num_ctx_requested": 32768,
+    "truncated_suspected": true,
+    "error": null,
+    "latency_s": 12.814,
+    "prompt_tokens_reported": 2050,
+    "completion_tokens": 2,
+    "total_tokens": 2052,
+    "prefill_tok_per_s": 159.98,
+    "decode_tok_per_s": 0.16,
+    "response_excerpt": "OK"
+  },
+  "models_that_cannot_load_on_16gb": [
+    {
+      "model": "Qwen/Qwen3-Coder-30B-A3B-Instruct (BF16)",
+      "parameters_b": 30.5,
+      "weights_gb": 61.0,
+      "weights_multiple_of_local_ram": 3.55,
+      "fits_local_ram": false,
+      "reason": "BF16 weights alone (30.5B params x 2 bytes = 61.0 GB) are 3.55x the 17.18 GB unified memory, before KV cache, activations, and runtime overhead. Unified memory is shared by CPU, GPU, and macOS, so usable room is smaller still. Load would fail or thrash to swap."
+    },
+    {
+      "model": "Qwen3-Coder-Next (FP8 checkpoint)",
+      "reported_checkpoint_gb": 80.3,
+      "weights_multiple_of_local_ram": 4.67,
+      "fits_local_ram": false,
+      "reason": "The FP8 checkpoint artifact is reported at 80.3 GB, about 4.67x the 17.18 GB unified memory, before KV cache and runtime overhead. Same unified-memory sharing constraint as BF16 applies. Load would fail or thrash to swap."
+    }
+  ]
+}
