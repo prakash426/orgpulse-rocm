@@ -1,0 +1,320 @@
+{
+  "training": {
+    "runtime_s": 5406,
+    "epochs": 2,
+    "examples": 1613,
+    "train_loss_avg": 0.02225,
+    "trainable_params": 994836480,
+    "total_params": 31526959104,
+    "adapter_dir_on_mac": "/tmp/orgpulse-lora-adapter (not committed; 3.7 GB)"
+  },
+  "serving_note": "vLLM 0.27.1 fused-MoE LoRA loading asserts on PEFT expert weights (set_lora list assertion); adapter evaluated via Transformers generate on MI300X instead. Base comparison also via Transformers generate (unconstrained), unlike the earlier vLLM json_schema-constrained run where base schema validity was 100%.",
+  "adapter_all_prompts": {
+    "synthetic": {
+      "prompts": 6,
+      "parse_ok": 6,
+      "findings": 16,
+      "verdicts": {
+        "VERIFIED": 16
+      }
+    },
+    "heldout": {
+      "prompts": 4,
+      "parse_ok": 4,
+      "findings": 5,
+      "verdicts": {
+        "VERIFIED": 5
+      }
+    }
+  },
+  "adapter_details": [
+    {
+      "id": "S1_llm_only",
+      "group": "synthetic",
+      "target_sobject": "Opportunity",
+      "parse_ok": true,
+      "finding_count": 3,
+      "verdict_counts": {
+        "VERIFIED": 3
+      },
+      "categories": [
+        "RECURSION",
+        "GOVERNOR_LIMIT",
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH",
+        "HIGH",
+        "HIGH"
+      ],
+      "latency_s": 159.78,
+      "completion_tokens": 568
+    },
+    {
+      "id": "S1_combined",
+      "parse_ok": false,
+      "error": "1 validation error for OrgPulseAuditResponse\nfindings.3.category\n  Input should be 'ORDER_OF_EXECUTION', 'GOVERNOR_LIMIT', 'ROLLUP_CASCADE', 'EOL_AUTOMATION', '"
+    },
+    {
+      "id": "S2_llm_only",
+      "group": "synthetic",
+      "target_sobject": "Opportunity",
+      "parse_ok": true,
+      "finding_count": 3,
+      "verdict_counts": {
+        "VERIFIED": 3
+      },
+      "categories": [
+        "RECURSION",
+        "GOVERNOR_LIMIT",
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH",
+        "HIGH",
+        "HIGH"
+      ],
+      "latency_s": 149.47,
+      "completion_tokens": 568
+    },
+    {
+      "id": "S2_combined",
+      "parse_ok": false,
+      "error": "1 validation error for OrgPulseAuditResponse\nfindings.3.category\n  Input should be 'ORDER_OF_EXECUTION', 'GOVERNOR_LIMIT', 'ROLLUP_CASCADE', 'EOL_AUTOMATION', '"
+    },
+    {
+      "id": "S3_llm_only",
+      "group": "synthetic",
+      "target_sobject": "Opportunity",
+      "parse_ok": true,
+      "finding_count": 3,
+      "verdict_counts": {
+        "VERIFIED": 3
+      },
+      "categories": [
+        "RECURSION",
+        "GOVERNOR_LIMIT",
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH",
+        "HIGH",
+        "HIGH"
+      ],
+      "latency_s": 149.4,
+      "completion_tokens": 568
+    },
+    {
+      "id": "S3_combined",
+      "parse_ok": false,
+      "error": "1 validation error for OrgPulseAuditResponse\nfindings.3.category\n  Input should be 'ORDER_OF_EXECUTION', 'GOVERNOR_LIMIT', 'ROLLUP_CASCADE', 'EOL_AUTOMATION', '"
+    },
+    {
+      "id": "S4_llm_only",
+      "group": "synthetic",
+      "target_sobject": "Opportunity",
+      "parse_ok": true,
+      "finding_count": 3,
+      "verdict_counts": {
+        "VERIFIED": 3
+      },
+      "categories": [
+        "RECURSION",
+        "GOVERNOR_LIMIT",
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH",
+        "HIGH",
+        "HIGH"
+      ],
+      "latency_s": 149.4,
+      "completion_tokens": 568
+    },
+    {
+      "id": "S4_combined",
+      "parse_ok": false,
+      "error": "1 validation error for OrgPulseAuditResponse\nfindings.3.category\n  Input should be 'ORDER_OF_EXECUTION', 'GOVERNOR_LIMIT', 'ROLLUP_CASCADE', 'EOL_AUTOMATION', '"
+    },
+    {
+      "id": "S5_llm_only",
+      "group": "synthetic",
+      "target_sobject": "Account",
+      "parse_ok": true,
+      "finding_count": 1,
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "categories": [
+        "OTHER"
+      ],
+      "severities": [
+        "MEDIUM"
+      ],
+      "latency_s": 55.76,
+      "completion_tokens": 216
+    },
+    {
+      "id": "S5_combined",
+      "group": "synthetic",
+      "target_sobject": "Account",
+      "parse_ok": true,
+      "finding_count": 3,
+      "verdict_counts": {
+        "VERIFIED": 3
+      },
+      "categories": [
+        "RECURSION",
+        "GOVERNOR_LIMIT",
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH",
+        "CRITICAL",
+        "HIGH"
+      ],
+      "latency_s": 146.76,
+      "completion_tokens": 565
+    },
+    {
+      "id": "heldout_trailheadapps__apex-recipes_Log__e",
+      "group": "heldout",
+      "target_sobject": "Log__e",
+      "parse_ok": true,
+      "finding_count": 2,
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "categories": [
+        "RECURSION",
+        "GOVERNOR_LIMIT"
+      ],
+      "severities": [
+        "HIGH",
+        "CRITICAL"
+      ],
+      "latency_s": 103.11,
+      "completion_tokens": 396
+    },
+    {
+      "id": "heldout_trailheadapps__apex-recipes_Event_Recipes_Demo__e",
+      "group": "heldout",
+      "target_sobject": "Event_Recipes_Demo__e",
+      "parse_ok": true,
+      "finding_count": 1,
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "categories": [
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH"
+      ],
+      "latency_s": 55.59,
+      "completion_tokens": 213
+    },
+    {
+      "id": "heldout_SFDO-Community__declarative-lookup-rollup-summaries_QALookupParent__c",
+      "group": "heldout",
+      "target_sobject": "QALookupParent__c",
+      "parse_ok": true,
+      "finding_count": 1,
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "categories": [
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH"
+      ],
+      "latency_s": 61.57,
+      "completion_tokens": 222
+    },
+    {
+      "id": "heldout_SFDO-Community__declarative-lookup-rollup-summaries_QALookupChild__c",
+      "group": "heldout",
+      "target_sobject": "QALookupChild__c",
+      "parse_ok": true,
+      "finding_count": 1,
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "categories": [
+        "RECURSION"
+      ],
+      "severities": [
+        "HIGH"
+      ],
+      "latency_s": 58.58,
+      "completion_tokens": 222
+    }
+  ],
+  "base_subset": {},
+  "base_details": [
+    {
+      "id": "S1_combined",
+      "parse_ok": false,
+      "error": "46 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2024-05-21...igger double-firing.'}]}, "
+    },
+    {
+      "id": "S2_combined",
+      "parse_ok": false,
+      "error": "46 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2024-05-21...igger double-firing.'}]}, "
+    },
+    {
+      "id": "S3_combined",
+      "parse_ok": false,
+      "error": "46 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2024-05-21...igger double-firing.'}]}, "
+    },
+    {
+      "id": "S4_combined",
+      "parse_ok": false,
+      "error": "46 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2024-05-21...igger double-firing.'}]}, "
+    },
+    {
+      "id": "S5_combined",
+      "parse_ok": false,
+      "error": "29 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2023-09-20...recursive execution.'}]}, "
+    },
+    {
+      "id": "heldout_trailheadapps__apex-recipes_Log__e",
+      "parse_ok": false,
+      "error": "29 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2023-04-18...ex:LogTriggerHandler'}]}, "
+    },
+    {
+      "id": "heldout_trailheadapps__apex-recipes_Event_Recipes_Demo__e",
+      "parse_ok": false,
+      "error": "11 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'findings': [{'id': 'DET...ERRED_DML_OR_QUERY'}]}}}, "
+    },
+    {
+      "id": "heldout_SFDO-Community__declarative-lookup-rollup-summaries_QALookupParent__c",
+      "parse_ok": false,
+      "error": "9 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2023-04-18...tended to be active.\"}]}, i"
+    },
+    {
+      "id": "heldout_SFDO-Community__declarative-lookup-rollup-summaries_QALookupChild__c",
+      "parse_ok": false,
+      "error": "11 validation errors for OrgPulseAuditResponse\ntarget_sobject\n  Field required [type=missing, input_value={'auditTime': '2023-04-18...QALookupChildTrigger'}]}, "
+    }
+  ],
+  "overlap_ids": [
+    "S1_combined",
+    "S2_combined",
+    "S3_combined",
+    "S4_combined",
+    "S5_combined",
+    "heldout_SFDO-Community__declarative-lookup-rollup-summaries_QALookupChild__c",
+    "heldout_SFDO-Community__declarative-lookup-rollup-summaries_QALookupParent__c",
+    "heldout_trailheadapps__apex-recipes_Event_Recipes_Demo__e",
+    "heldout_trailheadapps__apex-recipes_Log__e"
+  ],
+  "caveats": [
+    "Synthetic fixture slices were part of training data (in-distribution); heldout prompts from apex-recipes and declarative-lookup-rollup-summaries were not trained on.",
+    "Training prompts withheld the deterministic findings section; eval combined prompts include it (distribution mismatch).",
+    "HF generation is unconstrained: base 0/9 parse reflects missing schema training, not base incapability under constrained decoding.",
+    "Adapter S5 combined still emits 3 findings (clean-control false positives not fixed).",
+    "Adapter synthetic combined S1-S4 fail validation on invented category PERFORMANCE in finding 4."
+  ]
+}
