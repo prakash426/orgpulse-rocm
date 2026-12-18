@@ -1,0 +1,407 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/synthetic_sfdx/main/default/classes/AccountTriggerHandler.cls",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Apex:AccountTriggerHandler"
+    },
+    {
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/synthetic_sfdx/main/default/classes/OpportunityTriggerHandler.cls",
+      "save_order_steps": [],
+      "finding_count": 2,
+      "max_severity": "CRITICAL",
+      "id": "Apex:OpportunityTriggerHandler"
+    },
+    {
+      "kind": "ObjectField",
+      "sobject": "Account",
+      "file_path": "fixtures/synthetic_sfdx/main/default/objects/Account/fields/Health_Status__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Field:Account.Health_Status__c"
+    },
+    {
+      "kind": "ObjectField",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/objects/Opportunity/fields/Discount_Approved__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Field:Opportunity.Discount_Approved__c"
+    },
+    {
+      "kind": "ObjectField",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/objects/Opportunity/fields/Sync_Status__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Field:Opportunity.Sync_Status__c"
+    },
+    {
+      "kind": "RollUpSummary",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/objects/Opportunity/fields/Total_Discounted_Lines__c.field-meta.xml",
+      "save_order_steps": [
+        16
+      ],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "RollUpSummary:Opportunity.Total_Discounted_Lines__c"
+    },
+    {
+      "kind": "ObjectField",
+      "sobject": "OpportunityLineItem",
+      "file_path": "fixtures/synthetic_sfdx/main/default/objects/OpportunityLineItem/fields/Discounted_Amount__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Field:OpportunityLineItem.Discounted_Amount__c"
+    },
+    {
+      "kind": "Flow",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/flows/Opp_Auto_Approve_AfterSave.flow-meta.xml",
+      "save_order_steps": [
+        14
+      ],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Flow:Opp_Auto_Approve_AfterSave"
+    },
+    {
+      "kind": "Flow",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/flows/Opportunity_Sync_Flow.flow-meta.xml",
+      "save_order_steps": [
+        14
+      ],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Flow:Opportunity_Sync_Flow"
+    },
+    {
+      "kind": "Trigger",
+      "sobject": "Account",
+      "file_path": "fixtures/synthetic_sfdx/main/default/triggers/AccountTrigger.trigger",
+      "save_order_steps": [
+        4
+      ],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "Trigger:AccountTrigger"
+    },
+    {
+      "kind": "Trigger",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+      "save_order_steps": [
+        8
+      ],
+      "finding_count": 1,
+      "max_severity": "HIGH",
+      "id": "Trigger:OpportunityTrigger"
+    },
+    {
+      "kind": "ValidationRule",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/objects/Opportunity/validationRules/Require_Approval_Before_Close.validationRule-meta.xml",
+      "save_order_steps": [
+        5
+      ],
+      "finding_count": 0,
+      "max_severity": null,
+      "id": "ValidationRule:Opportunity.Require_Approval_Before_Close"
+    },
+    {
+      "kind": "WorkflowRule",
+      "sobject": "Opportunity",
+      "file_path": "fixtures/synthetic_sfdx/main/default/workflows/Opportunity.workflow-meta.xml",
+      "save_order_steps": [
+        10
+      ],
+      "finding_count": 1,
+      "max_severity": "HIGH",
+      "id": "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+    },
+    {
+      "kind": "SObject",
+      "sobject": "Account",
+      "id": "SObject:Account"
+    },
+    {
+      "kind": "SObject",
+      "sobject": "Opportunity",
+      "id": "SObject:Opportunity"
+    },
+    {
+      "kind": "SObject",
+      "sobject": "OpportunityLineItem",
+      "id": "SObject:OpportunityLineItem"
+    }
+  ],
+  "links": [
+    {
+      "rel": "INFERRED_DML_OR_QUERY",
+      "confidence": "INFERRED",
+      "evidence": "Apex SOQL/DML context references Account; no explicit XML link",
+      "source": "Apex:AccountTriggerHandler",
+      "target": "SObject:Account"
+    },
+    {
+      "rel": "INFERRED_DML_OR_QUERY",
+      "confidence": "INFERRED",
+      "evidence": "Apex SOQL/DML context references Account; no explicit XML link",
+      "source": "Apex:OpportunityTriggerHandler",
+      "target": "SObject:Account"
+    },
+    {
+      "rel": "INFERRED_DML_OR_QUERY",
+      "confidence": "INFERRED",
+      "evidence": "Apex SOQL/DML context references Opportunity; no explicit XML link",
+      "source": "Apex:OpportunityTriggerHandler",
+      "target": "SObject:Opportunity"
+    },
+    {
+      "rel": "SUMMARIZES_CHILD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "<summarizedField>OpportunityLineItem.Discounted_Amount__c</summarizedField>",
+      "source": "RollUpSummary:Opportunity.Total_Discounted_Lines__c",
+      "target": "SObject:OpportunityLineItem"
+    },
+    {
+      "rel": "CASCADES_PARENT_SAVE",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "roll-up recalculation resaves Opportunity at step 16",
+      "source": "RollUpSummary:Opportunity.Total_Discounted_Lines__c",
+      "target": "SObject:Opportunity"
+    },
+    {
+      "rel": "UPDATES_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "write to $Record.Discount_Approved__c / <field>Discount_Approved__c</field>",
+      "source": "Flow:Opp_Auto_Approve_AfterSave",
+      "target": "Field:Opportunity.Discount_Approved__c"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [14] and [16]",
+      "source": "Flow:Opp_Auto_Approve_AfterSave",
+      "target": "RollUpSummary:Opportunity.Total_Discounted_Lines__c"
+    },
+    {
+      "rel": "UPDATES_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "write to $Record.Sync_Status__c / <field>Sync_Status__c</field>",
+      "source": "Flow:Opportunity_Sync_Flow",
+      "target": "Field:Opportunity.Sync_Status__c"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [14] and [16]",
+      "source": "Flow:Opportunity_Sync_Flow",
+      "target": "RollUpSummary:Opportunity.Total_Discounted_Lines__c"
+    },
+    {
+      "rel": "CALLS_APEX",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "direct call AccountTriggerHandler.(...) in Trigger source",
+      "source": "Trigger:AccountTrigger",
+      "target": "Apex:AccountTriggerHandler"
+    },
+    {
+      "rel": "CALLS_APEX",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "direct call OpportunityTriggerHandler.(...) in Trigger source",
+      "source": "Trigger:OpportunityTrigger",
+      "target": "Apex:OpportunityTriggerHandler"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [8] and [16]",
+      "source": "Trigger:OpportunityTrigger",
+      "target": "RollUpSummary:Opportunity.Total_Discounted_Lines__c"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [8] and [14]",
+      "source": "Trigger:OpportunityTrigger",
+      "target": "Flow:Opp_Auto_Approve_AfterSave"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [8] and [14]",
+      "source": "Trigger:OpportunityTrigger",
+      "target": "Flow:Opportunity_Sync_Flow"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [8] and [10]",
+      "source": "Trigger:OpportunityTrigger",
+      "target": "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+    },
+    {
+      "rel": "READS_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "formula identifier Discount_Approved__c in <errorConditionFormula>",
+      "source": "ValidationRule:Opportunity.Require_Approval_Before_Close",
+      "target": "Field:Opportunity.Discount_Approved__c"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [5] and [16]",
+      "source": "ValidationRule:Opportunity.Require_Approval_Before_Close",
+      "target": "RollUpSummary:Opportunity.Total_Discounted_Lines__c"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "shared field Discount_Approved__c on Opportunity across save steps [5] and [14]",
+      "source": "ValidationRule:Opportunity.Require_Approval_Before_Close",
+      "target": "Flow:Opp_Auto_Approve_AfterSave"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [5] and [14]",
+      "source": "ValidationRule:Opportunity.Require_Approval_Before_Close",
+      "target": "Flow:Opportunity_Sync_Flow"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [5] and [8]",
+      "source": "ValidationRule:Opportunity.Require_Approval_Before_Close",
+      "target": "Trigger:OpportunityTrigger"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [5] and [10]",
+      "source": "ValidationRule:Opportunity.Require_Approval_Before_Close",
+      "target": "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+    },
+    {
+      "rel": "UPDATES_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "<fieldUpdates><field>Sync_Status__c</field>",
+      "source": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+      "target": "Field:Opportunity.Sync_Status__c"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [10] and [16]",
+      "source": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+      "target": "RollUpSummary:Opportunity.Total_Discounted_Lines__c"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "INFERRED",
+      "evidence": "same-object pipeline coupling on Opportunity across save steps [10] and [14]",
+      "source": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+      "target": "Flow:Opp_Auto_Approve_AfterSave"
+    },
+    {
+      "rel": "SAVE_ORDER_INTERACTION",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "shared field Sync_Status__c on Opportunity across save steps [10] and [14]",
+      "source": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+      "target": "Flow:Opportunity_Sync_Flow"
+    },
+    {
+      "rel": "HAS_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "field Account.Health_Status__c declared on Account",
+      "source": "SObject:Account",
+      "target": "Field:Account.Health_Status__c"
+    },
+    {
+      "rel": "TRIGGERS_APEX",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "trigger declaration on Account",
+      "source": "SObject:Account",
+      "target": "Trigger:AccountTrigger"
+    },
+    {
+      "rel": "HAS_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "field Opportunity.Discount_Approved__c declared on Opportunity",
+      "source": "SObject:Opportunity",
+      "target": "Field:Opportunity.Discount_Approved__c"
+    },
+    {
+      "rel": "HAS_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "field Opportunity.Sync_Status__c declared on Opportunity",
+      "source": "SObject:Opportunity",
+      "target": "Field:Opportunity.Sync_Status__c"
+    },
+    {
+      "rel": "HAS_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "field Opportunity.Total_Discounted_Lines__c declared on Opportunity",
+      "source": "SObject:Opportunity",
+      "target": "RollUpSummary:Opportunity.Total_Discounted_Lines__c"
+    },
+    {
+      "rel": "TRIGGERS_FLOW",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "Flow <start><object>Opportunity</object> record-triggered",
+      "source": "SObject:Opportunity",
+      "target": "Flow:Opp_Auto_Approve_AfterSave"
+    },
+    {
+      "rel": "TRIGGERS_FLOW",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "Flow <start><object>Opportunity</object> record-triggered",
+      "source": "SObject:Opportunity",
+      "target": "Flow:Opportunity_Sync_Flow"
+    },
+    {
+      "rel": "TRIGGERS_APEX",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "trigger declaration on Opportunity",
+      "source": "SObject:Opportunity",
+      "target": "Trigger:OpportunityTrigger"
+    },
+    {
+      "rel": "VALIDATES",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "validation rule for Opportunity (<fullName>)",
+      "source": "SObject:Opportunity",
+      "target": "ValidationRule:Opportunity.Require_Approval_Before_Close"
+    },
+    {
+      "rel": "WORKFLOW_ON",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "workflow rules for Opportunity (<Workflow>)",
+      "source": "SObject:Opportunity",
+      "target": "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+    },
+    {
+      "rel": "HAS_FIELD",
+      "confidence": "STATIC_VERIFIED",
+      "evidence": "field OpportunityLineItem.Discounted_Amount__c declared on OpportunityLineItem",
+      "source": "SObject:OpportunityLineItem",
+      "target": "Field:OpportunityLineItem.Discounted_Amount__c"
+    }
+  ]
+}

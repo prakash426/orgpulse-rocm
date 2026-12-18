@@ -1,0 +1,1420 @@
+{
+  "generated_at": "2026-12-17T22:38:44.153236+00:00",
+  "source_root": "/Users/prakash/orgpulse-rocm/fixtures/oss_dreamhouse",
+  "component_count": 42,
+  "components_by_kind": {
+    "ApexClass": 9,
+    "Flow": 1,
+    "ObjectField": 32
+  },
+  "finding_count": 5,
+  "findings_by_rule": {
+    "DET-002": 5
+  },
+  "findings_by_severity": {
+    "HIGH": 5
+  },
+  "graph_stats": {
+    "node_count": 52,
+    "edge_count": 72,
+    "nodes_by_kind": {
+      "ApexClass": 9,
+      "Flow": 1,
+      "ObjectField": 32,
+      "SObject": 10
+    },
+    "edges_by_rel": {
+      "CALLS_APEX": 4,
+      "HAS_FIELD": 32,
+      "INFERRED_DML_OR_QUERY": 17,
+      "INVOKES_APEX": 1,
+      "LOOKUP_TO": 1,
+      "REFERENCES_OBJECT": 3,
+      "UPDATES_FIELD": 14
+    },
+    "edges_by_confidence": {
+      "INFERRED": 17,
+      "STATIC_VERIFIED": 55
+    },
+    "static_verified": 55,
+    "inferred": 17
+  },
+  "components": [
+    {
+      "component_id": "Apex:FileUtilities",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/FileUtilities.cls",
+      "save_order_steps": [],
+      "finding_count": 1,
+      "max_severity": "HIGH"
+    },
+    {
+      "component_id": "Apex:FileUtilitiesTest",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/FileUtilitiesTest.cls",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Apex:GeocodingService",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/GeocodingService.cls",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Apex:GeocodingServiceTest",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/GeocodingServiceTest.cls",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Apex:PagedResult",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/PagedResult.cls",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Apex:PropertyController",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/PropertyController.cls",
+      "save_order_steps": [],
+      "finding_count": 1,
+      "max_severity": "HIGH"
+    },
+    {
+      "component_id": "Apex:SampleDataController",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/SampleDataController.cls",
+      "save_order_steps": [],
+      "finding_count": 1,
+      "max_severity": "HIGH"
+    },
+    {
+      "component_id": "Apex:TestPropertyController",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/TestPropertyController.cls",
+      "save_order_steps": [],
+      "finding_count": 1,
+      "max_severity": "HIGH"
+    },
+    {
+      "component_id": "Apex:TestSampleDataController",
+      "kind": "ApexClass",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/classes/TestSampleDataController.cls",
+      "save_order_steps": [],
+      "finding_count": 1,
+      "max_severity": "HIGH"
+    },
+    {
+      "component_id": "Field:Broker__c.Broker_Id__c",
+      "kind": "ObjectField",
+      "sobject": "Broker__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Broker_Id__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Broker__c.Email__c",
+      "kind": "ObjectField",
+      "sobject": "Broker__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Email__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Broker__c.Mobile_Phone__c",
+      "kind": "ObjectField",
+      "sobject": "Broker__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Mobile_Phone__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Broker__c.Phone__c",
+      "kind": "ObjectField",
+      "sobject": "Broker__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Phone__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Broker__c.Picture_IMG__c",
+      "kind": "ObjectField",
+      "sobject": "Broker__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Picture_IMG__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Broker__c.Picture__c",
+      "kind": "ObjectField",
+      "sobject": "Broker__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Picture__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Broker__c.Title__c",
+      "kind": "ObjectField",
+      "sobject": "Broker__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Title__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Address__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Address__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Assessed_Value__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Assessed_Value__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Baths__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Baths__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Beds__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Beds__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Broker__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Broker__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.City__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/City__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Date_Agreement__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Agreement__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Date_Closed__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Closed__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Date_Contracted__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Contracted__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Date_Listed__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Listed__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Date_Pre_Market__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Pre_Market__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Days_On_Market__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Days_On_Market__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Description__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Description__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Location__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Location__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Picture_IMG__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Picture_IMG__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Picture__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Picture__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Price_Sold__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Price_Sold__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Price__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Price__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Record_Link__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Record_Link__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.State__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/State__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Status__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Status__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Tags__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Tags__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Thumbnail_IMG__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Thumbnail_IMG__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Thumbnail__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Thumbnail__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Field:Property__c.Zip__c",
+      "kind": "ObjectField",
+      "sobject": "Property__c",
+      "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Zip__c.field-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    },
+    {
+      "component_id": "Flow:Create_property",
+      "kind": "Flow",
+      "sobject": null,
+      "file_path": "fixtures/oss_dreamhouse/flows/Create_property.flow-meta.xml",
+      "save_order_steps": [],
+      "finding_count": 0,
+      "max_severity": null
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "DET-002:Apex:FileUtilities:1",
+      "rule_id": "DET-002",
+      "severity": "HIGH",
+      "component_id": "Apex:FileUtilities",
+      "file_path": "fixtures/oss_dreamhouse/classes/FileUtilities.cls",
+      "line_number": 1,
+      "exact_quote": "public with sharing class FileUtilities {",
+      "message": "Query or DML performing Apex class has no static Boolean recursion guard.",
+      "engine": "deterministic"
+    },
+    {
+      "finding_id": "DET-002:Apex:PropertyController:1",
+      "rule_id": "DET-002",
+      "severity": "HIGH",
+      "component_id": "Apex:PropertyController",
+      "file_path": "fixtures/oss_dreamhouse/classes/PropertyController.cls",
+      "line_number": 1,
+      "exact_quote": "public with sharing class PropertyController {",
+      "message": "Query or DML performing Apex class has no static Boolean recursion guard.",
+      "engine": "deterministic"
+    },
+    {
+      "finding_id": "DET-002:Apex:SampleDataController:1",
+      "rule_id": "DET-002",
+      "severity": "HIGH",
+      "component_id": "Apex:SampleDataController",
+      "file_path": "fixtures/oss_dreamhouse/classes/SampleDataController.cls",
+      "line_number": 1,
+      "exact_quote": "public with sharing class SampleDataController {",
+      "message": "Query or DML performing Apex class has no static Boolean recursion guard.",
+      "engine": "deterministic"
+    },
+    {
+      "finding_id": "DET-002:Apex:TestPropertyController:1",
+      "rule_id": "DET-002",
+      "severity": "HIGH",
+      "component_id": "Apex:TestPropertyController",
+      "file_path": "fixtures/oss_dreamhouse/classes/TestPropertyController.cls",
+      "line_number": 2,
+      "exact_quote": "private class TestPropertyController {",
+      "message": "Query or DML performing Apex class has no static Boolean recursion guard.",
+      "engine": "deterministic"
+    },
+    {
+      "finding_id": "DET-002:Apex:TestSampleDataController:1",
+      "rule_id": "DET-002",
+      "severity": "HIGH",
+      "component_id": "Apex:TestSampleDataController",
+      "file_path": "fixtures/oss_dreamhouse/classes/TestSampleDataController.cls",
+      "line_number": 2,
+      "exact_quote": "private class TestSampleDataController {",
+      "message": "Query or DML performing Apex class has no static Boolean recursion guard.",
+      "engine": "deterministic"
+    }
+  ],
+  "graph": {
+    "directed": true,
+    "multigraph": false,
+    "graph": {},
+    "nodes": [
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/FileUtilities.cls",
+        "save_order_steps": [],
+        "finding_count": 1,
+        "max_severity": "HIGH",
+        "id": "Apex:FileUtilities"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/FileUtilitiesTest.cls",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Apex:FileUtilitiesTest"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/GeocodingService.cls",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Apex:GeocodingService"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/GeocodingServiceTest.cls",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Apex:GeocodingServiceTest"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/PagedResult.cls",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Apex:PagedResult"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/PropertyController.cls",
+        "save_order_steps": [],
+        "finding_count": 1,
+        "max_severity": "HIGH",
+        "id": "Apex:PropertyController"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/SampleDataController.cls",
+        "save_order_steps": [],
+        "finding_count": 1,
+        "max_severity": "HIGH",
+        "id": "Apex:SampleDataController"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/TestPropertyController.cls",
+        "save_order_steps": [],
+        "finding_count": 1,
+        "max_severity": "HIGH",
+        "id": "Apex:TestPropertyController"
+      },
+      {
+        "kind": "ApexClass",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/classes/TestSampleDataController.cls",
+        "save_order_steps": [],
+        "finding_count": 1,
+        "max_severity": "HIGH",
+        "id": "Apex:TestSampleDataController"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Broker__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Broker_Id__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Broker__c.Broker_Id__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Broker__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Email__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Broker__c.Email__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Broker__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Mobile_Phone__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Broker__c.Mobile_Phone__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Broker__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Phone__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Broker__c.Phone__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Broker__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Picture_IMG__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Broker__c.Picture_IMG__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Broker__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Picture__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Broker__c.Picture__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Broker__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Broker__c/fields/Title__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Broker__c.Title__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Address__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Address__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Assessed_Value__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Assessed_Value__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Baths__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Baths__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Beds__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Beds__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Broker__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Broker__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/City__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.City__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Agreement__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Date_Agreement__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Closed__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Date_Closed__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Contracted__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Date_Contracted__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Listed__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Date_Listed__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Date_Pre_Market__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Date_Pre_Market__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Days_On_Market__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Days_On_Market__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Description__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Description__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Location__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Location__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Picture_IMG__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Picture_IMG__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Picture__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Picture__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Price_Sold__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Price_Sold__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Price__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Price__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Record_Link__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Record_Link__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/State__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.State__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Status__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Status__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Tags__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Tags__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Thumbnail_IMG__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Thumbnail_IMG__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Thumbnail__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Thumbnail__c"
+      },
+      {
+        "kind": "ObjectField",
+        "sobject": "Property__c",
+        "file_path": "fixtures/oss_dreamhouse/objects/Property__c/fields/Zip__c.field-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Field:Property__c.Zip__c"
+      },
+      {
+        "kind": "Flow",
+        "sobject": null,
+        "file_path": "fixtures/oss_dreamhouse/flows/Create_property.flow-meta.xml",
+        "save_order_steps": [],
+        "finding_count": 0,
+        "max_severity": null,
+        "id": "Flow:Create_property"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "ContentVersion",
+        "id": "SObject:ContentVersion"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "Property__c",
+        "id": "SObject:Property__c"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "ContentDocumentLink",
+        "id": "SObject:ContentDocumentLink"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "Case",
+        "id": "SObject:Case"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "Broker__c",
+        "id": "SObject:Broker__c"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "Contact",
+        "id": "SObject:Contact"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "StaticResource",
+        "id": "SObject:StaticResource"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "Profile",
+        "id": "SObject:Profile"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "PermissionSet",
+        "id": "SObject:PermissionSet"
+      },
+      {
+        "kind": "SObject",
+        "sobject": "ContentDocument",
+        "id": "SObject:ContentDocument"
+      }
+    ],
+    "links": [
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references ContentVersion; no explicit XML link",
+        "source": "Apex:FileUtilities",
+        "target": "SObject:ContentVersion"
+      },
+      {
+        "rel": "CALLS_APEX",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "direct call FileUtilities.(...) in ApexClass source",
+        "source": "Apex:FileUtilitiesTest",
+        "target": "Apex:FileUtilities"
+      },
+      {
+        "rel": "CALLS_APEX",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "direct call GeocodingService.(...) in ApexClass source",
+        "source": "Apex:GeocodingServiceTest",
+        "target": "Apex:GeocodingService"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Property__c; no explicit XML link",
+        "source": "Apex:PropertyController",
+        "target": "SObject:Property__c"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references ContentDocumentLink; no explicit XML link",
+        "source": "Apex:PropertyController",
+        "target": "SObject:ContentDocumentLink"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references ContentVersion; no explicit XML link",
+        "source": "Apex:PropertyController",
+        "target": "SObject:ContentVersion"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Case; no explicit XML link",
+        "source": "Apex:SampleDataController",
+        "target": "SObject:Case"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Property__c; no explicit XML link",
+        "source": "Apex:SampleDataController",
+        "target": "SObject:Property__c"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Broker__c; no explicit XML link",
+        "source": "Apex:SampleDataController",
+        "target": "SObject:Broker__c"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Contact; no explicit XML link",
+        "source": "Apex:SampleDataController",
+        "target": "SObject:Contact"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references StaticResource; no explicit XML link",
+        "source": "Apex:SampleDataController",
+        "target": "SObject:StaticResource"
+      },
+      {
+        "rel": "CALLS_APEX",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "direct call PropertyController.(...) in ApexClass source",
+        "source": "Apex:TestPropertyController",
+        "target": "Apex:PropertyController"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Profile; no explicit XML link",
+        "source": "Apex:TestPropertyController",
+        "target": "SObject:Profile"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references PermissionSet; no explicit XML link",
+        "source": "Apex:TestPropertyController",
+        "target": "SObject:PermissionSet"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references ContentDocument; no explicit XML link",
+        "source": "Apex:TestPropertyController",
+        "target": "SObject:ContentDocument"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Property__c; no explicit XML link",
+        "source": "Apex:TestPropertyController",
+        "target": "SObject:Property__c"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references ContentVersion; no explicit XML link",
+        "source": "Apex:TestPropertyController",
+        "target": "SObject:ContentVersion"
+      },
+      {
+        "rel": "CALLS_APEX",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "direct call SampleDataController.(...) in ApexClass source",
+        "source": "Apex:TestSampleDataController",
+        "target": "Apex:SampleDataController"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Property__c; no explicit XML link",
+        "source": "Apex:TestSampleDataController",
+        "target": "SObject:Property__c"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Broker__c; no explicit XML link",
+        "source": "Apex:TestSampleDataController",
+        "target": "SObject:Broker__c"
+      },
+      {
+        "rel": "INFERRED_DML_OR_QUERY",
+        "confidence": "INFERRED",
+        "evidence": "Apex SOQL/DML context references Contact; no explicit XML link",
+        "source": "Apex:TestSampleDataController",
+        "target": "SObject:Contact"
+      },
+      {
+        "rel": "LOOKUP_TO",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "<referenceTo>Broker__c</referenceTo>",
+        "source": "Field:Property__c.Broker__c",
+        "target": "SObject:Broker__c"
+      },
+      {
+        "rel": "INVOKES_APEX",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "<actionType>apex</actionType><actionName>GeocodingService</actionName>",
+        "source": "Flow:Create_property",
+        "target": "Apex:GeocodingService"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Picture__c / <field>Picture__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Picture__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Thumbnail__c / <field>Thumbnail__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Thumbnail__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Address__c / <field>Address__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Address__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Baths__c / <field>Baths__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Baths__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Beds__c / <field>Beds__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Beds__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Broker__c / <field>Broker__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Broker__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.City__c / <field>City__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.City__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Date_Listed__c / <field>Date_Listed__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Date_Listed__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Description__c / <field>Description__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Description__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Price__c / <field>Price__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Price__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.State__c / <field>State__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.State__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Status__c / <field>Status__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Status__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Tags__c / <field>Tags__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Tags__c"
+      },
+      {
+        "rel": "UPDATES_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "write to $Record.Zip__c / <field>Zip__c</field>",
+        "source": "Flow:Create_property",
+        "target": "Field:Property__c.Zip__c"
+      },
+      {
+        "rel": "REFERENCES_OBJECT",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "Flow references ContentVersion in record node <object>",
+        "source": "SObject:ContentVersion",
+        "target": "Flow:Create_property"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Address__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Address__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Assessed_Value__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Assessed_Value__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Baths__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Baths__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Beds__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Beds__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Broker__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Broker__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.City__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.City__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Date_Agreement__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Date_Agreement__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Date_Closed__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Date_Closed__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Date_Contracted__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Date_Contracted__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Date_Listed__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Date_Listed__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Date_Pre_Market__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Date_Pre_Market__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Days_On_Market__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Days_On_Market__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Description__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Description__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Location__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Location__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Picture_IMG__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Picture_IMG__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Picture__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Picture__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Price_Sold__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Price_Sold__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Price__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Price__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Record_Link__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Record_Link__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.State__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.State__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Status__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Status__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Tags__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Tags__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Thumbnail_IMG__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Thumbnail_IMG__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Thumbnail__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Thumbnail__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Property__c.Zip__c declared on Property__c",
+        "source": "SObject:Property__c",
+        "target": "Field:Property__c.Zip__c"
+      },
+      {
+        "rel": "REFERENCES_OBJECT",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "Flow references Property__c in record node <object>",
+        "source": "SObject:Property__c",
+        "target": "Flow:Create_property"
+      },
+      {
+        "rel": "REFERENCES_OBJECT",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "Flow references ContentDocumentLink in record node <object>",
+        "source": "SObject:ContentDocumentLink",
+        "target": "Flow:Create_property"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Broker__c.Broker_Id__c declared on Broker__c",
+        "source": "SObject:Broker__c",
+        "target": "Field:Broker__c.Broker_Id__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Broker__c.Email__c declared on Broker__c",
+        "source": "SObject:Broker__c",
+        "target": "Field:Broker__c.Email__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Broker__c.Mobile_Phone__c declared on Broker__c",
+        "source": "SObject:Broker__c",
+        "target": "Field:Broker__c.Mobile_Phone__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Broker__c.Phone__c declared on Broker__c",
+        "source": "SObject:Broker__c",
+        "target": "Field:Broker__c.Phone__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Broker__c.Picture_IMG__c declared on Broker__c",
+        "source": "SObject:Broker__c",
+        "target": "Field:Broker__c.Picture_IMG__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Broker__c.Picture__c declared on Broker__c",
+        "source": "SObject:Broker__c",
+        "target": "Field:Broker__c.Picture__c"
+      },
+      {
+        "rel": "HAS_FIELD",
+        "confidence": "STATIC_VERIFIED",
+        "evidence": "field Broker__c.Title__c declared on Broker__c",
+        "source": "SObject:Broker__c",
+        "target": "Field:Broker__c.Title__c"
+      }
+    ]
+  }
+}
