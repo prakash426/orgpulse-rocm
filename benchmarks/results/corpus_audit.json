@@ -1,0 +1,804 @@
+{
+  "generated_at": "2026-12-18T04:29:12.875877+00:00",
+  "workers": 16,
+  "slice_count": 13,
+  "wall_time_s": 20.99,
+  "prompt_tokens_total": 55610,
+  "completion_tokens_total": 7951,
+  "aggregate_completion_tok_per_s": 378.7,
+  "aggregate_total_tok_per_s": 3027.7,
+  "results": [
+    {
+      "repo": "dreamhouse-lwc",
+      "target_sobject": "Broker__c",
+      "approx_tokens": 8611,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:SampleDataController",
+            "Apex:TestSampleDataController"
+          ],
+          "dependency_path": [
+            "Apex:SampleDataController",
+            "Apex:TestSampleDataController"
+          ],
+          "potential_impact": "Recursive execution could lead to governor limit violations or system instability.",
+          "cited_component_id": "Apex:SampleDataController",
+          "exact_quote": "public with sharing class SampleDataController {",
+          "explanation": "The Apex class SampleDataController performs DML operations without a static Boolean recursion guard, which can lead to infinite recursion if invoked recursively. This is particularly dangerous in a data loading context where multiple operations might trigger each other.",
+          "suggested_remediation": "Implement a static Boolean variable to track whether the method is already executing to prevent recursive calls.",
+          "known_limitations": "This finding assumes that the class may be called recursively through other code paths that are not visible in the provided metadata slice."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:SampleDataController",
+            "Apex:TestSampleDataController"
+          ],
+          "dependency_path": [
+            "Apex:SampleDataController",
+            "Apex:TestSampleDataController"
+          ],
+          "potential_impact": "Recursive execution could lead to governor limit violations or system instability.",
+          "cited_component_id": "Apex:TestSampleDataController",
+          "exact_quote": "private class TestSampleDataController {",
+          "explanation": "The TestSampleDataController class also performs DML operations without a static Boolean recursion guard, potentially leading to similar issues when used in test contexts or if it's indirectly invoked recursively.",
+          "suggested_remediation": "Implement a static Boolean variable to track whether the method is already executing to prevent recursive calls.",
+          "known_limitations": "This finding assumes that the class may be called recursively through other code paths that are not visible in the provided metadata slice."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 8264,
+        "completion_tokens": 518,
+        "total_tokens": 8782,
+        "ttft_s": null,
+        "total_latency_s": 14.109675542000332,
+        "decode_tok_per_s": 36.71239628849488,
+        "raw_content": "{\n  \"target_sobject\": \"Broker__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:SampleDataController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:SampleDataController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"potential_impact\": \"Recursive execution could lead to governor limit violations or system instability.\",\n      \"cited_component_id\": \"Apex:SampleDataController\",\n      \"exact_quote\": \"public with sharing class SampleDataController {\"\n    ,\n      \"explanation\": \"The Apex class SampleDataController performs DML operations without a static Boolean recursion guard, which can lead to infinite recursion if invoked recursively. This is particularly dangerous in a data loading context where multiple operations might trigger each other.\"\n    ,\n      \"suggested_remediation\": \"Implement a static Boolean variable to track whether the method is already executing to prevent recursive calls.\"\n    ,\n      \"known_limitations\": \"This finding assumes that the class may be called recursively through other code paths that are not visible in the provided metadata slice.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:SampleDataController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:SampleDataController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"potential_impact\": \"Recursive execution could lead to governor limit violations or system instability.\",\n      \"cited_component_id\": \"Apex:TestSampleDataController\",\n      \"exact_quote\": \"private class TestSampleDataController {\"\n    ,\n      \"explanation\": \"The TestSampleDataController class also performs DML operations without a static Boolean recursion guard, potentially leading to similar issues when used in test contexts or if it's indirectly invoked recursively.\"\n    ,\n      \"suggested_remediation\": \"Implement a static Boolean variable to track whether the method is already executing to prevent recursive calls.\"\n    ,\n      \"known_limitations\": \"This finding assumes that the class may be called recursively through other code paths that are not visible in the provided metadata slice.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "repo": "dreamhouse-lwc",
+      "target_sobject": "Property__c",
+      "approx_tokens": 16218,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "dependency_path": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "potential_impact": "Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.",
+          "cited_component_id": "Apex:PropertyController",
+          "exact_quote": "public with sharing class PropertyController {",
+          "explanation": "The PropertyController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.",
+          "suggested_remediation": "Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.",
+          "known_limitations": "The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "dependency_path": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "potential_impact": "Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.",
+          "cited_component_id": "Apex:SampleDataController",
+          "exact_quote": "public with sharing class SampleDataController {",
+          "explanation": "The SampleDataController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.",
+          "suggested_remediation": "Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.",
+          "known_limitations": "The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "dependency_path": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "potential_impact": "Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.",
+          "cited_component_id": "Apex:TestPropertyController",
+          "exact_quote": "private class TestPropertyController {",
+          "explanation": "The TestPropertyController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.",
+          "suggested_remediation": "Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.",
+          "known_limitations": "The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "dependency_path": [
+            "Apex:PropertyController",
+            "Apex:SampleDataController",
+            "Apex:TestPropertyController",
+            "Apex:TestSampleDataController"
+          ],
+          "potential_impact": "Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.",
+          "cited_component_id": "Apex:TestSampleDataController",
+          "exact_quote": "private class TestSampleDataController {",
+          "explanation": "The TestSampleDataController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.",
+          "suggested_remediation": "Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.",
+          "known_limitations": "The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions."
+        }
+      ],
+      "verdict_counts": {
+        "PARTIAL_UNSUPPORTED_PATH": 4
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 15892,
+        "completion_tokens": 1202,
+        "total_tokens": 17094,
+        "ttft_s": null,
+        "total_latency_s": 20.98833091599954,
+        "decode_tok_per_s": 57.26991845186258,
+        "raw_content": "{\n  \"target_sobject\": \"Property__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"potential_impact\": \"Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.\",\n      \"cited_component_id\": \"Apex:PropertyController\",\n      \"exact_quote\": \"public with sharing class PropertyController {\"\n    ,\n    \"explanation\": \"The PropertyController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.\"\n  ,\n    \"suggested_remediation\": \"Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.\"\n  ,\n    \"known_limitations\": \"The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions.\"\n  },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"potential_impact\": \"Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.\",\n      \"cited_component_id\": \"Apex:SampleDataController\",\n      \"exact_quote\": \"public with sharing class SampleDataController {\"\n    ,\n    \"explanation\": \"The SampleDataController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.\"\n  ,\n    \"suggested_remediation\": \"Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.\"\n  ,\n    \"known_limitations\": \"The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions.\"\n  },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"potential_impact\": \"Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.\",\n      \"cited_component_id\": \"Apex:TestPropertyController\",\n      \"exact_quote\": \"private class TestPropertyController {\"\n    ,\n    \"explanation\": \"The TestPropertyController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.\"\n  ,\n    \"suggested_remediation\": \"Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.\"\n  ,\n    \"known_limitations\": \"The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions.\"\n  },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"potential_impact\": \"Query or DML performing Apex classes without static Boolean recursion guards can lead to infinite recursion, causing system performance degradation or transaction failures.\",\n      \"cited_component_id\": \"Apex:TestSampleDataController\",\n      \"exact_quote\": \"private class TestSampleDataController {\"\n    ,\n    \"explanation\": \"The TestSampleDataController class is identified as having no static Boolean recursion guard, which poses a risk for infinite recursion during query or DML operations.\"\n  ,\n    \"suggested_remediation\": \"Implement a static Boolean flag within the class to prevent recursive calls during DML or query operations. This ensures that the class does not execute its logic more than once in a single transaction.\"\n  ,\n    \"known_limitations\": \"The recursion guard implementation should be carefully designed to avoid conflicts with other concurrent operations or transactions.\"\n  }\n  ]\n}"
+      }
+    },
+    {
+      "repo": "ebikes-lwc",
+      "target_sobject": "Case",
+      "approx_tokens": 819,
+      "findings": [
+        {
+          "finding_id": "lookup_field_delete_constraint_setnull",
+          "category": "ROLLUP_CASCADE",
+          "severity": "MEDIUM",
+          "affected_components": [
+            "Field:Case.Product__c"
+          ],
+          "dependency_path": [
+            "Field:Case.Product__c"
+          ],
+          "potential_impact": "Setting the delete constraint to 'SetNull' on a lookup field means that when the referenced Product__c record is deleted, the Product__c field on the Case record will be set to null. This can lead to data integrity issues if the business logic expects the product to always be present or if there are dependent processes that rely on the existence of the product reference.",
+          "cited_component_id": "Field:Case.Product__c",
+          "exact_quote": "<deleteConstraint>SetNull</deleteConstraint>",
+          "explanation": "The lookup field 'Case.Product__c' has its delete constraint set to 'SetNull'. This means that if the referenced Product__c record is deleted, the field value on the Case record will be set to null rather than causing an error or restricting deletion. While this prevents deletion errors, it could lead to data inconsistencies if business rules expect the product to always be present.",
+          "suggested_remediation": "Consider whether the 'SetNull' delete constraint is appropriate for this relationship. If the product reference is critical to the case, consider using 'Restrict' to prevent deletion of products that are still referenced by cases.",
+          "known_limitations": "This audit focuses solely on the metadata provided and does not consider runtime behavior, workflow rules, or custom Apex code that might interact with these fields."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 919,
+        "completion_tokens": 382,
+        "total_tokens": 1301,
+        "ttft_s": null,
+        "total_latency_s": 12.002247124997666,
+        "decode_tok_per_s": 31.827373326149065,
+        "raw_content": "{\n  \"target_sobject\": \"Case\",\n  \"findings\": [\n    {\n      \"finding_id\": \"lookup_field_delete_constraint_setnull\",\n      \"category\": \"ROLLUP_CASCADE\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"Field:Case.Product__c\"\n      ],\n      \"dependency_path\": [\n        \"Field:Case.Product__c\"\n      ],\n      \"potential_impact\": \"Setting the delete constraint to 'SetNull' on a lookup field means that when the referenced Product__c record is deleted, the Product__c field on the Case record will be set to null. This can lead to data integrity issues if the business logic expects the product to always be present or if there are dependent processes that rely on the existence of the product reference.\",\n      \"cited_component_id\": \"Field:Case.Product__c\",\n      \"exact_quote\": \"<deleteConstraint>SetNull</deleteConstraint>\"\n   \n    ,\n    \"explanation\": \"The lookup field 'Case.Product__c' has its delete constraint set to 'SetNull'. This means that if the referenced Product__c record is deleted, the field value on the Case record will be set to null rather than causing an error or restricting deletion. While this prevents deletion errors, it could lead to data inconsistencies if business rules expect the product to always be present.\"\n  ,\n    \"suggested_remediation\": \"Consider whether the 'SetNull' delete constraint is appropriate for this relationship. If the product reference is critical to the case, consider using 'Restrict' to prevent deletion of products that are still referenced by cases.\"\n  ,\n    \"known_limitations\": \"This audit focuses solely on the metadata provided and does not consider runtime behavior, workflow rules, or custom Apex code that might interact with these fields.\"\n  }\n] \n}"
+      }
+    },
+    {
+      "repo": "ebikes-lwc",
+      "target_sobject": "Manufacturing_Event__e",
+      "approx_tokens": 586,
+      "findings": [],
+      "verdict_counts": {},
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 745,
+        "completion_tokens": 22,
+        "total_tokens": 767,
+        "ttft_s": null,
+        "total_latency_s": 6.271740249998402,
+        "decode_tok_per_s": 3.507798333964103,
+        "raw_content": "{\n  \"target_sobject\": \"Manufacturing_Event__e\",\n  \"findings\": []\n}"
+      }
+    },
+    {
+      "repo": "ebikes-lwc",
+      "target_sobject": "Order_Item__c",
+      "approx_tokens": 2038,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:OrderController",
+            "Apex:TestOrderController"
+          ],
+          "dependency_path": [
+            "Apex:OrderController",
+            "Apex:TestOrderController"
+          ],
+          "potential_impact": "Potential infinite recursion or stack overflow if these classes are called recursively without proper guards.",
+          "cited_component_id": "Apex:OrderController",
+          "exact_quote": "public with sharing class OrderController {",
+          "explanation": "The Apex class OrderController performs DML operations and is flagged as having no static Boolean recursion guard, which could lead to infinite recursion under certain conditions.",
+          "suggested_remediation": "Implement a static Boolean flag to prevent recursive calls within the class methods.",
+          "known_limitations": "This finding assumes that the class might be invoked recursively, which is a common pattern but not explicitly demonstrated in the provided code snippet."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:OrderController",
+            "Apex:TestOrderController"
+          ],
+          "dependency_path": [
+            "Apex:OrderController",
+            "Apex:TestOrderController"
+          ],
+          "potential_impact": "Potential infinite recursion or stack overflow if these classes are called recursively without proper guards.",
+          "cited_component_id": "Apex:TestOrderController",
+          "exact_quote": "public class TestOrderController {",
+          "explanation": "The Apex class TestOrderController also performs DML operations and lacks a static Boolean recursion guard, posing a similar risk of infinite recursion.",
+          "suggested_remediation": "Add a static Boolean flag to control recursive invocations within the class methods.",
+          "known_limitations": "This finding assumes that the class might be invoked recursively, which is a common pattern but not explicitly demonstrated in the provided code snippet."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 2356,
+        "completion_tokens": 486,
+        "total_tokens": 2842,
+        "ttft_s": null,
+        "total_latency_s": 13.676821708002535,
+        "decode_tok_per_s": 35.53457158219978,
+        "raw_content": "{\n  \"target_sobject\": \"Order_Item__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OrderController\",\n        \"Apex:TestOrderController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:OrderController\",\n        \"Apex:TestOrderController\"\n      ],\n      \"potential_impact\": \"Potential infinite recursion or stack overflow if these classes are called recursively without proper guards.\",\n      \"cited_component_id\": \"Apex:OrderController\",\n      \"exact_quote\": \"public with sharing class OrderController {\"\n    ,\n      \"explanation\": \"The Apex class OrderController performs DML operations and is flagged as having no static Boolean recursion guard, which could lead to infinite recursion under certain conditions.\"\n    ,\n      \"suggested_remediation\": \"Implement a static Boolean flag to prevent recursive calls within the class methods.\"\n    ,\n      \"known_limitations\": \"This finding assumes that the class might be invoked recursively, which is a common pattern but not explicitly demonstrated in the provided code snippet.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OrderController\",\n        \"Apex:TestOrderController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:OrderController\",\n        \"Apex:TestOrderController\"\n      ],\n      \"potential_impact\": \"Potential infinite recursion or stack overflow if these classes are called recursively without proper guards.\",\n      \"cited_component_id\": \"Apex:TestOrderController\",\n      \"exact_quote\": \"public class TestOrderController {\"\n    ,\n      \"explanation\": \"The Apex class TestOrderController also performs DML operations and lacks a static Boolean recursion guard, posing a similar risk of infinite recursion.\"\n    ,\n      \"suggested_remediation\": \"Add a static Boolean flag to control recursive invocations within the class methods.\"\n    ,\n      \"known_limitations\": \"This finding assumes that the class might be invoked recursively, which is a common pattern but not explicitly demonstrated in the provided code snippet.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "repo": "ebikes-lwc",
+      "target_sobject": "Order__c",
+      "approx_tokens": 1642,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:OrderController",
+            "Apex:TestOrderController"
+          ],
+          "dependency_path": [
+            "Apex:OrderController",
+            "Apex:TestOrderController"
+          ],
+          "potential_impact": "Execution of DML or query operations without recursion guards can lead to stack overflow errors, especially under recursive trigger or controller scenarios.",
+          "cited_component_id": "Apex:OrderController",
+          "exact_quote": "public with sharing class OrderController {",
+          "explanation": "The Apex class OrderController is identified as performing DML or query operations but lacks a static Boolean recursion guard. This poses a risk of stack overflow if the class is invoked recursively, particularly in scenarios involving triggers or cascading operations.",
+          "suggested_remediation": "Implement a static Boolean flag to prevent recursive execution within the class.",
+          "known_limitations": "This finding is based on code analysis and does not consider runtime behavior or complex dependency chains beyond the immediate class."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:TestOrderController"
+          ],
+          "dependency_path": [
+            "Apex:TestOrderController"
+          ],
+          "potential_impact": "Execution of DML or query operations without recursion guards can lead to stack overflow errors, especially under recursive trigger or controller scenarios.",
+          "cited_component_id": "Apex:TestOrderController",
+          "exact_quote": "public class TestOrderController {",
+          "explanation": "The Apex class TestOrderController also performs DML or query operations and similarly lacks a static Boolean recursion guard, increasing the risk of stack overflow during recursive calls or test execution.",
+          "suggested_remediation": "Implement a static Boolean flag to prevent recursive execution within the class.",
+          "known_limitations": "This finding is based on code analysis and does not consider runtime behavior or complex dependency chains beyond the immediate class."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 1774,
+        "completion_tokens": 497,
+        "total_tokens": 2271,
+        "ttft_s": null,
+        "total_latency_s": 13.879055958997924,
+        "decode_tok_per_s": 35.809351981017855,
+        "raw_content": "{\n  \"target_sobject\": \"Order__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OrderController\",\n        \"Apex:TestOrderController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:OrderController\",\n        \"Apex:TestOrderController\"\n      ],\n      \"potential_impact\": \"Execution of DML or query operations without recursion guards can lead to stack overflow errors, especially under recursive trigger or controller scenarios.\",\n      \"cited_component_id\": \"Apex:OrderController\",\n      \"exact_quote\": \"public with sharing class OrderController {\"\n    ,\n      \"explanation\": \"The Apex class OrderController is identified as performing DML or query operations but lacks a static Boolean recursion guard. This poses a risk of stack overflow if the class is invoked recursively, particularly in scenarios involving triggers or cascading operations.\"\n    ,\n      \"suggested_remediation\": \"Implement a static Boolean flag to prevent recursive execution within the class.\"\n    ,\n      \"known_limitations\": \"This finding is based on code analysis and does not consider runtime behavior or complex dependency chains beyond the immediate class.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:TestOrderController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:TestOrderController\"\n      ],\n      \"potential_impact\": \"Execution of DML or query operations without recursion guards can lead to stack overflow errors, especially under recursive trigger or controller scenarios.\",\n      \"cited_component_id\": \"Apex:TestOrderController\",\n      \"exact_quote\": \"public class TestOrderController {\"\n    ,\n      \"explanation\": \"The Apex class TestOrderController also performs DML or query operations and similarly lacks a static Boolean recursion guard, increasing the risk of stack overflow during recursive calls or test execution.\"\n    ,\n      \"suggested_remediation\": \"Implement a static Boolean flag to prevent recursive execution within the class.\"\n    ,\n      \"known_limitations\": \"This finding is based on code analysis and does not consider runtime behavior or complex dependency chains beyond the immediate class.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "repo": "ebikes-lwc",
+      "target_sobject": "Product_Family__c",
+      "approx_tokens": 1332,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:ProductRecordInfoController"
+          ],
+          "dependency_path": [
+            "Apex:ProductRecordInfoController"
+          ],
+          "potential_impact": "The Apex class lacks a static Boolean recursion guard, which could lead to infinite recursion if the method is called recursively, potentially causing system performance degradation or governor limit violations.",
+          "cited_component_id": "Apex:ProductRecordInfoController",
+          "exact_quote": "public with sharing class ProductRecordInfoController {",
+          "explanation": "The Apex class 'ProductRecordInfoController' does not implement a static Boolean recursion guard within its 'getRecordInfo' method. This method performs SOQL queries against both 'Product__c' and 'Product_Family__c' objects. If this method were to call itself either directly or indirectly, it would not have protection against infinite recursion, leading to potential system instability or exceeding governor limits.",
+          "suggested_remediation": "Implement a static Boolean variable to track whether the method is already executing to prevent recursive calls. Example: Add a static boolean flag initialized to false, set it to true at the beginning of the method, and reset it to false before returning. Check this flag at the start of the method to exit early if recursion is detected.",
+          "known_limitations": "This analysis assumes that the method will not be invoked in a context where recursion might occur through other code paths not visible in the provided metadata."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 1457,
+        "completion_tokens": 377,
+        "total_tokens": 1834,
+        "ttft_s": null,
+        "total_latency_s": 11.95640854100202,
+        "decode_tok_per_s": 31.531207611981205,
+        "raw_content": "{\n  \"target_sobject\": \"Product_Family__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:ProductRecordInfoController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:ProductRecordInfoController\"\n      ],\n      \"potential_impact\": \"The Apex class lacks a static Boolean recursion guard, which could lead to infinite recursion if the method is called recursively, potentially causing system performance degradation or governor limit violations.\",\n      \"cited_component_id\": \"Apex:ProductRecordInfoController\",\n      \"exact_quote\": \"public with sharing class ProductRecordInfoController {\"\n   \n   \t,\n   \t\"explanation\": \"The Apex class 'ProductRecordInfoController' does not implement a static Boolean recursion guard within its 'getRecordInfo' method. This method performs SOQL queries against both 'Product__c' and 'Product_Family__c' objects. If this method were to call itself either directly or indirectly, it would not have protection against infinite recursion, leading to potential system instability or exceeding governor limits.\"\n  \t,\n   \t\"suggested_remediation\": \"Implement a static Boolean variable to track whether the method is already executing to prevent recursive calls. Example: Add a static boolean flag initialized to false, set it to true at the beginning of the method, and reset it to false before returning. Check this flag at the start of the method to exit early if recursion is detected.\"\n \t,\n \t\"known_limitations\": \"This analysis assumes that the method will not be invoked in a context where recursion might occur through other code paths not visible in the provided metadata.\"\n \t}\n  ]\n}"
+      }
+    },
+    {
+      "repo": "ebikes-lwc",
+      "target_sobject": "Product__c",
+      "approx_tokens": 6836,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [],
+          "dependency_path": [
+            "Apex:ProductController"
+          ],
+          "potential_impact": "Potential for infinite recursion or stack overflow if the Apex class is called recursively without proper guards.",
+          "cited_component_id": "Apex:ProductController",
+          "exact_quote": "public with sharing class ProductController {",
+          "explanation": "The Apex class ProductController does not contain a static Boolean recursion guard, which could lead to infinite recursion or stack overflow if the class is invoked recursively.",
+          "suggested_remediation": "Implement a static Boolean flag to prevent recursive calls within the class methods.",
+          "known_limitations": "This finding is based on static analysis of the code structure and assumes no runtime modifications or external triggers that might affect recursion behavior."
+        },
+        {
+          "finding_id": "DET-004",
+          "category": "VALIDATION_CONFLICT",
+          "severity": "MEDIUM",
+          "affected_components": [],
+          "dependency_path": [
+            "Apex:ProductController"
+          ],
+          "potential_impact": "Dynamic SOQL query may introduce security vulnerabilities such as SOQL injection if not properly validated.",
+          "cited_component_id": "Apex:ProductController",
+          "exact_quote": "result.records = Database.query(",
+          "explanation": "The use of Database.query with dynamically constructed SOQL strings in ProductController introduces potential security risks including SOQL injection, especially when user input is involved.",
+          "suggested_remediation": "Ensure all dynamic SOQL queries are properly validated and sanitized to prevent SOQL injection attacks.",
+          "known_limitations": "The risk assessment is based on the presence of dynamic SOQL and assumes standard Salesforce security practices are not being followed."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [],
+          "dependency_path": [
+            "Apex:ProductRecordInfoController"
+          ],
+          "potential_impact": "Potential for infinite recursion or stack overflow if the Apex class is called recursively without proper guards.",
+          "cited_component_id": "Apex:ProductRecordInfoController",
+          "exact_quote": "public with sharing class ProductRecordInfoController {",
+          "explanation": "The Apex class ProductRecordInfoController lacks a static Boolean recursion guard, posing a risk of infinite recursion or stack overflow during recursive invocations.",
+          "suggested_remediation": "Add a static Boolean flag to control recursive execution within the class.",
+          "known_limitations": "This assessment assumes no runtime conditions or triggers that could cause unexpected recursion."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [],
+          "dependency_path": [
+            "Apex:TestProductController"
+          ],
+          "potential_impact": "Potential for infinite recursion or stack overflow if the Apex class is called recursively without proper guards.",
+          "cited_component_id": "Apex:TestProductController",
+          "exact_quote": "public class TestProductController {",
+          "explanation": "The TestProductController class does not implement a static Boolean recursion guard, potentially leading to recursion issues during test execution.",
+          "suggested_remediation": "Introduce a static Boolean variable to prevent recursive calls in the test class.",
+          "known_limitations": "This finding considers only the static structure of the class and does not account for complex test scenarios or external dependencies."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 4
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 7077,
+        "completion_tokens": 846,
+        "total_tokens": 7923,
+        "ttft_s": null,
+        "total_latency_s": 18.25120720900304,
+        "decode_tok_per_s": 46.35309819849512,
+        "raw_content": "{\n  \"target_sobject\": \"Product__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"dependency_path\": [\n        \"Apex:ProductController\"\n      ],\n      \"potential_impact\": \"Potential for infinite recursion or stack overflow if the Apex class is called recursively without proper guards.\",\n      \"cited_component_id\": \"Apex:ProductController\",\n      \"exact_quote\": \"public with sharing class ProductController {\"\n    \t\t\t\t\t\t\t\t\t\n \t,\n   \t\"explanation\": \"The Apex class ProductController does not contain a static Boolean recursion guard, which could lead to infinite recursion or stack overflow if the class is invoked recursively.\"\n  \t,\n    \"suggested_remediation\": \"Implement a static Boolean flag to prevent recursive calls within the class methods.\"\n \t,\n    \"known_limitations\": \"This finding is based on static analysis of the code structure and assumes no runtime modifications or external triggers that might affect recursion behavior.\"\n \t}\n \t,\n    {\n      \"finding_id\": \"DET-004\",\n      \"category\": \"VALIDATION_CONFLICT\",\n      \"severity\": \"MEDIUM\",\n      \"dependency_path\": [\n        \"Apex:ProductController\"\n      ],\n      \"potential_impact\": \"Dynamic SOQL query may introduce security vulnerabilities such as SOQL injection if not properly validated.\",\n      \"cited_component_id\": \"Apex:ProductController\",\n      \"exact_quote\": \"result.records = Database.query(\"\n    \t\t\t\t\t\t\t\t\t\n \t,\n    \"explanation\": \"The use of Database.query with dynamically constructed SOQL strings in ProductController introduces potential security risks including SOQL injection, especially when user input is involved.\"\n  \t,\n    \"suggested_remediation\": \"Ensure all dynamic SOQL queries are properly validated and sanitized to prevent SOQL injection attacks.\"\n \t,\n    \"known_limitations\": \"The risk assessment is based on the presence of dynamic SOQL and assumes standard Salesforce security practices are not being followed.\"\n \t}\n \t,\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"dependency_path\": [\n        \"Apex:ProductRecordInfoController\"\n      ],\n      \"potential_impact\": \"Potential for infinite recursion or stack overflow if the Apex class is called recursively without proper guards.\",\n      \"cited_component_id\": \"Apex:ProductRecordInfoController\",\n      \"exact_quote\": \"public with sharing class ProductRecordInfoController {\"\n    \t\t\t\t\t\t\t\t\t\n \t,\n    \"explanation\": \"The Apex class ProductRecordInfoController lacks a static Boolean recursion guard, posing a risk of infinite recursion or stack overflow during recursive invocations.\"\n  \t,\n    \"suggested_remediation\": \"Add a static Boolean flag to control recursive execution within the class.\"\n \t,\n    \"known_limitations\": \"This assessment assumes no runtime conditions or triggers that could cause unexpected recursion.\"\n \t}\n \t,\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"dependency_path\": [\n        \"Apex:TestProductController\"\n      ],\n      \"potential_impact\": \"Potential for infinite recursion or stack overflow if the Apex class is called recursively without proper guards.\",\n      \"cited_component_id\": \"Apex:TestProductController\",\n      \"exact_quote\": \"public class TestProductController {\"\n    \t\t\t\t\t\t\t\t\t\n \t,\n    \"explanation\": \"The TestProductController class does not implement a static Boolean recursion guard, potentially leading to recursion issues during test execution.\"\n  \t,\n    \"suggested_remediation\": \"Introduce a static Boolean variable to prevent recursive calls in the test class.\"\n \t,\n    \"known_limitations\": \"This finding considers only the static structure of the class and does not account for complex test scenarios or external dependencies.\"\n \t}\n  ]\n}"
+      }
+    },
+    {
+      "repo": "lwc-recipes",
+      "target_sobject": "Account",
+      "approx_tokens": 1465,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:AccountController",
+            "Apex:TestAccountController"
+          ],
+          "dependency_path": [
+            "Apex:AccountController",
+            "Apex:TestAccountController"
+          ],
+          "potential_impact": "Apex classes performing DML or SOQL operations lack static Boolean recursion guards, which could lead to infinite loops or stack overflow errors during execution.",
+          "cited_component_id": "Apex:AccountController",
+          "exact_quote": "public with sharing class AccountController {",
+          "explanation": "The Apex class AccountController contains multiple methods that perform SOQL queries or DML operations but do not implement static Boolean recursion guards. This poses a risk of infinite recursion if these methods are called in a recursive manner without proper safeguards.",
+          "suggested_remediation": "Implement a static Boolean flag within each method to prevent recursive calls. Ensure that before executing any DML or SOQL operation, the flag is checked and set appropriately to avoid unintended recursion.",
+          "known_limitations": "This audit focuses solely on the presence of recursion guards in the code and does not consider runtime behavior or complex calling patterns that might introduce recursion."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:AccountController",
+            "Apex:TestAccountController"
+          ],
+          "dependency_path": [
+            "Apex:AccountController",
+            "Apex:TestAccountController"
+          ],
+          "potential_impact": "Apex classes performing DML or SOQL operations lack static Boolean recursion guards, which could lead to infinite loops or stack overflow errors during execution.",
+          "cited_component_id": "Apex:TestAccountController",
+          "exact_quote": "public class TestAccountController {",
+          "explanation": "The Apex class TestAccountController also performs SOQL queries and DML operations through its interaction with AccountController, yet it lacks static Boolean recursion guards. Since it's used in test contexts, this could potentially cause issues in test execution if recursive calls occur.",
+          "suggested_remediation": "Apply similar recursion protection mechanisms as recommended for AccountController to ensure robustness across all execution paths including test scenarios.",
+          "known_limitations": "This audit focuses solely on the presence of recursion guards in the code and does not consider runtime behavior or complex calling patterns that might introduce recursion."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 1440,
+        "completion_tokens": 599,
+        "total_tokens": 2039,
+        "ttft_s": null,
+        "total_latency_s": 15.169983250001678,
+        "decode_tok_per_s": 39.48587088914114,
+        "raw_content": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:AccountController\",\n        \"Apex:TestAccountController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:AccountController\",\n        \"Apex:TestAccountController\"\n      ],\n      \"potential_impact\": \"Apex classes performing DML or SOQL operations lack static Boolean recursion guards, which could lead to infinite loops or stack overflow errors during execution.\",\n      \"cited_component_id\": \"Apex:AccountController\",\n      \"exact_quote\": \"public with sharing class AccountController {\"\n    \t\t\t\n \t,\n   \t\"explanation\": \"The Apex class AccountController contains multiple methods that perform SOQL queries or DML operations but do not implement static Boolean recursion guards. This poses a risk of infinite recursion if these methods are called in a recursive manner without proper safeguards.\"\n  \t,\n   \t\"suggested_remediation\": \"Implement a static Boolean flag within each method to prevent recursive calls. Ensure that before executing any DML or SOQL operation, the flag is checked and set appropriately to avoid unintended recursion.\"\n  \t,\n   \t\"known_limitations\": \"This audit focuses solely on the presence of recursion guards in the code and does not consider runtime behavior or complex calling patterns that might introduce recursion.\"\n  },\n  {\n    \"finding_id\": \"DET-002\",\n    \"category\": \"RECURSION\",\n    \"severity\": \"HIGH\",\n    \"affected_components\": [\n      \"Apex:AccountController\",\n      \"Apex:TestAccountController\"\n    ],\n    \"dependency_path\": [\n      \"Apex:AccountController\",\n      \"Apex:TestAccountController\"\n    ],\n    \"potential_impact\": \"Apex classes performing DML or SOQL operations lack static Boolean recursion guards, which could lead to infinite loops or stack overflow errors during execution.\",\n    \"cited_component_id\": \"Apex:TestAccountController\",\n    \"exact_quote\": \"public class TestAccountController {\"\n \t,\n   \t\"explanation\": \"The Apex class TestAccountController also performs SOQL queries and DML operations through its interaction with AccountController, yet it lacks static Boolean recursion guards. Since it's used in test contexts, this could potentially cause issues in test execution if recursive calls occur.\"\n  \t,\n   \t\"suggested_remediation\": \"Apply similar recursion protection mechanisms as recommended for AccountController to ensure robustness across all execution paths including test scenarios.\"\n  \t,\n   \t\"known_limitations\": \"This audit focuses solely on the presence of recursion guards in the code and does not consider runtime behavior or complex calling patterns that might introduce recursion.\"\n  }\n]\n}"
+      }
+    },
+    {
+      "repo": "lwc-recipes",
+      "target_sobject": "Contact",
+      "approx_tokens": 5931,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:ContactController",
+            "Apex:LMSVisualforceController",
+            "Apex:TestContactController"
+          ],
+          "dependency_path": [
+            "Apex:ContactController",
+            "Apex:LMSVisualforceController",
+            "Apex:TestContactController"
+          ],
+          "potential_impact": "Execution of DML or SOQL operations within classes lacking static Boolean recursion guards may lead to infinite recursion, resulting in governor limit violations and system instability.",
+          "cited_component_id": "Apex:ContactController",
+          "exact_quote": "public with sharing class ContactController {",
+          "explanation": "The ContactController class is identified as having a high severity recursion risk because it performs DML or SOQL operations without a static Boolean recursion guard. The code snippet shows the class definition starting with 'public with sharing class ContactController {' which indicates it's a top-level class handling database operations.",
+          "suggested_remediation": "Implement a static Boolean flag to prevent recursive calls within the class methods. Add a static variable like 'private static Boolean isExecuting = false;' and check its state at the beginning of each method that performs DML or SOQL operations.",
+          "known_limitations": "This finding assumes that the class methods could potentially be called recursively through user interactions or other code paths. It does not consider all possible execution flows or defensive programming practices that might mitigate this risk."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:ContactController",
+            "Apex:LMSVisualforceController",
+            "Apex:TestContactController"
+          ],
+          "dependency_path": [
+            "Apex:ContactController",
+            "Apex:LMSVisualforceController",
+            "Apex:TestContactController"
+          ],
+          "potential_impact": "Execution of DML or SOQL operations within classes lacking static Boolean recursion guards may lead to infinite recursion, resulting in governor limit violations and system instability.",
+          "cited_component_id": "Apex:LMSVisualforceController",
+          "exact_quote": "public with sharing class LMSVisualforceController {",
+          "explanation": "The LMSVisualforceController class also presents a high severity recursion risk due to its lack of static Boolean recursion guards. Its definition begins with 'public with sharing class LMSVisualforceController {' indicating it handles database interactions.",
+          "suggested_remediation": "Introduce a static Boolean flag to control recursive execution. Implement a pattern similar to the one used in ContactController to ensure that DML or SOQL operations do not trigger infinite loops.",
+          "known_limitations": "This assessment is based on the class definition and does not evaluate runtime behavior or complex interaction patterns between multiple classes."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Apex:ContactController",
+            "Apex:LMSVisualforceController",
+            "Apex:TestContactController"
+          ],
+          "dependency_path": [
+            "Apex:ContactController",
+            "Apex:LMSVisualforceController",
+            "Apex:TestContactController"
+          ],
+          "potential_impact": "Execution of DML or SOQL operations within classes lacking static Boolean recursion guards may lead to infinite recursion, resulting in governor limit violations and system instability.",
+          "cited_component_id": "Apex:TestContactController",
+          "exact_quote": "public with sharing class TestContactController {",
+          "explanation": "The TestContactController class exhibits a high severity recursion vulnerability because it contains DML or SOQL operations without a static Boolean recursion guard. The class definition starts with 'public with sharing class TestContactController {' which implies it performs database operations during testing.",
+          "suggested_remediation": "Apply the same static Boolean recursion guard mechanism used in the other controllers to prevent potential recursive execution issues when running tests.",
+          "known_limitations": "This analysis focuses on the structural aspects of the code rather than the actual test execution flow, which could differ significantly from production usage patterns."
+        }
+      ],
+      "verdict_counts": {
+        "PARTIAL_UNSUPPORTED_PATH": 3
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 6028,
+        "completion_tokens": 964,
+        "total_tokens": 6992,
+        "ttft_s": null,
+        "total_latency_s": 19.315504584003065,
+        "decode_tok_per_s": 49.908093045541065,
+        "raw_content": "{\n  \"target_sobject\": \"Contact\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:ContactController\",\n        \"Apex:LMSVisualforceController\",\n        \"Apex:TestContactController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:ContactController\",\n        \"Apex:LMSVisualforceController\",\n        \"Apex:TestContactController\"\n      ],\n      \"potential_impact\": \"Execution of DML or SOQL operations within classes lacking static Boolean recursion guards may lead to infinite recursion, resulting in governor limit violations and system instability.\",\n      \"cited_component_id\": \"Apex:ContactController\",\n      \"exact_quote\": \"public with sharing class ContactController {\"\n    ,\n    \"explanation\": \"The ContactController class is identified as having a high severity recursion risk because it performs DML or SOQL operations without a static Boolean recursion guard. The code snippet shows the class definition starting with 'public with sharing class ContactController {' which indicates it's a top-level class handling database operations.\"\n    ,\n    \"suggested_remediation\": \"Implement a static Boolean flag to prevent recursive calls within the class methods. Add a static variable like 'private static Boolean isExecuting = false;' and check its state at the beginning of each method that performs DML or SOQL operations.\"\n    ,\n    \"known_limitations\": \"This finding assumes that the class methods could potentially be called recursively through user interactions or other code paths. It does not consider all possible execution flows or defensive programming practices that might mitigate this risk.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:ContactController\",\n        \"Apex:LMSVisualforceController\",\n        \"Apex:TestContactController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:ContactController\",\n        \"Apex:LMSVisualforceController\",\n        \"Apex:TestContactController\"\n      ],\n      \"potential_impact\": \"Execution of DML or SOQL operations within classes lacking static Boolean recursion guards may lead to infinite recursion, resulting in governor limit violations and system instability.\",\n      \"cited_component_id\": \"Apex:LMSVisualforceController\",\n      \"exact_quote\": \"public with sharing class LMSVisualforceController {\"\n    ,\n    \"explanation\": \"The LMSVisualforceController class also presents a high severity recursion risk due to its lack of static Boolean recursion guards. Its definition begins with 'public with sharing class LMSVisualforceController {' indicating it handles database interactions.\"\n    ,\n    \"suggested_remediation\": \"Introduce a static Boolean flag to control recursive execution. Implement a pattern similar to the one used in ContactController to ensure that DML or SOQL operations do not trigger infinite loops.\"\n    ,\n    \"known_limitations\": \"This assessment is based on the class definition and does not evaluate runtime behavior or complex interaction patterns between multiple classes.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:ContactController\",\n        \"Apex:LMSVisualforceController\",\n        \"Apex:TestContactController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:ContactController\",\n        \"Apex:LMSVisualforceController\",\n        \"Apex:TestContactController\"\n      ],\n      \"potential_impact\": \"Execution of DML or SOQL operations within classes lacking static Boolean recursion guards may lead to infinite recursion, resulting in governor limit violations and system instability.\",\n      \"cited_component_id\": \"Apex:TestContactController\",\n      \"exact_quote\": \"public with sharing class TestContactController {\"\n    ,\n    \"explanation\": \"The TestContactController class exhibits a high severity recursion vulnerability because it contains DML or SOQL operations without a static Boolean recursion guard. The class definition starts with 'public with sharing class TestContactController {' which implies it performs database operations during testing.\"\n    ,\n    \"suggested_remediation\": \"Apply the same static Boolean recursion guard mechanism used in the other controllers to prevent potential recursive execution issues when running tests.\"\n    ,\n    \"known_limitations\": \"This analysis focuses on the structural aspects of the code rather than the actual test execution flow, which could differ significantly from production usage patterns.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "repo": "synthetic_sfdx",
+      "target_sobject": "Account",
+      "approx_tokens": 1510,
+      "findings": [
+        {
+          "finding_id": "DET-001",
+          "category": "RECURSION",
+          "severity": "CRITICAL",
+          "affected_components": [
+            "Apex:OpportunityTriggerHandler"
+          ],
+          "dependency_path": [
+            "Trigger:OpportunityTrigger",
+            "Apex:OpportunityTriggerHandler"
+          ],
+          "potential_impact": "Potential infinite recursion leading to governor limit exceptions if a flow or workflow triggers the OpportunityTrigger repeatedly.",
+          "cited_component_id": "Apex:OpportunityTriggerHandler",
+          "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+          "explanation": "The OpportunityTriggerHandler class lacks a static Boolean recursion guard, which can lead to infinite recursion when the trigger is fired multiple times due to workflow rules or flow updates.",
+          "suggested_remediation": "Add a static Boolean flag to prevent recursive execution of the trigger handler.",
+          "known_limitations": "This finding assumes that the trigger will be fired by external mechanisms such as workflows or flows that might cause re-entry."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Trigger:OpportunityTrigger"
+          ],
+          "dependency_path": [
+            "Trigger:OpportunityTrigger",
+            "Apex:OpportunityTriggerHandler"
+          ],
+          "potential_impact": "If a flow or workflow causes the OpportunityTrigger to fire repeatedly, the lack of recursion guard could lead to stack overflow or governor limit issues.",
+          "cited_component_id": "Trigger:OpportunityTrigger",
+          "exact_quote": "trigger OpportunityTrigger on Opportunity (after update) {",
+          "explanation": "The OpportunityTrigger directly calls the OpportunityTriggerHandler without any recursion protection mechanism, making it vulnerable to re-entry issues.",
+          "suggested_remediation": "Implement a static recursion guard within the trigger or pass control through a wrapper that manages recursion.",
+          "known_limitations": "This finding does not consider whether the trigger's firing mechanism is inherently safe from re-entry."
+        },
+        {
+          "finding_id": "DET-003",
+          "category": "GOVERNOR_LIMIT",
+          "severity": "CRITICAL",
+          "affected_components": [
+            "Apex:OpportunityTriggerHandler"
+          ],
+          "dependency_path": [
+            "Trigger:OpportunityTrigger",
+            "Apex:OpportunityTriggerHandler"
+          ],
+          "potential_impact": "Executing a SOQL query inside a loop causes n+1 query problems, leading to performance degradation and potential governor limit violations.",
+          "cited_component_id": "Apex:OpportunityTriggerHandler",
+          "exact_quote": "List<Account> relatedAccounts = [",
+          "explanation": "In the OpportunityTriggerHandler, a SOQL query is executed inside a loop over opportunities, which results in multiple database queries instead of a single bulkified query.",
+          "suggested_remediation": "Collect all AccountIds first, then perform a single SOQL query outside the loop to fetch all related accounts at once.",
+          "known_limitations": "This issue is specific to the unbulkified approach used in this handler and would be resolved by adopting bulk-safe practices."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 3
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 1563,
+        "completion_tokens": 732,
+        "total_tokens": 2295,
+        "ttft_s": null,
+        "total_latency_s": 17.075402666996524,
+        "decode_tok_per_s": 42.868681592781144,
+        "raw_content": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Potential infinite recursion leading to governor limit exceptions if a flow or workflow triggers the OpportunityTrigger repeatedly.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\"\n    ,\n      \"explanation\": \"The OpportunityTriggerHandler class lacks a static Boolean recursion guard, which can lead to infinite recursion when the trigger is fired multiple times due to workflow rules or flow updates.\"\n    ,\n      \"suggested_remediation\": \"Add a static Boolean flag to prevent recursive execution of the trigger handler.\"\n    ,\n      \"known_limitations\": \"This finding assumes that the trigger will be fired by external mechanisms such as workflows or flows that might cause re-entry.\"\n    }\n  ,\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"If a flow or workflow causes the OpportunityTrigger to fire repeatedly, the lack of recursion guard could lead to stack overflow or governor limit issues.\",\n      \"cited_component_id\": \"Trigger:OpportunityTrigger\",\n      \"exact_quote\": \"trigger OpportunityTrigger on Opportunity (after update) {\"\n    ,\n      \"explanation\": \"The OpportunityTrigger directly calls the OpportunityTriggerHandler without any recursion protection mechanism, making it vulnerable to re-entry issues.\"\n    ,\n      \"suggested_remediation\": \"Implement a static recursion guard within the trigger or pass control through a wrapper that manages recursion.\"\n    ,\n      \"known_limitations\": \"This finding does not consider whether the trigger's firing mechanism is inherently safe from re-entry.\"\n    }\n  ,\n    {\n      \"finding_id\": \"DET-003\",\n      \"category\": \"GOVERNOR_LIMIT\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Executing a SOQL query inside a loop causes n+1 query problems, leading to performance degradation and potential governor limit violations.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\"\n    ,\n      \"explanation\": \"In the OpportunityTriggerHandler, a SOQL query is executed inside a loop over opportunities, which results in multiple database queries instead of a single bulkified query.\"\n    ,\n      \"suggested_remediation\": \"Collect all AccountIds first, then perform a single SOQL query outside the loop to fetch all related accounts at once.\"\n    ,\n      \"known_limitations\": \"This issue is specific to the unbulkified approach used in this handler and would be resolved by adopting bulk-safe practices.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "repo": "synthetic_sfdx",
+      "target_sobject": "Opportunity",
+      "approx_tokens": 4274,
+      "findings": [
+        {
+          "finding_id": "DET-001",
+          "category": "RECURSION",
+          "severity": "CRITICAL",
+          "affected_components": [],
+          "dependency_path": [
+            "Apex:OpportunityTriggerHandler",
+            "Trigger:OpportunityTrigger"
+          ],
+          "potential_impact": "A recursive call to the Apex class could lead to stack overflow errors and system instability.",
+          "cited_component_id": "Apex:OpportunityTriggerHandler",
+          "exact_quote": "List<Account> relatedAccounts = [",
+          "explanation": "The Apex class OpportunityTriggerHandler contains a SOQL query inside a loop, which is a critical performance issue. The quote 'List<Account> relatedAccounts = [' directly reflects the problematic code pattern within the class.",
+          "suggested_remediation": "Move the SOQL query outside the loop and bulkify it to improve performance and prevent potential governor limit issues.",
+          "known_limitations": "This finding is based on static analysis of the code and does not account for runtime conditions or data volumes that might affect the severity of the issue."
+        },
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [],
+          "dependency_path": [
+            "Apex:OpportunityTriggerHandler",
+            "Trigger:OpportunityTrigger"
+          ],
+          "potential_impact": "Without a recursion guard, the trigger could re-enter itself multiple times during a single transaction, leading to unexpected behavior or errors.",
+          "cited_component_id": "Apex:OpportunityTriggerHandler",
+          "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+          "explanation": "The Apex class OpportunityTriggerHandler lacks a static Boolean recursion guard, which is a high-risk pattern. The quote 'public with sharing class OpportunityTriggerHandler {' indicates the class definition where the recursion guard should be implemented.",
+          "suggested_remediation": "Implement a static Boolean flag to track recursion and prevent the trigger from re-entering itself during the same transaction.",
+          "known_limitations": "This finding assumes standard trigger execution patterns and may not capture all edge cases where recursion could occur through other mechanisms."
+        },
+        {
+          "finding_id": "DET-003",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [],
+          "dependency_path": [
+            "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+            "Trigger:OpportunityTrigger"
+          ],
+          "potential_impact": "The active legacy Workflow Rule with reevaluateOnChange=true can cause triggers to fire twice in the same save, creating a double-fire hazard that leads to unpredictable behavior.",
+          "cited_component_id": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+          "exact_quote": "<reevaluateOnChange>true</reevaluateOnChange>",
+          "explanation": "The WorkflowRule 'Opportunity.Sync_On_Stage_Change' has reevaluateOnChange set to true, which means it can cause triggers to re-fire during the same save operation. This creates a double-fire hazard. The quote '<reevaluateOnChange>true</reevaluateOnChange>' confirms this configuration.",
+          "suggested_remediation": "Replace the legacy Workflow Rule with a more modern approach such as Process Builder or Flow, or disable reevaluateOnChange if possible.",
+          "known_limitations": "This finding focuses specifically on the Workflow Rule's reevaluateOnChange setting and does not consider other potential causes of trigger re-firing."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 3
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 4484,
+        "completion_tokens": 792,
+        "total_tokens": 5276,
+        "ttft_s": null,
+        "total_latency_s": 17.763697417001822,
+        "decode_tok_per_s": 44.585312472276655,
+        "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"dependency_path\": [\n        \"Apex:OpportunityTriggerHandler\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"potential_impact\": \"A recursive call to the Apex class could lead to stack overflow errors and system instability.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\"\n    \t\t\t\n \t,\n   \t\"explanation\": \"The Apex class OpportunityTriggerHandler contains a SOQL query inside a loop, which is a critical performance issue. The quote 'List<Account> relatedAccounts = [' directly reflects the problematic code pattern within the class.\"\n  \t,\n   \t\"suggested_remediation\": \"Move the SOQL query outside the loop and bulkify it to improve performance and prevent potential governor limit issues.\"\n  \t,\n   \t\"known_limitations\": \"This finding is based on static analysis of the code and does not account for runtime conditions or data volumes that might affect the severity of the issue.\"\n  },\n  {\n    \"finding_id\": \"DET-002\",\n    \"category\": \"RECURSION\",\n    \"severity\": \"HIGH\",\n    \"dependency_path\": [\n      \"Apex:OpportunityTriggerHandler\",\n      \"Trigger:OpportunityTrigger\"\n    ],\n    \"potential_impact\": \"Without a recursion guard, the trigger could re-enter itself multiple times during a single transaction, leading to unexpected behavior or errors.\",\n    \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n    \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\"\n \t,\n   \t\"explanation\": \"The Apex class OpportunityTriggerHandler lacks a static Boolean recursion guard, which is a high-risk pattern. The quote 'public with sharing class OpportunityTriggerHandler {' indicates the class definition where the recursion guard should be implemented.\"\n  \t,\n   \t\"suggested_remediation\": \"Implement a static Boolean flag to track recursion and prevent the trigger from re-entering itself during the same transaction.\"\n  \t,\n   \t\"known_limitations\": \"This finding assumes standard trigger execution patterns and may not capture all edge cases where recursion could occur through other mechanisms.\"\n  },\n  {\n    \"finding_id\": \"DET-003\",\n    \"category\": \"RECURSION\",\n    \"severity\": \"HIGH\",\n    \"dependency_path\": [\n      \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n      \"Trigger:OpportunityTrigger\"\n    ],\n    \"potential_impact\": \"The active legacy Workflow Rule with reevaluateOnChange=true can cause triggers to fire twice in the same save, creating a double-fire hazard that leads to unpredictable behavior.\",\n    \"cited_component_id\": \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n    \"exact_quote\": \"<reevaluateOnChange>true</reevaluateOnChange>\"\n \t,\n   \t\"explanation\": \"The WorkflowRule 'Opportunity.Sync_On_Stage_Change' has reevaluateOnChange set to true, which means it can cause triggers to re-fire during the same save operation. This creates a double-fire hazard. The quote '<reevaluateOnChange>true</reevaluateOnChange>' confirms this configuration.\"\n  \t,\n   \t\"suggested_remediation\": \"Replace the legacy Workflow Rule with a more modern approach such as Process Builder or Flow, or disable reevaluateOnChange if possible.\"\n  \t,\n   \t\"known_limitations\": \"This finding focuses specifically on the Workflow Rule's reevaluateOnChange setting and does not consider other potential causes of trigger re-firing.\"\n  }\n]\n}"
+      }
+    },
+    {
+      "repo": "synthetic_sfdx",
+      "target_sobject": "OpportunityLineItem",
+      "approx_tokens": 3400,
+      "findings": [
+        {
+          "finding_id": "DET-002",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "Trigger:OpportunityTrigger"
+          ],
+          "dependency_path": [
+            "Trigger:OpportunityTrigger"
+          ],
+          "potential_impact": "The trigger delegates to a query or DML performing helper with no static Boolean recursion guard, which can lead to infinite recursion during save operations.",
+          "cited_component_id": "Trigger:OpportunityTrigger",
+          "exact_quote": "trigger OpportunityTrigger on Opportunity (after update) {",
+          "explanation": "The trigger on Opportunity does not implement a static Boolean recursion guard when calling its helper class, which poses a high risk of infinite recursion if the helper performs queries or DML operations that cause the trigger to fire again.",
+          "suggested_remediation": "Add a static Boolean variable to track whether the trigger is already executing to prevent recursive calls.",
+          "known_limitations": "This finding assumes that the helper class performs operations that could cause the trigger to fire again."
+        },
+        {
+          "finding_id": "DET-003",
+          "category": "RECURSION",
+          "severity": "HIGH",
+          "affected_components": [
+            "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+          ],
+          "dependency_path": [
+            "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+          ],
+          "potential_impact": "Active legacy Workflow Rule with reevaluateOnChange true can refire triggers in the same save, creating a double-fire hazard and potential performance issues.",
+          "cited_component_id": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+          "exact_quote": "<reevaluateOnChange>true</reevaluateOnChange>",
+          "explanation": "The workflow rule has reevaluateOnChange set to true, which means it will re-fire triggers during the same save operation, potentially causing double-firing of triggers and leading to unexpected behavior or performance degradation.",
+          "suggested_remediation": "Migrate the workflow rule to a more modern automation approach such as Process Builder or Flow, as Workflow Rules are deprecated and no longer supported after December 31, 2025.",
+          "known_limitations": "This finding is specific to the current use of legacy workflow rules and does not account for potential future migration strategies."
+        }
+      ],
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 3611,
+        "completion_tokens": 534,
+        "total_tokens": 4145,
+        "ttft_s": null,
+        "total_latency_s": 14.367384707999008,
+        "decode_tok_per_s": 37.16751592951337,
+        "raw_content": "{\n  \"target_sobject\": \"OpportunityLineItem\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"potential_impact\": \"The trigger delegates to a query or DML performing helper with no static Boolean recursion guard, which can lead to infinite recursion during save operations.\",\n      \"cited_component_id\": \"Trigger:OpportunityTrigger\",\n      \"exact_quote\": \"trigger OpportunityTrigger on Opportunity (after update) {\"\n    ,\n      \"explanation\": \"The trigger on Opportunity does not implement a static Boolean recursion guard when calling its helper class, which poses a high risk of infinite recursion if the helper performs queries or DML operations that cause the trigger to fire again.\"\n    ,\n      \"suggested_remediation\": \"Add a static Boolean variable to track whether the trigger is already executing to prevent recursive calls.\"\n    ,\n      \"known_limitations\": \"This finding assumes that the helper class performs operations that could cause the trigger to fire again.\"\n    },\n    {\n      \"finding_id\": \"DET-003\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"dependency_path\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"potential_impact\": \"Active legacy Workflow Rule with reevaluateOnChange true can refire triggers in the same save, creating a double-fire hazard and potential performance issues.\",\n      \"cited_component_id\": \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n      \"exact_quote\": \"<reevaluateOnChange>true</reevaluateOnChange>\",\n      \"explanation\": \"The workflow rule has reevaluateOnChange set to true, which means it will re-fire triggers during the same save operation, potentially causing double-firing of triggers and leading to unexpected behavior or performance degradation.\"\n    ,\n      \"suggested_remediation\": \"Migrate the workflow rule to a more modern automation approach such as Process Builder or Flow, as Workflow Rules are deprecated and no longer supported after December 31, 2025.\"\n    ,\n      \"known_limitations\": \"This finding is specific to the current use of legacy workflow rules and does not account for potential future migration strategies.\"\n    }\n  ]\n}"
+      }
+    }
+  ]
+}
