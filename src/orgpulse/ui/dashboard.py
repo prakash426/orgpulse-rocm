@@ -815,6 +815,7 @@ def main() -> None:
         div[data-testid="stExpander"] { background: rgba(255,255,255,.65); border-radius: 10px; }
         [data-testid="stSelectbox"] div, [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input { color: #16324f !important; }
         [data-testid="stSidebar"] label, [data-testid="stSidebar"] p { color: #243b53 !important; }
+        div[data-testid="stTextInput"] input { padding-right: 10rem !important; }
         </style>
         """,
         unsafe_allow_html=True,

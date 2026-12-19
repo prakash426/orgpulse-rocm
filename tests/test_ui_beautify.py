@@ -144,3 +144,8 @@ def test_theme_config_is_explicit_light_and_no_raw_badge_html_visible():
                 assert "unsafe_allow_html=True" in window, f"badge markdown without HTML flag near line {idx + 1}"
                 checked += 1
     assert checked >= 5, f"expected several badge markdown calls, found {checked}"
+
+
+def test_text_inputs_reserve_space_for_enter_hint():
+    source = (REPO_ROOT / "src" / "orgpulse" / "ui" / "dashboard.py").read_text(encoding="utf-8")
+    assert 'div[data-testid="stTextInput"] input { padding-right:' in source
