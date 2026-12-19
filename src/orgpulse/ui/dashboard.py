@@ -6,10 +6,36 @@ from pathlib import Path
 
 import networkx as nx
 
-from orgpulse.graph import build_dependency_graph, export_graph_json, extract_sobject_subgraph, graph_stats
+import streamlit as st
+
+from orgpulse.analysis import (
+    assess_cicd_risk,
+    compute_org_health,
+    detect_potentially_unused,
+    inspect_cpq_hooks,
+    get_file_history,
+)
+from orgpulse.graph import (
+    build_dependency_graph,
+    build_field_dependency_graph,
+    export_graph_json,
+    extract_field_impact,
+    extract_sobject_subgraph,
+    graph_stats,
+)
+from orgpulse.ingest import list_authenticated_orgs, retrieve_selected_objects
 from orgpulse.llm.context_packer import ComponentIndex
-from orgpulse.parser import parse_sfdx_directory, run_static_rules
+from orgpulse.llm.v2_workflows import (
+    load_org,
+    load_replay_power,
+    load_replay_results,
+    run_suite,
+    verify_citations,
+)
+from orgpulse.parser import list_objects_and_fields, parse_sfdx_directory, run_static_rules
 from orgpulse.parser.models import ParsedComponent, StaticFinding
+from orgpulse.parser.security_parser import parse_security_files
+from orgpulse.parser.ui_parser import parse_ui_sources
 
 KIND_COLORS = {
     "SObject": "#334155",
@@ -40,6 +66,7 @@ PRESETS = {
     "Sample project (Dreamhouse)": REPO_ROOT / "fixtures" / "oss_dreamhouse",
     "Downloaded sample: Dreamhouse (LWC)": Path("/tmp/orgpulse-corpus/dreamhouse-lwc"),
     "Downloaded sample: eBikes (LWC)": Path("/tmp/orgpulse-corpus/ebikes-lwc"),
+    "Expanded practice org (V2: Lead, Case, Product2)": REPO_ROOT / "fixtures" / "v2_expanded_sfdx",
 }
 DEFAULT_PRESET = "Practice problems (sample org)"
 CUSTOM_PRESET_LABEL = "A folder on this computer…"
@@ -556,229 +583,511 @@ def _badge(text: str, color: str) -> str:
     )
 
 
-def main() -> None:
-    import streamlit as st
 
-    st.set_page_config(page_title="OrgPulse: Salesforce impact checker", layout="wide")
-    st.markdown(DASHBOARD_CSS, unsafe_allow_html=True)
+@st.cache_data(ttl=300, show_spinner=False)
+def load_project_v2(path_str: str):
+    """Cached field-level project load (components, findings, graphs, security, ui)."""
+    root = Path(path_str)
+    components = parse_sfdx_directory(root)
+    findings = run_static_rules(components)
+    graph = build_dependency_graph(components, findings)
+    field_graph = build_field_dependency_graph(components, findings, ui_root=root)
+    security = parse_security_files(root)
+    ui_metadata = parse_ui_sources(root)
+    return components, findings, graph, field_graph, security, ui_metadata
+
+
+def available_objects(components: list[ParsedComponent], graph: nx.DiGraph) -> list[str]:
+    """Every SObject with components or a hub node: dynamic, never hardcoded."""
+    known = {c.sobject for c in components if c.sobject}
+    for node, data in graph.nodes(data=True):
+        if data.get("kind") == "SObject" and data.get("sobject"):
+            known.add(str(data["sobject"]))
+    return sorted(known)
+
+
+def available_fields(field_graph: nx.DiGraph) -> list[str]:
+    return sorted(
+        node_id
+        for node_id, data in field_graph.nodes(data=True)
+        if data.get("kind") in {"Field", "ObjectField"}
+    )
+
+
+def _risk_color(risk: str) -> str:
+    return {"LOW": "#15803d", "MEDIUM": "#b45309", "HIGH": "#c2410c", "CRITICAL": "#b91c1c"}.get(risk, "#475569")
+
+
+def _quote_badge(quote_verified):
+    if quote_verified is True:
+        return _badge("Quote checked: found word for word", VERDICT_COLORS["VERIFIED"])
+    if quote_verified is False:
+        return _badge("Quote not found", VERDICT_COLORS["UNVERIFIED_REJECTED"])
+    return _badge("Quote not checked", "#64748b")
+
+
+def main() -> None:
+    st.set_page_config(page_title="OrgPulse", page_icon="⚡", layout="wide")
+    st.markdown(
+        """
+        <style>
+        .stApp { background: linear-gradient(160deg, #f7fbff 0%, #eef4ff 45%, #fdf7ec 100%); }
+        .block-container { padding-top: 1.2rem; }
+        h1 { color: #0f2a4a; }
+        div[data-testid="stButton"] > button {
+            border-radius: 14px; border: 1px solid rgba(15,42,74,.18);
+            background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(230,238,250,.85));
+            box-shadow: 0 3px 8px rgba(15,42,74,.12), inset 0 1px 0 rgba(255,255,255,.9);
+            font-weight: 600; transition: transform .08s ease, box-shadow .08s ease;
+        }
+        div[data-testid="stButton"] > button:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15,42,74,.18); }
+        div[data-testid="stButton"] > button:active { transform: translateY(1px) scale(.99); }
+        div[data-testid="stTabs"] button[role="tab"] { font-weight: 700; }
+        section[data-testid="stSidebar"] { background: linear-gradient(180deg, #eaf2fd, #f5f9ff); }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     st.title("OrgPulse")
     st.caption(
-        "Before you change something in Salesforce, see what else it touches. "
-        "OrgPulse checks your files right here on this computer; the optional "
-        "AI check runs only when you press its button."
+        "Finds the hidden knock-on effects in a Salesforce org before you change anything. "
+        "Runs on this computer. Nothing is changed in your org."
     )
 
     with st.sidebar:
-        st.header("1. Choose a project")
+        st.header("What to check")
         preset_name = st.selectbox(
             "Project to check", [*PRESETS.keys(), CUSTOM_PRESET_LABEL], index=0
         )
-        custom_path = st.text_input("Folder path (your SFDX project folder)", value="")
-        if preset_name == CUSTOM_PRESET_LABEL and custom_path.strip():
-            project_path = Path(custom_path.strip())
+        if preset_name == CUSTOM_PRESET_LABEL:
+            project_path = Path(
+                st.text_input(
+                    "Folder path with Salesforce metadata",
+                    value=str(PRESETS[DEFAULT_PRESET]),
+                ).strip()
+            )
         else:
             project_path = PRESETS.get(preset_name, PRESETS[DEFAULT_PRESET])
-        st.header("2. Pick an object")
-        max_hops = st.slider(
-            "How far to look (1 = direct neighbours only)", min_value=1, max_value=3, value=2
-        )
-        st.header("3. How deep should we check?")
-        mode = st.radio(
-            "Check type",
-            ["Quick check (built-in rules, no AI)", AI_MODE_LABEL],
-            index=0,
-        )
-        model_choice = st.selectbox(
-            "AI model", LIVE_MODEL_OPTIONS, index=0,
-            disabled=mode != AI_MODE_LABEL,
-            help="Only the verified GPU model is offered here. The trained "
-            "adapter was tested offline; see Test results for why.",
-        )
-        with st.expander("AI server settings"):
-            endpoint = st.text_input(
-                "AI server address",
-                value=__import__("os").environ.get(
-                    "ORGPULSE_VLLM_BASE_URL", "http://127.0.0.1:8000/v1"
-                ),
+        st.caption(f"Folder: {project_path}")
+        if not project_path.exists():
+            st.warning(
+                "That folder is not here yet. It may be a downloaded sample that was "
+                "cleaned up. Pick a built-in project above, or paste the folder path."
             )
-            api_key = st.text_input(
-                "Access key", type="password",
-                value=__import__("os").environ.get("ORGPULSE_VLLM_API_KEY", "orgpulse-local"),
+        model_name = st.selectbox(
+            AI_MODE_LABEL, LIVE_MODEL_OPTIONS, index=0,
+            help="Live mode only offers the model verified on the GPU. The trained "
+                 "adapter was checked offline instead, so it stays out of live mode. "
+                 "See Benchmarks & Evidence.",
+        )
+        _live = {"available": False, "message": ""}
+        with st.expander("Connect a live Salesforce org (optional)"):
+            st.warning(
+                "Privacy warning: files retrieved from a live org stay on this "
+                "computer (local_orgs folder). Do not send confidential org data "
+                "to any external or remote GPU without your organisation's approval."
             )
-            timeout_s = st.number_input(
-                "Wait time (seconds)", min_value=10, max_value=600, value=180
-            )
+            _live = list_authenticated_orgs()
+            if not _live["available"]:
+                st.info(_live["message"])
+            elif not _live["orgs"]:
+                st.info("No signed-in orgs found. Sign in with sf org login first.")
+            else:
+                _aliases = [o["alias"] for o in _live["orgs"]]
+                _alias = st.selectbox("Signed-in org", _aliases)
+                _org_adm = next(o for o in _live["orgs"] if o["alias"] == _alias)
+                st.caption(
+                    f"Signed in as {_org_adm.get('username', '')} "
+                    f"(status: {_org_adm.get('connected_status', 'unknown')})"
+                )
+                _wanted = st.text_input(
+                    "Objects to copy down (comma separated)",
+                    value="",
+                    placeholder="Account, Opportunity, Lead_Score__c",
+                )
+                if st.button("Copy selected objects to this computer"):
+                    _names = [n.strip() for n in _wanted.split(",") if n.strip()]
+                    try:
+                        _res = retrieve_selected_objects(_alias, _names)
+                        if _res["retrieved"]:
+                            st.success(_res["message"])
+                        else:
+                            st.error(_res["message"])
+                    except ValueError as exc:
+                        st.error(str(exc))
+        st.caption(
+            "AI checks are optional. The rule-based checks and the impact map "
+            "work with no GPU and no sign-in."
+        )
 
     if not project_path.exists():
-        st.error(f"We could not find that folder: {project_path}")
         st.stop()
-
-    try:
-        components, findings, graph = load_project(str(project_path))
-    except Exception as exc:  # noqa: BLE001 - show in UI
-        st.error(f"We could not read this project. Details: {exc}")
-        st.stop()
-
-    targets = list_targets(components, graph)
+    components, findings, graph, field_graph, security_records, ui_metadata = load_project_v2(
+        str(project_path)
+    )
+    if not components:
+        st.warning("No Salesforce metadata files found in that folder.")
+    targets = available_objects(components, graph)
     if not targets:
-        st.warning("No Salesforce objects found in this project yet. Pick another project or folder.")
-        st.stop()
-    default_target = "Opportunity" if "Opportunity" in targets else targets[0]
-    with st.sidebar:
-        target = st.selectbox(
-            "Object (for example Opportunity)", targets,
-            index=targets.index(default_target),
-        )
+        st.warning("No objects found in that folder yet.")
+    fields_map = list_objects_and_fields(components)
+    health = compute_org_health(components, findings, field_graph)
+    unused = detect_potentially_unused(components, field_graph)
+    cpq_inspection = inspect_cpq_hooks(components)
 
-    stats = project_stats(graph)
-    subgraph = extract_sobject_subgraph(graph, [target], max_hops=max_hops)
-    parser_ids = slice_component_ids(subgraph, components)
-    slice_findings = [f for f in findings if f.component_id in parser_ids]
-
-    cols = st.columns(6)
-    metrics = [
-        ("Things checked", len(components)),
-        ("Possible problems", len(findings)),
-        ("Items in map", stats["node_count"]),
-        ("Connections in map", stats["edge_count"]),
-        ("Proven links", stats["static_verified"]),
-        ("Likely links", stats["inferred"]),
-    ]
-    for col, (label, value) in zip(cols, metrics):
-        col.metric(label, value)
-
-    tab_graph, tab_findings, tab_llm, tab_eval = st.tabs(
-        ["Impact map", "Problems found", "AI check", "Test results"]
-    )
-    with tab_graph:
-        st.subheader(f"What touches {target}?")
-        st.components.v1.html(build_graph_html(graph, target, max_hops), height=820)
-        st.markdown(
-            '<span style="color:#334155">━━ proven link (written in the file)</span> &nbsp; '
-            '<span style="color:#d97706">╌╌ likely link (dashed)</span> &nbsp; '
-            "Hover a dot or line for details. Drag a dot to move only it. "
-            "Use Auto-align to tidy everything back.",
-            unsafe_allow_html=True,
-        )
-        st.markdown("**Save order: what runs, in order, when a record is saved**")
-        st.caption("Lower step number runs earlier. Steps follow Salesforce's official save order.")
-        timeline_rows = [
-            {
-                "step": e["step"],
-                "component_id": e["component_id"],
-                "kind": e["kind"],
-                "sobject": e["sobject"],
-                "save_order_steps": ", ".join(str(s) for s in e["save_order_steps"]),
-            }
-            for e in subgraph["execution_timeline"]
+    tab_health, tab_map, tab_problems, tab_copilot, tab_bench = st.tabs(
+        [
+            "🏥 Org Health & Overview",
+            "🗺️ Impact Map",
+            "🛡️ Problems, Permissions & CI/CD",
+            "🤖 AI Architect Copilot",
+            "📊 Benchmarks & Evidence",
         ]
-        if timeline_rows:
-            st.dataframe(timeline_rows, use_container_width=True)
-        else:
-            st.info("Nothing here runs automatically when this object is saved.")
+    )
 
-    with tab_findings:
-        st.subheader(f"Possible problems with {target}")
-        if not slice_findings:
-            st.info("Good news: the quick check found no problems for this object.")
-        for finding in slice_findings:
-            st.markdown(
-                f"{_badge(SEVERITY_TITLES.get(finding.severity, finding.severity), severity_color(finding.severity))} "
-                f"**{RULE_TITLES.get(finding.rule_id, finding.rule_id)}** ({finding.rule_id}) · `{finding.component_id}` · line {finding.line_number}",
-                unsafe_allow_html=True,
-            )
-            st.markdown(f"> {finding.exact_quote}")
-            st.write(finding.message)
-            st.divider()
-
-    with tab_llm:
-        st.subheader("AI check")
-        if mode != AI_MODE_LABEL:
-            st.info("Choose AI check under “How deep should we check?” in the sidebar, then press the button here.")
-        else:
-            if st.button("Run AI check", type="primary"):
-                import os
-
-                os.environ["ORGPULSE_VLLM_BASE_URL"] = endpoint.strip()
-                os.environ["ORGPULSE_VLLM_API_KEY"] = api_key.strip()
-                try:
-                    import openai
-
-                    from orgpulse.llm import build_combined_context, run_structured_audit
-                    from orgpulse.verifier import verify_audit_response
-
-                    client = openai.OpenAI(base_url=endpoint.strip(), api_key=api_key.strip())
-                    packed = build_combined_context(target, components, findings, graph, max_hops=max_hops)
-                    response, metrics_llm = run_structured_audit(
-                        packed, timeout=float(timeout_s), client=client, model=model_choice
-                    )
-                    verified = verify_audit_response(response, components, graph)
-                    st.session_state["llm_verified"] = verified
-                    st.session_state["llm_metrics"] = metrics_llm
-                    st.success(
-                        f"AI check finished: {len(verified)} possible problems, "
-                        f"{metrics_llm.total_tokens} tokens, {metrics_llm.total_latency_s:.1f} seconds. "
-                        "Each quote was checked against your files."
-                    )
-                except Exception as exc:  # noqa: BLE001 - surface friendly error
-                    st.error(
-                        "We could not reach the AI server. Check the address and "
-                        "access key under AI server settings, make sure the GPU "
-                        f"server is running, or use the quick check instead. Details: {exc}"
-                    )
-            verified = st.session_state.get("llm_verified")
-            if verified:
-                for item in verified:
-                    finding = item.finding
-                    color = VERDICT_COLORS.get(str(item.verdict), "#475569")
-                    st.markdown(
-                        f"{_badge(VERDICT_TITLES.get(str(item.verdict), str(item.verdict)), color)} {_badge(SEVERITY_TITLES.get(finding.severity, finding.severity), severity_color(finding.severity))} "
-                        f"**{finding.finding_id}** · `{finding.cited_component_id}`",
-                        unsafe_allow_html=True,
-                    )
-                    st.markdown(f"> {finding.exact_quote}")
-                    st.write(finding.explanation)
-                    st.write(f"**How it connects:** {' → '.join(finding.dependency_path) or '(no path given)'}")
-                    st.write(f"**Suggested fix:** {finding.suggested_remediation}")
-                    if item.missing_components:
-                        st.warning("Names we could not find in your files: " + ", ".join(item.missing_components))
-                    if item.missing_edges:
-                        st.warning("Connections we could not confirm: " + "; ".join(item.missing_edges))
-                    st.divider()
-            elif mode == AI_MODE_LABEL:
-                st.caption("You have not run the AI check in this visit yet.")
-
-    with tab_eval:
-        st.subheader("How well does OrgPulse work?")
-        st.markdown(load_scorecard_text())
-        compare_path = REPO_ROOT / "benchmarks" / "results" / "adapter_eval_compare.json"
-        st.info(
-            "The trained AI adapter comparison below comes from an offline test, "
-            "not the live AI server: the live server cannot load the adapter yet "
-            "(known issue). That is why the AI model list only offers the "
-            "verified model."
+    with tab_health:
+        st.subheader("How healthy is this org?")
+        _band_color = {"HEALTHY": "#15803d", "MODERATE": "#b45309", "AT_RISK": "#b91c1c"}
+        st.markdown(
+            f"**Overall org health: {_badge(str(health.score), _band_color.get(health.band, '#475569'))}** "
+            f"&nbsp; Band: **{health.band}** (80+ healthy, 55-79 needs attention, below 55 at risk)."
         )
-        if compare_path.exists():
-            with st.expander("Trained AI comparison (technical details)"):
-                st.json(json.loads(compare_path.read_text()))
+        st.caption(
+            "Scores start at 100 per object and drop for each problem found: "
+            "very serious -25, serious -15, medium -8, minor -3, old workflow rules -10, "
+            "plus small drops when too many automations share one save or too many "
+            "connections had to be guessed."
+        )
+        _rows = [
+            {
+                "Object": s.sobject,
+                "Health score": s.score,
+                "Band": s.band,
+                "Problems found on it": s.finding_count,
+                "Score deductions": len(s.deductions),
+            }
+            for s in health.objects
+        ]
+        if _rows:
+            st.dataframe(_rows, use_container_width=True, hide_index=True)
+        else:
+            st.info("No objects with components found in this project.")
+        with st.expander("Why each score dropped (details)"):
+            for s in health.objects:
+                st.markdown(f"**{s.sobject} — {s.score} ({s.band})**")
+                if s.deductions:
+                    for item in s.deductions:
+                        st.markdown(f"- {item.label} ({item.points} points): {item.detail}")
+                else:
+                    st.markdown("- No deductions. Clean start at 100.")
+        st.markdown("### Might not be used anywhere")
+        st.caption(
+            "Static SFDX check only: dynamic SOQL, reports, list views, page layouts, "
+            "LWCs, or managed packages may reference this item."
+        )
+        if unused:
+            for item in unused:
+                st.markdown(
+                    f"- {_badge('Check before deleting', '#b45309')} **{item.component_id}** "
+                    f"({item.kind}): no other file points to it statically."
+                )
+        else:
+            st.success("Nothing looks unused from a static scan. Every automation here is referenced somewhere.")
+        if cpq_inspection.components:
+            st.markdown("### Salesforce CPQ note")
+            st.warning(cpq_inspection.boundary_notice)
+            for rec in cpq_inspection.components:
+                st.markdown(f"- `{rec.component_id}` ({rec.kind})")
+        st.markdown("### Recent changes in Git")
+        _history_paths = list({c.file_path for c in components if c.kind in {"ApexClass", "Flow", "Trigger"}})[:8]
+        _any_history = False
+        for _path in _history_paths:
+            _candidate = Path(_path) if Path(_path).is_absolute() else project_path / _path
+            _entries = get_file_history(_candidate) if _candidate.exists() else []
+            if _entries:
+                _any_history = True
+                st.markdown(f"**{Path(_path).name}**")
+                for _e in _entries[:3]:
+                    st.markdown(f"- `{_e['hash'][:8]}` {_e['date']}: {_e['message']}")
+        if not _any_history:
+            st.caption("No Git history available for this folder (not a Git repo, or Git is not installed).")
+        st.markdown("### Everything found in this project")
+        _col1, _col2, _col3, _col4 = st.columns(4)
+        _col1.metric("Components read", len(components))
+        _col2.metric("Warnings from built-in rules", len(findings))
+        _stats = graph_stats(graph)
+        _col3.metric("Connections proven from files", _stats.get("static_verified", 0))
+        _col4.metric("Connections guessed from related names", _stats.get("inferred", 0))
+        st.caption(
+            "Proven means the link is written in a metadata file. Guessed means the "
+            "names line up but no file proves it. The AI checks honour that difference."
+        )
 
-    verified_now = st.session_state.get("llm_verified") if mode == AI_MODE_LABEL else None
-    report_md = build_report_markdown(target, components, findings, subgraph, verified_now)
-    c1, c2, c3 = st.columns(3)
-    c1.download_button(
-        "Download the report", data=report_md,
-        file_name=f"orgpulse_{target}_report.md", mime="text/markdown",
-    )
-    c2.download_button(
-        "Download the connection map (JSON)", data=json.dumps(graph_export_dict(graph), indent=2),
-        file_name=f"orgpulse_{target}_graph.json", mime="application/json",
-    )
-    c3.download_button(
-        "Download the problems list (JSON)",
-        data=json.dumps([f.model_dump() for f in slice_findings], indent=2),
-        file_name=f"orgpulse_{target}_findings.json", mime="application/json",
-    )
+    with tab_map:
+        st.subheader("What touches what, when you save a record")
+        _mode = st.radio("Map level", ["Object", "Field"], horizontal=True)
+        if _mode == "Object":
+            if targets:
+                _target = st.selectbox("Object", targets, index=targets.index("Opportunity") if "Opportunity" in targets else 0)
+                _hops = st.slider("How far to look (steps from the object)", 1, 3, 2)
+                _sub = extract_sobject_subgraph(graph, [_target], max_hops=int(_hops))
+                st.caption("Read the story top to bottom, in the order a Salesforce save runs. Any order you save, the real run order stays: 3 → 4 → 5 → 8 → 10 → 14 → 16.")
+                st.markdown(build_graph_svg(graph, _target, max_hops=int(_hops)), unsafe_allow_html=True)
+                st.markdown("#### The save story, step by step")
+                _ordered = sorted(_sub["nodes"], key=lambda n: (min(n.get("save_order_steps") or [99]), n["id"]))
+                for _node in _ordered:
+                    _steps = ", ".join(str(s) for s in (_node.get("save_order_steps") or []))
+                    st.markdown(f"- **{_node['id']}** — runs at save step {_steps or 'any time'}.")
+                _cross = [e for e in _sub["edges"] if (e.get("source", "").startswith("SObject:") and e.get("target", "").startswith("SObject:")) or (e.get("target", "").startswith("SObject:") and str(e.get("source", "")) != f"SObject:{_target}")]
+                if _cross:
+                    st.markdown("#### Cross-object knock-on effects")
+                    for _e in _cross:
+                        st.markdown(f"- `{_e.get('source')}` → `{_e.get('target')}` ({_e.get('rel')}, {_e.get('confidence')})")
+                st.download_button("Download the map data (JSON)", data=json.dumps(export_graph_json(graph), indent=2), file_name="orgpulse_graph.json", mime="application/json")
+            else:
+                st.info("Pick a project with objects to see its impact map.")
+        else:
+            _fields = available_fields(field_graph)
+            if _fields:
+                _default_idx = _fields.index("Field:Discount_Tier__c.Tier_Percent__c") if "Field:Discount_Tier__c.Tier_Percent__c" in _fields else 0
+                _field = st.selectbox("Field", _fields, index=_default_idx)
+                _impact = extract_field_impact(field_graph, _field, max_hops=3)
+                st.markdown(f"**Field:** `{_field}` at save step {_impact.get('save_order_steps') or 'n/a'}")
+                st.markdown(f"**{len(_impact['impacted_components'])}** things touch this field. **{_impact['STATIC_VERIFIED_count']}** links are proven from files, **{_impact['INFERRED_count']}** are guessed from related names.")
+                if _impact["impacted_components"]:
+                    for _cid in _impact["impacted_components"]:
+                        st.markdown(f"- `{_cid}`")
+                if _impact["impacted_sobjects"]:
+                    st.caption("Objects involved: " + ", ".join(_impact["impacted_sobjects"]))
+                st.caption("Includes screen components, page layouts, permission sets and profiles when those files are in the folder.")
+            else:
+                st.info("No fields found in this project yet.")
+
+    with tab_problems:
+        st.subheader("Problems the built-in rules found")
+        st.caption("These checks never call an AI model. They read your files and apply fixed Salesforce rules.")
+        if findings:
+            _obj_by_id = {c.component_id: c.sobject for c in components}
+            _order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
+            for _f in sorted(findings, key=lambda x: (_order.get(str(getattr(x.severity, "value", x.severity)), 9), x.component_id)):
+                _sev = str(getattr(_f.severity, "value", _f.severity))
+                _badge_html = _badge(_sev, SEVERITY_COLORS.get(_sev, "#475569"))
+                _title = RULE_TITLES.get(_f.rule_id, _f.rule_id)
+                _where_obj = _obj_by_id.get(_f.component_id, "")
+                st.markdown(f"{_badge_html} **{_title}** ({_f.rule_id})" + (f" — affects {_where_obj}" if _where_obj else ""))
+                st.markdown(f"- **What:** {_f.message}")
+                st.markdown(f"- **Where:** `{_f.component_id}` (line {_f.line_number})")
+                st.markdown(f"- **Exact evidence from the file:** `{_f.exact_quote}`")
+        else:
+            st.success("No problems found by the built-in rules. Clean org, at least on everything the files can prove.")
+        st.subheader("Who can see and edit what")
+        st.caption("From permission sets and profiles in this folder: object access and field-level security.")
+        _obj_rows = [
+            {
+                "Permission set or profile": result.component_id,
+                "Object": perm.object,
+                "Create": perm.allow_create,
+                "Read": perm.allow_read,
+                "Edit": perm.allow_edit,
+                "Delete": perm.allow_delete,
+                "Can edit all records": perm.modify_all_records,
+                "Can view all records": perm.view_all_records,
+            }
+            for result in security_records
+            for perm in result.object_permissions
+        ]
+        _fld_rows = [
+            {
+                "Permission set or profile": result.component_id,
+                "Field": perm.field,
+                "Can see": perm.readable,
+                "Can edit": perm.editable,
+            }
+            for result in security_records
+            for perm in result.field_permissions
+        ]
+        if _obj_rows:
+            st.markdown("**Object access**")
+            st.dataframe(_obj_rows, use_container_width=True, hide_index=True)
+        if _fld_rows:
+            st.markdown("**Field-level security (who can see or edit each field)**")
+            st.dataframe(_fld_rows, use_container_width=True, hide_index=True)
+        if not _obj_rows and not _fld_rows:
+            st.info("No permission set or profile files in this folder.")
+        st.caption("Sharing rules, organisation-wide defaults and who owns records are not checked here yet (record access depends on live data, not just files).")
+        st.subheader("Deployment risk for changed files (CI/CD gate)")
+        st.caption("Paste the files changed in a pull request (one per line). OrgPulse maps them to objects and checks what else could break before anything is deployed.")
+        _changed_text = st.text_area("Changed files", value="", height=80, placeholder="classes/LeadTriggerHandler.cls")
+        if st.button("Check deployment risk"):
+            _changed = [ln.strip() for ln in _changed_text.splitlines() if ln.strip()]
+            if not _changed:
+                st.info("Add at least one changed file path.")
+            else:
+                _risk = assess_cicd_risk(_changed, components, findings, field_graph)
+                st.markdown(_badge(f"Deployment risk: {_risk.risk_rating}", _risk_color(_risk.risk_rating)))
+                st.markdown(f"**{len(_risk.affected_sobjects)}** objects affected: {', '.join(_risk.affected_sobjects) or 'none'}")
+                st.markdown(f"**{len(_risk.blast_radius_components)}** things could feel the change:")
+                for _cid in _risk.blast_radius_components[:25]:
+                    st.markdown(f"- `{_cid}`")
+                st.caption("Health scores for affected objects: " + ", ".join(f"{k}={v}" for k, v in sorted(_risk.health_scores.items())) if _risk.health_scores else "Health impact: no scored objects affected.")
+                st.markdown("**Before deploying, check:**")
+                for _item in _risk.regression_checklist:
+                    st.markdown(f"- {_item}")
+                st.caption("Review only: this check never deploys anything for you.")
+
+    with tab_copilot:
+        st.subheader("Ask questions, get a written answer you can check")
+        st.caption(
+            "Every answer must quote the exact file lines it relies on. OrgPulse "
+            "re-checks each quote inside that file only. Quotes that pass show "
+            "'Quote checked: found word for word'. Quotes that fail are marked "
+            "'Quote not found' and should not be trusted."
+        )
+        _ai_mode = st.radio(
+            "Where should answers come from?",
+            ["Saved GPU answers (no GPU needed)", "Ask the GPU model live"],
+            horizontal=True,
+        )
+        if _ai_mode.startswith("Saved"):
+            try:
+                _replay = load_replay_results()
+                _totals = _replay["totals"]
+                st.success(
+                    f"Saved answers from a real GPU run: {_totals['schema_valid_calls']} of "
+                    f"{_totals['calls']} answers passed the format check, and "
+                    f"{_totals['citations_verified']} of {_totals['citations_total']} quotes matched "
+                    "their files word for word."
+                )
+                _use_cases = sorted({c["use_case"] for c in _replay["calls"]})
+                _pick = st.selectbox("Answer set", _use_cases)
+                _rows = [
+                    {
+                        "Question set": c["label"],
+                        "Format OK": "Yes" if c.get("schema_valid") else "No",
+                        "Quotes matched": f"{(c.get('citation_counts') or {}).get('verified', 0)} of {(c.get('citation_counts') or {}).get('items', 0)}",
+                        "First answer in (sec)": (c.get("metrics") or {}).get("ttft_s"),
+                        "Speed (words/sec)": (c.get("metrics") or {}).get("decode_tok_per_s"),
+                    }
+                    for c in _replay["calls"]
+                    if c["use_case"] == _pick
+                ]
+                st.dataframe(_rows, use_container_width=True, hide_index=True)
+                with st.expander("Quote check details for this answer set"):
+                    for c in _replay["calls"]:
+                        if c["use_case"] != _pick:
+                            continue
+                        for verdict in c.get("citation_verdicts") or []:
+                            _ok = verdict.get("verdict") in {"EXACT", "WHITESPACE_NORMALIZED"}
+                            st.markdown(f"- `{verdict.get('source_component')}` {_quote_badge(_ok)}")
+                try:
+                    _power = load_replay_power()
+                    st.caption(
+                        f"GPU power during that run: peak {_power.get('peak_watts')} watts "
+                        f"(idle about {_power.get('idle_watts')} watts), 192 GB GPU memory card."
+                    )
+                except Exception:
+                    pass
+            except FileNotFoundError:
+                st.info("No saved GPU answers found in this copy of the project yet.")
+            except Exception as exc:
+                st.error(f"Saved answers could not be read: {exc}")
+        else:
+            st.caption(
+                "Live answers need the GPU model running at http://127.0.0.1:8000/v1 "
+                "with model orgpulse-coder. This runs all nine question sets and can "
+                "take a few minutes. Everything stays as a review suggestion: never "
+                "auto-executed or auto-deployed."
+            )
+            _question = st.text_input(
+                "Your own question (optional, for the Q&A set)",
+                value="",
+                placeholder="e.g. What breaks first if Lead scoring changes?",
+            )
+            if st.button("Ask the GPU model"):
+                try:
+                    import os
+
+                    from openai import OpenAI
+
+                    _client = OpenAI(
+                        base_url=os.environ.get("ORGPULSE_VLLM_BASE_URL", "http://127.0.0.1:8000/v1"),
+                        api_key=os.environ.get("ORGPULSE_VLLM_API_KEY", "orgpulse-local"),
+                        timeout=300.0,
+                    )
+                    _org = load_org(project_path)
+                    _custom = [_question.strip()] if _question.strip() else None
+                    with st.spinner("Asking the GPU model. This can take a few minutes..."):
+                        _use_cases_live, _sft_rows, _responses = run_suite(
+                            _org, client=_client, model=model_name, custom_questions=_custom
+                        )
+                    _valid = sum(
+                        1
+                        for record in _use_cases_live.values()
+                        for entry in record["calls"]
+                        if entry.get("schema_valid")
+                    )
+                    _total_calls = sum(len(r["calls"]) for r in _use_cases_live.values())
+                    st.success(f"Format check passed: {_valid} of {_total_calls} answers.")
+                    for _key, _payload in _responses.items():
+                        st.markdown(f"#### {_key}")
+                        _check = verify_citations(_payload, _org["sources"])
+                        for _verdict in _check["verdicts"]:
+                            _ok = _verdict.get("verdict") in {"EXACT", "WHITESPACE_NORMALIZED"}
+                            st.markdown(f"- `{_verdict.get('source_component')}` {_quote_badge(_ok)}")
+                        with st.expander("Full answer"):
+                            st.json(_payload)
+                    st.caption(
+                        "Review-only recommendation: never auto-executed or auto-deployed. "
+                        "Treat any answer whose quotes are not all matched as untrusted."
+                    )
+                except Exception as exc:
+                    st.error(
+                        "The GPU model could not be reached. Start it on this machine, "
+                        f"then try again. ({type(exc).__name__})"
+                    )
+        _report_target = "Opportunity" if "Opportunity" in targets else (targets[0] if targets else "Opportunity")
+        _report_sub = extract_sobject_subgraph(graph, [_report_target], max_hops=2)
+        st.download_button(
+            "Download a written report (Markdown)",
+            data=build_report_markdown(_report_target, components, findings, _report_sub),
+            file_name=f"orgpulse_report_{_report_target}.md",
+            mime="text/markdown",
+        )
+
+    with tab_bench:
+        st.subheader("Proof, measured not promised")
+        st.caption("These are saved measurement files from real runs on this project. Open the files in benchmarks/results to inspect every number.")
+        _bench_files = [
+            "p5_scorecard.md",
+            "p5_80b_scorecard.md",
+            "v2_gpu_suite_results.json",
+            "mac_16gb_baseline.json",
+            "adapter_eval_compare.json",
+            "real_org_graph_stats.json",
+        ]
+        for _name in _bench_files:
+            _path = REPO_ROOT / "benchmarks" / "results" / _name
+            with st.expander(_name):
+                if not _path.exists():
+                    st.caption("Not measured yet in this copy.")
+                    continue
+                if _name.endswith(".md"):
+                    st.markdown(_path.read_text(encoding="utf-8", errors="ignore"))
+                else:
+                    try:
+                        st.json(json.loads(_path.read_text(encoding="utf-8")))
+                    except Exception:
+                        st.caption(_path.read_text(encoding="utf-8", errors="ignore")[:4000])
+        st.info(
+            "Honest notes: the trained adapter (orgpulse-lora) could not be served by the "
+            "GPU software used here, so it was measured offline on a laptop CPU instead. "
+            "That is why it is shown as evidence, never offered as a live model. On a "
+            "16 GB laptop the 30B and 80B models cannot even load; the GPU card has 192 GB."
+        )
 
 
-if __name__ == "__main__":
-    main()
+
+
+
+
+

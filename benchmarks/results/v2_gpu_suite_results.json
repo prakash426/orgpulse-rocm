@@ -1,0 +1,657 @@
+{
+  "generated_at": "2026-12-19T06:10:32.638379+00:00",
+  "model": "orgpulse-coder",
+  "skip_llm": false,
+  "base_url": "http://127.0.0.1:8000/v1",
+  "fixture_root": "fixtures/v2_expanded_sfdx/main/default",
+  "component_count": 15,
+  "finding_count": 4,
+  "graph_stats": {
+    "node_count": 21,
+    "edge_count": 27,
+    "nodes_by_kind": {
+      "ApexClass": 1,
+      "Flow": 3,
+      "ObjectField": 6,
+      "SObject": 6,
+      "Trigger": 1,
+      "ValidationRule": 3,
+      "WorkflowRule": 1
+    },
+    "edges_by_rel": {
+      "CALLS_APEX": 1,
+      "HAS_FIELD": 6,
+      "INFERRED_DML_OR_QUERY": 3,
+      "READS_FIELD": 2,
+      "SAVE_ORDER_INTERACTION": 5,
+      "TRIGGERS_APEX": 1,
+      "TRIGGERS_FLOW": 3,
+      "UPDATES_FIELD": 2,
+      "VALIDATES": 3,
+      "WORKFLOW_ON": 1
+    },
+    "edges_by_confidence": {
+      "INFERRED": 6,
+      "STATIC_VERIFIED": 21
+    },
+    "static_verified": 21,
+    "inferred": 6
+  },
+  "sources_loaded": [
+    "Apex:LeadTriggerHandler",
+    "Field:Case.SLA_Tier__c",
+    "Field:Discount_Tier__c.Auto_Apply__c",
+    "Field:Discount_Tier__c.Tier_Percent__c",
+    "Field:Lead.Lead_Score__c",
+    "Field:Product2.Margin_Floor__c",
+    "Field:SBQQ__Quote__c.Discount_Override_Pct__c",
+    "FlexiPage:Case_Record_Page",
+    "Flow:Case_Escalation_Flow",
+    "Flow:Lead_Auto_Route",
+    "Flow:SBQQ_Quote_Sync",
+    "LWC:discountCalculator",
+    "PermissionSet:Sales_Ops_Elevated",
+    "Trigger:LeadTrigger",
+    "ValidationRule:Lead.Require_Lead_Source",
+    "ValidationRule:Product2.Protect_Margin_Floor",
+    "ValidationRule:SBQQ__Quote__c.Quote_Margin_Guard",
+    "WorkflowRule:Case.Escalate_On_Low_SLA"
+  ],
+  "use_cases": {
+    "multi_object_audits": {
+      "calls": [
+        {
+          "label": "Lead",
+          "schema": "AuditResponse",
+          "approx_tokens": 2029,
+          "prompt_chars": 8117,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 3.809752542001661,
+            "total_latency_s": 5.4136,
+            "decode_tok_per_s": 190.788,
+            "prompt_tokens": 2052,
+            "completion_tokens": 306,
+            "total_tokens": 2358
+          },
+          "citation_counts": {
+            "items": 3,
+            "exact": 3,
+            "verified": 3
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Trigger:LeadTrigger",
+              "verdict": "EXACT"
+            }
+          ]
+        },
+        {
+          "label": "Case",
+          "schema": "AuditResponse",
+          "approx_tokens": 1398,
+          "prompt_chars": 5593,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.12416737499006558,
+            "total_latency_s": 0.8119,
+            "decode_tok_per_s": 187.561,
+            "prompt_tokens": 1454,
+            "completion_tokens": 129,
+            "total_tokens": 1583
+          },
+          "citation_counts": {
+            "items": 1,
+            "exact": 1,
+            "verified": 1
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "WorkflowRule:Case.Escalate_On_Low_SLA",
+              "verdict": "EXACT"
+            }
+          ]
+        },
+        {
+          "label": "Product2",
+          "schema": "AuditResponse",
+          "approx_tokens": 802,
+          "prompt_chars": 3208,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.5745302079885732,
+            "total_latency_s": 1.3275,
+            "decode_tok_per_s": 191.236,
+            "prompt_tokens": 787,
+            "completion_tokens": 144,
+            "total_tokens": 931
+          },
+          "citation_counts": {
+            "items": 1,
+            "not_found": 1
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "ValidationRule:Product2.Protect_Margin_Floor",
+              "verdict": "NOT_FOUND"
+            }
+          ]
+        },
+        {
+          "label": "Discount_Tier__c",
+          "schema": "AuditResponse",
+          "approx_tokens": 1427,
+          "prompt_chars": 5710,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.12262583299889229,
+            "total_latency_s": 2.0517,
+            "decode_tok_per_s": 190.769,
+            "prompt_tokens": 1429,
+            "completion_tokens": 368,
+            "total_tokens": 1797
+          },
+          "citation_counts": {
+            "items": 4,
+            "exact": 4,
+            "verified": 4
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Trigger:LeadTrigger",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            }
+          ]
+        },
+        {
+          "label": "SBQQ__Quote__c",
+          "schema": "AuditResponse",
+          "approx_tokens": 1422,
+          "prompt_chars": 5691,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.1264625839976361,
+            "total_latency_s": 2.0539,
+            "decode_tok_per_s": 190.923,
+            "prompt_tokens": 1527,
+            "completion_tokens": 368,
+            "total_tokens": 1895
+          },
+          "citation_counts": {
+            "items": 3,
+            "not_found": 1,
+            "exact": 2,
+            "verified": 2
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "ValidationRule:SBQQ__Quote__c.Quote_Margin_Guard",
+              "verdict": "NOT_FOUND"
+            },
+            {
+              "source_component": "Flow:SBQQ_Quote_Sync",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Flow:SBQQ_Quote_Sync",
+              "verdict": "EXACT"
+            }
+          ]
+        }
+      ]
+    },
+    "change_impact_simulation": {
+      "calls": [
+        {
+          "label": "Field:Discount_Tier__c.Tier_Percent__c",
+          "schema": "ImpactResponse",
+          "approx_tokens": 5349,
+          "prompt_chars": 21398,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.2660557909985073,
+            "total_latency_s": 1.6492,
+            "decode_tok_per_s": 187.249,
+            "prompt_tokens": 5629,
+            "completion_tokens": 259,
+            "total_tokens": 5888
+          },
+          "citation_counts": {
+            "items": 3,
+            "exact": 3,
+            "verified": 3
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "LWC:discountCalculator",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "PermissionSet:Sales_Ops_Elevated",
+              "verdict": "EXACT"
+            }
+          ]
+        },
+        {
+          "label": "Field:Lead.Lead_Score__c",
+          "schema": "ImpactResponse",
+          "approx_tokens": 5369,
+          "prompt_chars": 21477,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.2659163750067819,
+            "total_latency_s": 1.2656,
+            "decode_tok_per_s": 188.065,
+            "prompt_tokens": 5658,
+            "completion_tokens": 188,
+            "total_tokens": 5846
+          },
+          "citation_counts": {
+            "items": 2,
+            "exact": 2,
+            "verified": 2
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Flow:Lead_Auto_Route",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            }
+          ]
+        }
+      ]
+    },
+    "nl_org_qa": {
+      "calls": [
+        {
+          "label": "architect_questions",
+          "schema": "QaResponse",
+          "approx_tokens": 5364,
+          "prompt_chars": 21456,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.2620355830003973,
+            "total_latency_s": 4.5264,
+            "decode_tok_per_s": 188.069,
+            "prompt_tokens": 5636,
+            "completion_tokens": 802,
+            "total_tokens": 6438
+          },
+          "citation_counts": {
+            "items": 3,
+            "exact": 3,
+            "verified": 3
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "WorkflowRule:Case.Escalate_On_Low_SLA",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "LWC:discountCalculator",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Flow:Lead_Auto_Route",
+              "verdict": "EXACT"
+            }
+          ]
+        }
+      ]
+    },
+    "auto_technical_docs": {
+      "calls": [
+        {
+          "label": "architecture_summaries",
+          "schema": "DocsResponse",
+          "approx_tokens": 5302,
+          "prompt_chars": 21209,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.2606201250018785,
+            "total_latency_s": 9.0368,
+            "decode_tok_per_s": 187.667,
+            "prompt_tokens": 5577,
+            "completion_tokens": 1647,
+            "total_tokens": 7224
+          },
+          "citation_counts": {
+            "items": 14,
+            "exact": 11,
+            "verified": 11,
+            "not_found": 3
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Trigger:LeadTrigger",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "WorkflowRule:Case.Escalate_On_Low_SLA",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "FlexiPage:Case_Record_Page",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Field:Case.SLA_Tier__c",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Field:Product2.Margin_Floor__c",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "ValidationRule:Product2.Protect_Margin_Floor",
+              "verdict": "NOT_FOUND"
+            },
+            {
+              "source_component": "Field:Discount_Tier__c.Tier_Percent__c",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Field:Discount_Tier__c.Auto_Apply__c",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "LWC:discountCalculator",
+              "verdict": "NOT_FOUND"
+            },
+            {
+              "source_component": "Field:SBQQ__Quote__c.Discount_Override_Pct__c",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Flow:SBQQ_Quote_Sync",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "ValidationRule:SBQQ__Quote__c.Quote_Margin_Guard",
+              "verdict": "NOT_FOUND"
+            }
+          ]
+        }
+      ]
+    },
+    "regression_test_plan": {
+      "calls": [
+        {
+          "label": "test_plan",
+          "schema": "RegressionResponse",
+          "approx_tokens": 5303,
+          "prompt_chars": 21214,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.2767833329999121,
+            "total_latency_s": 2.583,
+            "decode_tok_per_s": 188.623,
+            "prompt_tokens": 5574,
+            "completion_tokens": 435,
+            "total_tokens": 6009
+          },
+          "citation_counts": {
+            "items": 5,
+            "exact": 4,
+            "verified": 4,
+            "not_found": 1
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Trigger:LeadTrigger",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "WorkflowRule:Case.Escalate_On_Low_SLA",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Flow:Case_Escalation_Flow",
+              "verdict": "NOT_FOUND"
+            }
+          ]
+        }
+      ]
+    },
+    "cicd_pr_diff_risk": {
+      "calls": [
+        {
+          "label": "lead_handler_diff",
+          "schema": "CicdResponse",
+          "approx_tokens": 5461,
+          "prompt_chars": 21847,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.3152022499998566,
+            "total_latency_s": 2.5411,
+            "decode_tok_per_s": 192.732,
+            "prompt_tokens": 5707,
+            "completion_tokens": 429,
+            "total_tokens": 6136
+          },
+          "citation_counts": {
+            "items": 4,
+            "exact": 4,
+            "verified": 4
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Trigger:LeadTrigger",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "WorkflowRule:Case.Escalate_On_Low_SLA",
+              "verdict": "EXACT"
+            }
+          ]
+        }
+      ]
+    },
+    "legacy_migration_blueprint": {
+      "calls": [
+        {
+          "label": "case_workflow_to_flow",
+          "schema": "MigrationResponse",
+          "approx_tokens": 1866,
+          "prompt_chars": 7464,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.13486079199356027,
+            "total_latency_s": 2.0299,
+            "decode_tok_per_s": 189.445,
+            "prompt_tokens": 2000,
+            "completion_tokens": 359,
+            "total_tokens": 2359
+          },
+          "citation_counts": {
+            "items": 3,
+            "exact": 3,
+            "verified": 3
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "WorkflowRule:Case.Escalate_On_Low_SLA",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Flow:Case_Escalation_Flow",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Field:Case.SLA_Tier__c",
+              "verdict": "EXACT"
+            }
+          ]
+        }
+      ]
+    },
+    "apex_remediation_advisor": {
+      "calls": [
+        {
+          "label": "lead_handler_remediation",
+          "schema": "RemediationResponse",
+          "approx_tokens": 1395,
+          "prompt_chars": 5580,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.12272641700110398,
+            "total_latency_s": 1.6507,
+            "decode_tok_per_s": 190.443,
+            "prompt_tokens": 1436,
+            "completion_tokens": 291,
+            "total_tokens": 1727
+          },
+          "citation_counts": {
+            "items": 3,
+            "exact": 3,
+            "verified": 3
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            }
+          ]
+        }
+      ]
+    },
+    "security_escalation_audit": {
+      "calls": [
+        {
+          "label": "cross_layer_security",
+          "schema": "SecurityResponse",
+          "approx_tokens": 2336,
+          "prompt_chars": 9347,
+          "schema_valid": true,
+          "skipped": false,
+          "error": null,
+          "metrics": {
+            "ttft_s": 0.1497285419900436,
+            "total_latency_s": 3.2573,
+            "decode_tok_per_s": 190.505,
+            "prompt_tokens": 2452,
+            "completion_tokens": 592,
+            "total_tokens": 3044
+          },
+          "citation_counts": {
+            "items": 5,
+            "exact": 5,
+            "verified": 5
+          },
+          "citation_verdicts": [
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Apex:LeadTriggerHandler",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "PermissionSet:Sales_Ops_Elevated",
+              "verdict": "EXACT"
+            },
+            {
+              "source_component": "Flow:Lead_Auto_Route",
+              "verdict": "EXACT"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sft_corpus": {
+    "path": "benchmarks/results/v2_sft_corpus.jsonl",
+    "verified_examples": 48,
+    "placeholder": false
+  }
+}

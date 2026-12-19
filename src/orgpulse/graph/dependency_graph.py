@@ -182,9 +182,145 @@ def _ensure_hub(graph: nx.DiGraph, sobject: str) -> None:
         graph.add_node(_hub(sobject), kind="SObject", sobject=sobject)
 
 
+def _apex_var_types(component: ParsedComponent) -> dict[str, str]:
+    """Variable -> declared type map from simple Apex declarations."""
+    raw = component.raw_text
+    types: dict[str, str] = {}
+    for typ, var in re.findall(r"\bfor\s*\(\s*([A-Z][A-Za-z0-9_]*)\s+(\w+)\s*:", raw):
+        types[var] = typ
+    for typ, var in re.findall(r"\bList<([A-Za-z][A-Za-z0-9_]*)>\s+(\w+)", raw):
+        types[var] = typ
+    for typ, var in re.findall(
+        r"\b([A-Z][A-Za-z0-9_]*)\s+(\w+)\s*(?:=|;|\)|,)", raw
+    ):
+        if typ not in {"System", "Trigger", "List", "Map", "Set", "String"}:
+            types.setdefault(var, typ)
+    return types
+
+
+def _add_field_level_edges(
+    graph: nx.DiGraph,
+    ordered: list[ParsedComponent],
+    node_id_by_component: dict[str, str],
+    field_node_by_key: dict[tuple[str, str], str],
+    apex_by_name: dict[str, str],
+    declared_types: set[str],
+) -> None:
+    """Field-level enrichment used only by the field dependency graph.
+
+    Adds Field nodes for referenced-but-undeclared fields, renames
+    validation reads to VALIDATES_FIELD, adds Apex SOQL/assignment
+    field edges as INFERRED heuristics, and typed SUMMARIZES_FIELD
+    edges from roll-up summaries to the summarized child field.
+    """
+    add = _EdgeWriter(graph)
+
+    def ensure_field(obj: str, bare: str) -> str:
+        key = (obj, bare)
+        if key in field_node_by_key:
+            return field_node_by_key[key]
+        node = f"Field:{obj}.{bare}"
+        if node not in graph:
+            graph.add_node(
+                node, kind="ObjectField", sobject=obj, file_path="",
+                save_order_steps=[], finding_count=0, max_severity=None,
+            )
+        field_node_by_key[key] = node
+        _ensure_hub(graph, obj)
+        add(_hub(obj), node, "HAS_FIELD", INFERRED,
+            f"referenced field {obj}.{bare} without field-meta in slice")
+        return node
+
+    def resolve(candidates: list[str], bare: str, create: bool = False) -> str | None:
+        for obj in candidates:
+            node = field_node_by_key.get((obj, bare))
+            if node:
+                return node
+        if create and candidates:
+            return ensure_field(candidates[0], bare)
+        return None
+
+    for component in ordered:
+        cid = node_id_by_component[component.component_id]
+        refs = component.references
+        candidates = [component.sobject] if component.sobject else []
+        for ref in refs.get("sobjects") or []:
+            if ref not in candidates and ref not in apex_by_name and ref not in declared_types:
+                candidates.append(ref)
+        if component.kind == "ValidationRule":
+            for raw_field in refs.get("fields") or []:
+                bare = raw_field.rsplit(".", 1)[-1]
+                node = resolve(candidates, bare, create=True)
+                if not node or node == cid:
+                    continue
+                existing = graph.get_edge_data(cid, node)
+                if existing is not None:
+                    existing["rel"] = "VALIDATES_FIELD"
+                    existing["evidence"] = (
+                        f"formula identifier {bare} in <errorConditionFormula> validates field"
+                    )
+                else:
+                    add(cid, node, "VALIDATES_FIELD", STATIC_VERIFIED,
+                        f"formula identifier {bare} in <errorConditionFormula> validates field")
+        elif component.kind == "WorkflowRule":
+            for raw_field in refs.get("fields") or []:
+                bare = raw_field.rsplit(".", 1)[-1]
+                node = resolve(candidates, bare, create=True)
+                if node and node != cid:
+                    add(cid, node, "UPDATES_FIELD", STATIC_VERIFIED,
+                        f"<fieldUpdates><field>{bare}</field>")
+        elif component.kind == "Flow":
+            writes = _flow_update_fields(component)
+            for raw_field in refs.get("fields") or []:
+                bare = raw_field.rsplit(".", 1)[-1]
+                node = resolve(candidates, bare, create=True)
+                if not node or node == cid:
+                    continue
+                if bare in writes:
+                    add(cid, node, "UPDATES_FIELD", STATIC_VERIFIED,
+                        f"write to $Record.{bare} / <field>{bare}</field>")
+                else:
+                    add(cid, node, "READS_FIELD", STATIC_VERIFIED,
+                        f"$Record.{bare} reference")
+        elif component.kind in {"ApexClass", "Trigger"}:
+            for select_list, obj in re.findall(
+                r"SELECT\s+(.*?)\s+FROM\s+([A-Za-z][A-Za-z0-9_]*)",
+                component.raw_text, re.IGNORECASE | re.DOTALL,
+            ):
+                if obj in apex_by_name or obj in _NON_SOBJECT_TYPES or obj in declared_types:
+                    continue
+                for token in select_list.split(","):
+                    token = token.strip()
+                    if not token or "(" in token:
+                        continue
+                    bare = token.split()[-1].rsplit(".", 1)[-1]
+                    node = field_node_by_key.get((obj, bare))
+                    if node and node != cid:
+                        add(cid, node, "READS_FIELD", INFERRED,
+                            f"Apex SOQL SELECT {bare} FROM {obj} (heuristic)")
+            var_types = _apex_var_types(component)
+            for var, field in re.findall(r"\b(\w+)\.([A-Za-z][A-Za-z0-9_]*)\s*=(?!=)", component.raw_text):
+                typ = var_types.get(var)
+                if not typ or typ in apex_by_name or typ in declared_types or typ in _NON_SOBJECT_TYPES:
+                    continue
+                node = field_node_by_key.get((typ, field))
+                if node and node != cid:
+                    add(cid, node, "UPDATES_FIELD", INFERRED,
+                        f"Apex assignment {var}.{field} (heuristic)")
+        elif component.kind == "RollUpSummary":
+            summarized = (refs.get("fields") or [None])[0]
+            if summarized and "." in summarized:
+                child, bare = summarized.split(".", 1)
+                node = field_node_by_key.get((child, bare))
+                if node and node != cid:
+                    add(cid, node, "SUMMARIZES_FIELD", STATIC_VERIFIED,
+                        f"<summarizedField>{summarized}</summarizedField>")
+
+
 def build_dependency_graph(
     components: list[ParsedComponent],
     findings: list[StaticFinding],
+    include_field_nodes: bool = False,
 ) -> nx.DiGraph:
     """Build the typed SObject dependency graph from parsed components.
 
@@ -406,7 +542,110 @@ def build_dependency_graph(
                 node_id_by_component[later.component_id],
                 "SAVE_ORDER_INTERACTION", confidence, evidence)
 
+    if include_field_nodes:
+        _add_field_level_edges(
+            graph, ordered, node_id_by_component, field_node_by_key,
+            apex_by_name, declared_types,
+        )
+
     return graph
+
+
+def build_field_dependency_graph(
+    components: list[ParsedComponent],
+    findings: list[StaticFinding],
+    ui_root=None,
+) -> nx.DiGraph:
+    """Field-level graph: base graph plus typed field edges.
+
+    Adds ``Field:<Obj>.<Field>`` nodes for referenced-but-undeclared
+    fields and HAS_FIELD, READS_FIELD, UPDATES_FIELD, VALIDATES_FIELD,
+    SUMMARIZES_FIELD edges (STATIC_VERIFIED from XML, INFERRED for Apex
+    heuristics). When ``ui_root`` is given (Milestone 2B), LWC,
+    FlexiPage, and Layout nodes are wired in as well.
+    """
+    graph = build_dependency_graph(
+        components, findings, include_field_nodes=True
+    )
+    if ui_root is not None:
+        try:
+            from orgpulse.parser.ui_parser import wire_ui_graph
+
+            wire_ui_graph(graph, ui_root, components)
+        except ImportError:
+            pass
+    return graph
+
+
+def extract_field_impact(
+    graph: nx.DiGraph, field_id: str, max_hops: int = 3
+) -> dict:
+    """Undirected BFS impact slice around one field node.
+
+    Returns impacted components and fields, impacted SObjects, the
+    distinct save-order steps touched, and STATIC_VERIFIED vs INFERRED
+    edge counts inside the visited slice.
+    """
+    empty = {
+        "field_id": field_id,
+        "impacted_components": [],
+        "impacted_fields": [],
+        "impacted_sobjects": [],
+        "save_order_steps": [],
+        "static_verified_edges": 0,
+        "inferred_edges": 0,
+    }
+    if field_id not in graph:
+        return empty
+    undirected = graph.to_undirected()
+    reached: set[str] = {field_id}
+    frontier = {field_id}
+    for _ in range(max(0, max_hops)):
+        nxt: set[str] = set()
+        for node in frontier:
+            nxt.update(undirected.neighbors(node))
+        nxt -= reached
+        reached |= nxt
+        frontier = nxt
+        if not frontier:
+            break
+    impacted_components: list[str] = []
+    impacted_fields: list[str] = []
+    sobjects: set[str] = set()
+    steps: set[int] = set()
+    for node in reached:
+        attrs = graph.nodes[node]
+        kind = str(attrs.get("kind", ""))
+        if kind == "SObject":
+            if attrs.get("sobject"):
+                sobjects.add(str(attrs["sobject"]))
+            continue
+        if attrs.get("sobject"):
+            sobjects.add(str(attrs["sobject"]))
+        steps.update(int(s) for s in (attrs.get("save_order_steps") or []))
+        if node == field_id:
+            continue
+        if kind == "ObjectField":
+            impacted_fields.append(node)
+        else:
+            impacted_components.append(node)
+    static_count = 0
+    inferred_count = 0
+    for source, target, data in graph.edges(data=True):
+        if source in reached and target in reached:
+            if data.get("confidence") == STATIC_VERIFIED:
+                static_count += 1
+            elif data.get("confidence") == INFERRED:
+                inferred_count += 1
+    return {
+        "field_id": field_id,
+        "impacted_components": sorted(impacted_components),
+        "impacted_fields": sorted(impacted_fields),
+        "impacted_sobjects": sorted(sobjects),
+        "save_order_steps": sorted(steps),
+        "static_verified_edges": static_count,
+        "inferred_edges": inferred_count,
+    }
 
 
 def _step_key(steps) -> int:
@@ -519,7 +758,9 @@ __all__ = [
     "INFERRED",
     "STATIC_VERIFIED",
     "build_dependency_graph",
+    "build_field_dependency_graph",
     "export_graph_json",
+    "extract_field_impact",
     "extract_sobject_subgraph",
     "graph_stats",
 ]

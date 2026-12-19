@@ -1,9 +1,9 @@
 <p align="center">
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0">
-  <img src="https://img.shields.io/badge/Python-3.15.2-3776AB.svg" alt="Python 3.15.2">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/ROCm-vLLM_on_MI300X-22d3ee.svg" alt="ROCm vLLM on MI300X">
-  <img src="https://img.shields.io/badge/Tests-8_passing-brightgreen.svg" alt="Tests: 8 passing">
-  <img src="https://img.shields.io/badge/Build-P3_01_DONE-brightgreen.svg" alt="Build status: P3-01 done">
+  <img src="https://img.shields.io/badge/Tests-86_passing-brightgreen.svg" alt="Tests: 86 passing">
+  <img src="https://img.shields.io/badge/Platform-V1%2BV2-brightgreen.svg" alt="Platform V1 plus V2">
 </p>
 
 <p align="center">
@@ -14,142 +14,104 @@
   <strong>Salesforce architectural intelligence</strong> — deterministic parsing, a typed dependency graph, self-hosted AMD ROCm inference, and verbatim evidence verification for every claim.
 </p>
 
-<p align="center">
-  <img src="assets/orgpulse-typing.svg" alt="Terminal typing animation: parse synthetic fixture, run static rules, verify quotes" width="85%">
-</p>
+OrgPulse surfaces the failures single-silo scanners miss: two automations writing the same field at different save-order steps, a roll-up recalculation that resaves the parent into its triggers, a legacy Workflow Rule and a Flow fighting over the same field in one save. It runs on local SFDX files with no org credentials required, and every AI risk claim must cite a verbatim quote that exists in the cited file.
 
-OrgPulse surfaces the failures single-silo scanners miss: two automations writing the same field at different save-order steps, a roll-up recalculation that resaves the parent into its triggers, a legacy Workflow Rule and a Flow fighting over the same field in one save. It does this on local SFDX files, with no org credentials, and every risk claim must cite a verbatim quote that exists in the source.
-
-## The problem
-
-- Technical debt is the top pain for Salesforce teams: 56.3 percent of admins and 51 percent of developers call it their biggest challenge, and only 2 percent describe their org as clean. Sources: the [SF Ben 2026 Admin Survey](https://www.salesforceben.com/the-biggest-challenges-for-salesforce-admins/) and the [SF Ben 2026 Developer Survey](https://www.salesforceben.com/most-common-devops-struggles-across-the-salesforce-ecosystem/).
-- Dependency complexity is the top deployment pain at 48 percent, in orgs holding roughly 24,000 metadata items.
-- Workflow Rules reached end of support on Dec 31, 2025, yet existing rules still run beside modern Flows, per [Salesforce Help](https://help.salesforce.com/s/articleView?id=platform.creating_workflow_rules_activate.htm&type=5).
-- Free scanners already catch loop defects inside one silo (PMD in Apex, Flow Scanner in Flows, ApexGuru across classes). The open gap is cross-component impact: the same field, the same save, several metadata types at once.
-
-## Pipeline
-
-<p align="center">
-  <img src="assets/orgpulse-pipeline.svg" alt="Animated pipeline: Metadata, Parse and Rules, Graph, Context Pack, ROCm vLLM, Verify, Dashboard" width="100%">
-</p>
-
-1. **Metadata** — synthetic SFDX fixtures plus a held-out OSS slice. Built.
-2. **Parse + Rules** — size-guarded `defusedxml` parsing (2 MB cap before parsing) and deterministic rules DET-001 to DET-005. Built in `P3-01`.
-3. **Graph** — NetworkX typed edges, `STATIC_VERIFIED` kept separate from `INFERRED`. Next task.
-4. **Context Pack** — dependency-bounded slice per target SObject. Planned.
-5. **ROCm vLLM** — Qwen on MI300X over an SSH loopback tunnel. Stack verified in `P1-01`; client planned.
-6. **Verify** — every cited component, path, and quote checked deterministically; fabrications flagged `UNVERIFIED`. Planned.
-7. **Dashboard** — Streamlit graph and risk cards with CLI/HTML fallback. Planned.
-
-## See it run
-
-```python
-import sys
-from pathlib import Path
-
-sys.path.insert(0, "src")
-
-from orgpulse.parser import parse_sfdx_directory, run_static_rules
-
-components = parse_sfdx_directory(Path("fixtures/synthetic_sfdx"))
-findings = run_static_rules(components)
-print(len(components), len(findings))  # observed: 13 components, 4 findings
-```
-
-Every finding carries a single-line `exact_quote` copied from the source, enforced by test: the quote is always a verbatim substring of the component `raw_text`.
-
-## Locked MVP scope
-
-| Metadata type | Why it is in | Save-order handling |
-| :--- | :--- | :--- |
-| Object Fields, Formulas, Roll-Up Summaries | The fields every automation reads or writes | Roll-up recalculation tagged step 16 |
-| Validation Rules | Block saves mid-pipeline | Step 5 |
-| Flows | Before-save and after-save record flows | Steps 3 and 14 by trigger type |
-| Apex Triggers and Classes | Before/after triggers and their helpers | Steps 4 and 8 by timing |
-| Workflow Rules (legacy) | Still running, now end-of-support | Step 10, double-fire watch |
-
-Deferred after the MVP: LWC/FlexiPages, Permission Sets/FLS, Platform Events, Approval Processes, full Agentforce scoring, OAuth org pickers, PR automation, and microservices.
-
-## Ground-truth scenarios
-
-| ID | Scenario | Risk category | Severity |
-| :--- | :--- | :--- | :--- |
-| S1 | Validation Rule blocks the save the after-save Flow tries to rescue | Order-of-execution conflict | High |
-| S2 | Flow write refires the trigger; helper runs SOQL in a loop, unguarded | Recursion and unbulkified SOQL | Critical |
-| S3 | Line-item edit rolls up, resaves the parent into trigger and validation | Roll-up cascade | High |
-| S4 | Legacy Workflow field update (`reevaluateOnChange`) collides with the sync Flow | Legacy workflow collision | High |
-| S5 | Clean bulkified Account control with recursion guard and `WITH USER_MODE` | Clean control | None |
-
-The machine-readable ground truth lives in [expected_manifest.json](fixtures/synthetic_sfdx/expected_manifest.json). A held-out slice from the Apache-2.0 dreamhouse-lwc project sits in [fixtures/oss_dreamhouse](fixtures/oss_dreamhouse) for smoke parsing (42 components, zero `ERROR` observed).
-
-## Deterministic rules
-
-| Rule | Severity | Catches |
-| :--- | :--- | :--- |
-| DET-001 | Critical / High | SOQL or DML inside a `for`/`while` loop; Flow loops over record DML or lookups |
-| DET-002 | High | Query/DML Apex with no static recursion guard, including triggers delegating to unguarded helpers |
-| DET-003 | Medium / High | Active legacy Workflow Rule, elevated with `reevaluateOnChange` (double-fire hazard) |
-| DET-004 | Medium | Dynamic SOQL (`Database.query`), reflection (`Type.forName`), DML Apex missing `WITH USER_MODE` and sharing mode |
-| DET-005 | Low | Flow record DML without a `faultConnector`; complex validation formulas |
-
-<details>
-<summary>Observed findings on the synthetic fixture (4)</summary>
-
-```text
-DET-001 CRITICAL Apex:OpportunityTriggerHandler line 13: List<Account> relatedAccounts = [
-DET-002 HIGH Apex:OpportunityTriggerHandler line 5: public with sharing class OpportunityTriggerHandler {
-DET-002 HIGH Trigger:OpportunityTrigger line 4: trigger OpportunityTrigger on Opportunity (after update) {
-DET-003 HIGH WorkflowRule:Opportunity.Sync_On_Stage_Change line 11: <reevaluateOnChange>true</reevaluateOnChange>
-```
-
-Zero findings on the S5 clean control.
-
-</details>
-
-## Build status
-
-| Task | Scope | Status |
-| :--- | :--- | :--- |
-| P0-01 | Local environment and workspace | DONE |
-| P1-01 | MI300X, vLLM, and model feasibility gate | DONE |
-| P2-01 | Public repo, security controls, license | DONE |
-| P2-02 | Five-scenario synthetic fixtures and Dev Org verification | DONE |
-| P3-01 | Size-guarded parser and static rules | DONE |
-| P3-02 | NetworkX dependency graph and execution tagging | TODO |
-| P4-01 | Context packer, vLLM client, evidence verifier | TODO |
-| P5-01 | Four-way evaluation and ROCm benchmarks | TODO |
-| P6-01/P6-02 | Dashboard, demo, AMD submission | TODO |
-
-Authoritative detail lives in [docs/PROJECT_TRACKER.md](docs/PROJECT_TRACKER.md).
-
-## Quick start
+## Quickstart
 
 ```bash
-git clone https://github.com/prakash426/orgpulse-rocm.git
-cd orgpulse-rocm
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/pytest -v
-.venv/bin/python scripts/secret_scan.py
+.venv/bin/pip install -e .        # cross-platform install from pyproject.toml
+.venv/bin/python -m orgpulse scan fixtures/synthetic_sfdx
+.venv/bin/streamlit run app.py    # dashboard at http://127.0.0.1:8501
+.venv/bin/pytest -v               # 86 tests
 ```
 
-The frozen [requirements.txt](requirements.txt) was verified with binary-only installs on Python 3.15.2 (cp315 wheels, no source builds). The parser package lives under `src/`; tests put `src/` on the path themselves.
+The frozen `requirements.txt` from the original development venv is kept for exact reproduction on that platform; `pyproject.toml` is the supported install path on any platform (Python 3.11 or newer, tested on 3.12 in CI).
 
-## GPU and inference (verified in P1-01)
+Unified CLI commands: `scan`, `health`, `field-impact`, `cicd-check`, and `ui`. Example:
 
-- Hardware: AMD MI300X, 1 GPU, 192 GB HBM3. Image `vllm/vllm-openai-rocm` pinned by digest in [docs/Agent.md](docs/Agent.md) (vLLM 0.27.1+rocm723, ROCm 7.14.0).
-- Model: `Qwen/Qwen3-Coder-30B-A3B-Instruct` BF16, served as `orgpulse-coder`; valid structured JSON in 1.0s post-warmup (55 prompt tokens, 69 completion tokens at 32768 context).
-- Transport: encrypted SSH loopback tunnel to port 8000 with a local API key. That is encrypted cloud inference, never air-gapped.
-- Credits recorded so far: $0.68 billed for `P1-01`, $99.32 remaining of $100 (expiring Dec 18, 2026). OrgPulse inference is light by design; see [docs/Results.md](docs/Results.md) for the quantified GPU analysis.
+```bash
+.venv/bin/python -m orgpulse field-impact fixtures/v2_expanded_sfdx/main/default --field "Field:Discount_Tier__c.Tier_Percent__c"
+.venv/bin/python -m orgpulse cicd-check fixtures/v2_expanded_sfdx/main/default --files classes/LeadTriggerHandler.cls
+```
 
-## Security boundary
+## What it does
 
-Synthetic fixtures and permissive OSS metadata only. Zero credentials, tokens, keys, real IPs, PII, PHI, or client metadata. XML parsing is size-capped and `defusedxml`-based. Generated Apex is never executed or auto-deployed. Full policy in [SECURITY.md](SECURITY.md); a pre-commit secret scan guards every commit ([scripts/secret_scan.py](scripts/secret_scan.py)).
+1. **Dynamic metadata discovery.** Any Standard or Custom object and field is found from the files themselves. There is no hardcoded object list.
+2. **Deterministic rules (DET-001 to DET-005).** Loop queries and writes, recursion without a guard, active end-of-life Workflow Rules, runtime-only connections, and missing sharing or unreadable formulas. Every finding carries a verbatim line quote.
+3. **Typed dependency graph.** SObject hubs plus one node per component. Edges are typed and labelled `STATIC_VERIFIED` (written in a file) or `INFERRED` (names line up, no file proves it), each with an evidence string.
+4. **Field-level graph and impact explorer.** `Field:<Object>.<Field>` nodes with `HAS_FIELD`, `READS_FIELD`, `UPDATES_FIELD`, `VALIDATES_FIELD`, and `SUMMARIZES_FIELD` edges, including LWC, FlexiPage, Layout, PermissionSet, and Profile nodes when those files are present.
+5. **Org and object health scores (0 to 100).** Deterministic deductions per object with a full itemised breakdown and plain-language bands (Healthy, Moderate, At Risk).
+6. **Potentially unused metadata detector.** Flags items nothing else references statically, always with the caveat that dynamic SOQL, reports, list views, layouts, LWCs, or managed packages may still use them.
+7. **Security parsing.** CRUD (`allowCreate/Read/Edit/Delete`, `modifyAllRecords`, `viewAllRecords`) and field-level security (`readable`, `editable`) from permission sets and profiles.
+8. **CPQ boundary inspector.** Lists custom `SBQQ__*` metadata hooks and states plainly that CPQ price, product, and lookup rules live in database records and managed-package code that metadata XML cannot see.
+9. **Git change history.** Recent commits per metadata file, degrading gracefully outside a Git repo.
+10. **CI/CD deployment risk gate.** Changed files map to affected objects, a two-hop blast radius, in-radius findings, health impact, a LOW to CRITICAL rating, and a review-only regression checklist. It never deploys.
+11. **Grounded AI workflows (nine).** Multi-object audits, change-impact simulation, natural-language org Q&A (including your own free-text question), auto technical docs, regression test plans, PR diff risk, legacy workflow migration blueprints, Apex remediation advice, and security escalation audits. Every output item must quote its source verbatim, and code or test recommendations are marked review-only.
+12. **Evidence verifier.** Checks component existence, dependency paths against the graph, and that each quote exists word for word inside the cited component only. Verdicts: VERIFIED, PARTIAL_UNSUPPORTED_PATH, UNVERIFIED_REJECTED.
+13. **Live org option.** With the Salesforce CLI signed in, selected objects can be retrieved into a gitignored local folder only. Org IDs and tokens are never stored or shown.
+14. **Dashboard.** Five plain-language tabs for admins through architects: Org Health & Overview, Impact Map (object and field levels, radial save-order map with legend and Auto-align), Problems, Permissions & CI/CD, AI Architect Copilot (live GPU model or saved GPU answers at $0), and Benchmarks & Evidence.
+15. **Saved GPU replay.** When no GPU is running, the dashboard replays the recorded MI300X answers with their quote-check badges, so the full evidence trail is inspectable offline.
 
-## Results and evidence
+## Measured results: 16 GB laptop vs MI300X (192 GB)
 
-[docs/Results.md](docs/Results.md) is the shared evidence register: verified facts, labelled estimates, gaps, and open questions, updated by contributors after every task. Standing rule: after each successful task completion, even a partial one (one of five steps), the finished part is logged there as Observed with its evidence, without anyone having to ask.
+Every number below is computed from files in `benchmarks/results/`.
+
+| Workload | 16 GB Mac (llama3.1 8B, local Ollama) | MI300X 192 GB (Qwen3-Coder 30B via vLLM/ROCm) |
+| --- | --- | --- |
+| Opportunity combined audit (about 4.3K tokens) | 20.18 s, 0 findings, 1.09 tok/s decode | 183.8 tok/s mean decode (combined mode) |
+| 32K token context test | Suspected truncation: 32,788 tokens sent, 2,050 reported | Full ladder schema-valid at 4K/32K/64K/100K |
+| Time to first token, 4K to 100K prompts | Not measurable the same way (truncation) | 1.15 s to 12.04 s, decode 190.0 to 123.7 tok/s |
+| Batch corpus audit (16 workers, 13 slices) | Not runnable at this scale | 3,027.7 tok/s aggregate (378.7 completion tok/s) |
+| 30B and 80B coder models | Cannot load: 61 GB and 80.3 GB weights exceed 16 GB unified memory | Both served and measured; 80B decode 60.6 to 69.4 tok/s mean |
+
+Sources: `mac_16gb_baseline.json`, `p5_summary.json`, `p5_80b_summary.json`, `scaling_live_results_30b.json`, `scaling_live_results_80b.json`, `corpus_audit.json`.
+
+## V2 nine use cases on MI300X (recorded run)
+
+The expanded practice org (Lead, Case, Product2, Discount_Tier__c, and synthetic SBQQ__Quote__c hooks) was audited live on MI300X with streaming enabled:
+
+- Schema valid: 14 of 14 calls (100 percent).
+- Citations verified word for word inside the cited file: 48 of 54 (88.9 percent).
+- Decode speed: 187 to 193 tok/s after first token on every call; first token in 0.12 to 3.81 s.
+- Peak GPU power during the run: 538 W (idle about 179 W), sampled on the card.
+- The 48 verified answers were saved as a fine-tuning corpus (`v2_sft_corpus.jsonl`), so future training uses only quote-checked examples.
+
+Per use case: multi-object audits 5/5 schema with 10/12 quotes, change impact 2/2 with 5/5, NL Q&A 1/1 with 3/3, auto docs 1/1 with 11/14, regression plan 1/1 with 4/5, CI/CD diff risk 1/1 with 4/4, migration blueprint 1/1 with 3/3, remediation advisor 1/1 with 3/3, security escalation 1/1 with 5/5. Full detail: `benchmarks/results/v2_gpu_suite_results.json`.
+
+## Evaluation scorecards (synthetic fault-injected org, S1 to S5)
+
+Deterministic mode catches the planted loop, recursion, and legacy-workflow faults with zero false positives on the clean Account control (S5). LLM modes detect more scenarios but still raise findings on the clean control (2 per LLM mode on the 30B run, 1 to 2 on the 80B run); the verifier proves quotes and paths, not severity judgement, so a VERIFIED badge means "the quoted lines exist and the path is real", never "the severity is correct". See `p5_scorecard.md` and `p5_80b_scorecard.md` for the full four-mode tables. The 80B model detected 4/4 scenarios in llm-only mode yet decoded about three times slower than the 30B model.
+
+## Honest boundaries
+
+- **Unused detection is static only.** Dynamic SOQL, reports, list views, layouts, LWCs, or managed packages may reference an item flagged as potentially unused. Check before deleting anything.
+- **CPQ boundary (G11).** Only custom `SBQQ__*` metadata hooks are visible. CPQ price, product, and lookup rules are database records inside the managed package and cannot be audited from metadata XML.
+- **Sharing depth (G13).** Permission sets and profiles are parsed for CRUD and field-level security. Organisation-wide defaults, sharing rules, and record ownership are not evaluated, because they depend on live data.
+- **Clean-control false positives.** On the S5 clean Account control the deterministic rules report 0 findings while LLM modes still raise 1 to 2. Treat LLM-only findings on quiet objects with scepticism and read the quoted lines.
+- **Verifier scope.** The verifier checks existence, graph paths, and verbatim quotes inside the cited file. It does not check whether the explanation entails from the quote, and it does not grade severity correctness. That remains open work.
+- **Trained adapter status (F7/F8).** A LoRA adapter (about 1B trainable parameters on the 30B base) was fine-tuned on deterministic-teacher examples and evaluated offline with Transformers: it parsed more prompts and its parsed findings were quote-verified, but it also invented a category on some synthetic prompts and still flagged the clean control. The GPU serving stack used here cannot load PEFT MoE experts live, so the adapter is evidence, not a selectable live model. Nothing in this project claims pretraining.
+- **Preview metadata types.** LWC, FlexiPage, and Layout files are parsed and wired into the field graph when present. Other types (for example Aura bundles and Visualforce pages) appear in corpus counts but are not dashboard-wired yet.
+- **Graph fidelity.** Some edges are inferred from shared names and field overlap. Inferred share on real library orgs (NebulaLogger, EDA) was 30.1 percent combined; dynamic Apex references were rare (7 of 2,718 edges). See `real_org_graph_stats.json`.
+
+## Project layout
+
+- `src/orgpulse/parser/` metadata parsing and deterministic rules
+- `src/orgpulse/graph/` dependency and field-level graphs
+- `src/orgpulse/analysis/` health scores, unused detection, CPQ hooks, Git history, CI/CD risk
+- `src/orgpulse/ingest/` safe `sf` CLI retrieve into a gitignored local folder
+- `src/orgpulse/llm/` context packer, streaming vLLM client, nine grounded workflows
+- `src/orgpulse/verifier/` four-check evidence verifier
+- `src/orgpulse/ui/` Streamlit dashboard (`app.py` at the root)
+- `fixtures/` synthetic practice orgs and the held-out Dreamhouse slice
+- `benchmarks/results/` every measured artifact behind the numbers above
+- `docs/` tracker, results register with gaps and decisions, and the AMD submission draft
+
+## Security posture
+
+All XML parsing uses `defusedxml` with a 2 MB per-file cap. Org files carry their source in strict untrusted-data delimiters so planted instructions in metadata cannot steer the model; the verifier then checks every quote against the cited file only. All subprocess calls use argument lists, no shell, with timeouts and validated names. A secret scan runs in CI and before every commit. Live org data stays under the gitignored `local_orgs/` folder, and nothing here writes back to a Salesforce org.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). Clean-room Python rules only; no AGPL/GPL dependencies.
+Apache-2.0 for this codebase. Model weights and third-party corpora keep their own licenses; see `NOTICE`. No AGPL or GPL dependencies are used.
+

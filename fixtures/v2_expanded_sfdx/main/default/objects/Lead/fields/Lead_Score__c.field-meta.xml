@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Score__c</fullName>
+    <description>Synthetic lead score set by LeadTriggerHandler and edited by the Sales_Ops_Elevated permission set. The v2 change-impact use case simulates altering this field.</description>
+    <label>Lead Score</label>
+    <precision>18</precision>
+    <scale>2</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+</CustomField>

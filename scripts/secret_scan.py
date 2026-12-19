@@ -17,6 +17,11 @@ PATTERNS = [
     ("salesforce-auth-url", re.compile("sfdx" r"AuthUrl")),
     ("salesforce-platform-cli-url", re.compile("force://" r"PlatformCLI::")),
     ("cloud-private-ipv4", re.compile(r"\b(?:129\.212\.|10\.50\.|10\.128\.)\d{1,3}\.\d{1,3}\b")),
+    ("hardcoded-home-path", re.compile("/" "Users" "/")),
+    ("github-token-classic", re.compile(r"gh" r"p_[A-Za-z0-9]{20,}")),
+    ("github-token-fine-grained", re.compile(r"github" r"_pat_[A-Za-z0-9_]{20,}")),
+    ("huggingface-token", re.compile(r"\bh" r"f_[A-Za-z0-9]{20,}")),
+    ("aws-access-key-id", re.compile(r"\bAK" r"IA[A-Z0-9]{16}\b")),
 ]
 SKIP_SUFFIXES = {".png", ".jpg", ".pyc"}
 

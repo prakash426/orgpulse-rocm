@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Lead_Source</fullName>
+    <active>true</active>
+    <description>Synthetic v2 rule. Blocks saving a Lead without a Source value, so the Lead validation chain has a before-save step to reason about.</description>
+    <errorConditionFormula>ISBLANK(Source)</errorConditionFormula>
+    <errorDisplayField>Source</errorDisplayField>
+    <errorMessage>Lead Source is required before this lead can be saved.</errorMessage>
+</ValidationRule>

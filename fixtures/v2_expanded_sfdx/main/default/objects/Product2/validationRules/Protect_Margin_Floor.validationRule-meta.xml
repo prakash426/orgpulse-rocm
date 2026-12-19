@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Protect_Margin_Floor</fullName>
+    <active>true</active>
+    <description>Synthetic v2 rule. Blocks saving a product whose margin floor drops below ten percent.</description>
+    <errorConditionFormula>Margin_Floor__c &lt; 0.1</errorConditionFormula>
+    <errorDisplayField>Margin_Floor__c</errorDisplayField>
+    <errorMessage>Margin Floor must be at least 10 percent.</errorMessage>
+</ValidationRule>

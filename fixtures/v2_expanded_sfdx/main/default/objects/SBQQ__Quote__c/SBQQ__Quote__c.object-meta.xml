@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Synthetic CPQ hook object only. This is a custom metadata stand-in for quote-level discount fields; it is not Salesforce CPQ managed-package metadata.</description>
+    <label>SBQQ Quote (Synthetic)</label>
+    <pluralLabel>SBQQ Quotes (Synthetic)</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>
