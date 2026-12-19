@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Layout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <layoutSections>
+        <layoutColumns>
+            <detailHeading>Case Details</detailHeading>
+            <layoutItems>
+                <field>SLA_Tier__c</field>
+                <behavior>Edit</behavior>
+            </layoutItems>
+            <layoutItems>
+                <field>Subject</field>
+                <behavior>Required</behavior>
+            </layoutItems>
+            <layoutItems>
+                <field>Status</field>
+                <behavior>Edit</behavior>
+            </layoutItems>
+        </layoutColumns>
+        <sectionHeading>Case Details</sectionHeading>
+        <style>TwoColumnsLeftWide</style>
+    </layoutSections>
+</Layout>
