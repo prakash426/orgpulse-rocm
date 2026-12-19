@@ -1,6 +1,6 @@
 # P5-01 Four-Mode Scorecard (synthetic_sfdx, MI300X run)
 
-Generated: 2026-12-17T22:38:44.143653+00:00 from eval generated 2026-12-17T22:15:11.189567+00:00.
+Generated: 2026-12-19T07:23:19.658423+00:00 from eval generated 2026-12-17T22:15:11.189567+00:00.
 
 S1 to S4 share target_sobject=Opportunity, so Opportunity-level combined runs evaluate the unified Opportunity subgraph (identical per-target prompts across S1-S4). S5 is the Account clean control (0 findings expected).
 
@@ -21,7 +21,7 @@ Per-scenario detection (category / component):
 | S4 | Y/Y (n=2) | Y/Y (n=4) | n/Y (n=3) | n/Y (n=3) |
 | S5 | n/n (n=0) | n/Y (n=2) | n/n (n=2) | n/n (n=2) |
 
-Deterministic S5 false positives = 0; llm_only and combined S5 findings are detailed in p5_summary.json (s5_findings_detail).
+Deterministic S5 false positives = 0; llm_only and combined S5 findings are detailed in the summary JSON (s5_findings_detail).
 
 ROCm performance (from p5_eval.json metrics):
 
@@ -36,5 +36,5 @@ Notes:
 - S1-S4 share target_sobject=Opportunity, so Opportunity-level combined runs evaluate the unified Opportunity subgraph; per-target prompts are identical across S1-S4.
 - Detected means expected category hit (documented alias map) OR expected component file hit via affected/cited/dependency_path ids.
 - Schema validity is conditioned on runner completion: run_structured_audit Pydantic-validates every response, so recorded calls are valid by construction (5/5 per LLM mode).
-- Verifier verdicts for llm_only and combined are recomputed offline by this scorer; combined_verified verdicts in p5_eval.json were cross-checked against recomputation.
+- Verifier verdicts for llm_only and combined are recomputed offline by this scorer; combined_verified verdicts in the eval file were cross-checked against recomputation.
 - TTFT is unmeasured because the runner is non-streaming (ttft_s None by design).

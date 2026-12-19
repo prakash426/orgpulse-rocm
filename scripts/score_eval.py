@@ -173,11 +173,11 @@ def _perf_summary(eval_data: dict) -> dict:
     return perf
 
 
-def build_summary(fixture_root: Path, results_dir: Path) -> dict:
+def build_summary(fixture_root: Path, results_dir: Path, eval_filename: str = "p5_eval.json") -> dict:
     fixture_root = Path(fixture_root)
     results_dir = Path(results_dir)
     manifest = json.loads((fixture_root / "expected_manifest.json").read_text())
-    eval_data = json.loads((results_dir / "p5_eval.json").read_text())
+    eval_data = json.loads((results_dir / eval_filename).read_text())
     components = parse_sfdx_directory(fixture_root)
     det_all = run_static_rules(components)
     graph = build_dependency_graph(components, det_all)
@@ -300,11 +300,12 @@ def build_summary(fixture_root: Path, results_dir: Path) -> dict:
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "eval_generated_at": eval_data.get("generated_at"),
+        "eval_file": eval_filename,
         "notes": [
             "S1-S4 share target_sobject=Opportunity, so Opportunity-level combined runs evaluate the unified Opportunity subgraph; per-target prompts are identical across S1-S4.",
             "Detected means expected category hit (documented alias map) OR expected component file hit via affected/cited/dependency_path ids.",
             "Schema validity is conditioned on runner completion: run_structured_audit Pydantic-validates every response, so recorded calls are valid by construction (5/5 per LLM mode).",
-            "Verifier verdicts for llm_only and combined are recomputed offline by this scorer; combined_verified verdicts in p5_eval.json were cross-checked against recomputation.",
+            "Verifier verdicts for llm_only and combined are recomputed offline by this scorer; combined_verified verdicts in the eval file were cross-checked against recomputation.",
             "TTFT is unmeasured because the runner is non-streaming (ttft_s None by design).",
         ],
         "modes": modes_summary,
@@ -353,9 +354,9 @@ def render_scorecard(summary: dict) -> str:
                 f"{'Y' if r['category_hit'] else 'n'}/{'Y' if r['component_hit'] else 'n'} (n={r['finding_count']})"
             )
         lines.append(f"| {sid} | " + " | ".join(cells) + " |")
-    lines += ["", "Deterministic S5 false positives = 0; llm_only and combined S5 findings are detailed in p5_summary.json (s5_findings_detail).", ""]
+    lines += ["", "Deterministic S5 false positives = 0; llm_only and combined S5 findings are detailed in the summary JSON (s5_findings_detail).", ""]
     perf = summary.get("rocm_performance") or {}
-    lines += ["ROCm performance (from p5_eval.json metrics):", ""]
+    lines += [f"ROCm performance (from {summary.get('eval_file', 'p5_eval.json')} metrics):", ""]
     for mode in ("llm_only", "combined"):
         p = perf.get(mode)
         if p:
@@ -437,10 +438,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fixture-root", default=str(REPO_ROOT / "fixtures" / "synthetic_sfdx"))
     parser.add_argument("--oss-root", default=str(REPO_ROOT / "fixtures" / "oss_dreamhouse"))
     parser.add_argument("--results-dir", default=str(REPO_ROOT / "benchmarks" / "results"))
+    parser.add_argument("--score-80b", action="store_true", help="also score p5_eval_80b.json into p5_80b_summary.json / p5_80b_scorecard.md")
     args = parser.parse_args(argv)
     summary = build_summary(Path(args.fixture_root), Path(args.results_dir))
     baseline = build_dreamhouse_baseline(Path(args.oss_root))
     write_outputs(summary, baseline, Path(args.results_dir))
+    if args.score_80b:
+        summary_80b = build_summary(Path(args.fixture_root), Path(args.results_dir), eval_filename="p5_eval_80b.json")
+        results_dir = Path(args.results_dir)
+        (results_dir / "p5_80b_summary.json").write_text(json.dumps(summary_80b, indent=2))
+        (results_dir / "p5_80b_scorecard.md").write_text(render_scorecard(summary_80b))
+        print("80B scorecard written: p5_80b_summary.json + p5_80b_scorecard.md")
     print(render_scorecard(summary))
     print(f"dreamhouse baseline: components={baseline['component_count']} findings={baseline['finding_count']} graph_nodes={baseline['graph_stats']['node_count']} graph_edges={baseline['graph_stats']['edge_count']} STATIC_VERIFIED={baseline['graph_stats']['static_verified']} INFERRED={baseline['graph_stats']['inferred']}")
     return 0

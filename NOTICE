@@ -1,0 +1,19 @@
+OrgPulse ROCm
+Copyright the OrgPulse ROCm contributors. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software and data from the following third parties, each under its own license. OrgPulse itself is Apache-2.0; no AGPL or GPL dependencies are used.
+
+MODELS (inference weights, downloaded separately, not bundled in this repository)
+- Qwen/Qwen3-Coder-30B-A3B-Instruct (Qwen Research License, via Hugging Face): base model served as "orgpulse-coder" in all recorded GPU benchmarks.
+- Qwen/Qwen3-Coder-Next-FP8 (Qwen Research License, via Hugging Face): 80B-class model evaluated live (scaling sweep and p5 80B run) and as the base for the optional LoRA adapter experiment. The adapter weights are not committed; the training corpus and training script are committed and reproduce them.
+
+SAMPLE CORPORA (license-gated harvest; clones were kept outside this repository in /tmp and only derived counts and metadata were committed)
+- trailheadapps/dreamhouse-lwc (Apache-2.0): source of the fixtures/oss_dreamhouse held-out slice.
+- jongpie/NebulaLogger (MIT): real-org graph statistics (Q7) in benchmarks/results/real_org_graph_stats.json.
+- SalesforceFoundation/EDA (BSD-3-Clause): real-org graph statistics (Q7) and scaling-prompt pool.
+- SalesforceFoundation/ebikes-lwc and other permissively licensed (MIT, Apache-2.0, BSD) Salesforce sample repositories: corpus harvest counts only (benchmarks/results/corpus_harvest_manifest.json). AGPL and license-unknown repositories were rejected by the harvest gate.
+
+PYTHON DEPENDENCIES (see pyproject.toml)
+- defusedxml (PSF License), networkx (BSD-3-Clause), openai (Apache-2.0), pydantic (MIT), streamlit (Apache-2.0), pyvis (Apache-2.0), pytest (MIT). Transitive dependencies keep their own licenses; none are AGPL or GPL.
+
+SPDX identifiers: Apache-2.0 for this codebase; third-party terms as listed above.

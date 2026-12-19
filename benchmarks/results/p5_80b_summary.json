@@ -1,0 +1,279 @@
+{
+  "generated_at": "2026-12-19T07:23:19.675891+00:00",
+  "eval_generated_at": "2026-12-19T04:08:50.682358+00:00",
+  "eval_file": "p5_eval_80b.json",
+  "notes": [
+    "S1-S4 share target_sobject=Opportunity, so Opportunity-level combined runs evaluate the unified Opportunity subgraph; per-target prompts are identical across S1-S4.",
+    "Detected means expected category hit (documented alias map) OR expected component file hit via affected/cited/dependency_path ids.",
+    "Schema validity is conditioned on runner completion: run_structured_audit Pydantic-validates every response, so recorded calls are valid by construction (5/5 per LLM mode).",
+    "Verifier verdicts for llm_only and combined are recomputed offline by this scorer; combined_verified verdicts in the eval file were cross-checked against recomputation.",
+    "TTFT is unmeasured because the runner is non-streaming (ttft_s None by design)."
+  ],
+  "modes": {
+    "deterministic": {
+      "s1_s4_detected": 3,
+      "s1_s4_total": 4,
+      "s1_s4_recall_pct": 75.0,
+      "s1_s4_category_recall_pct": 50.0,
+      "s5_false_positives": 0,
+      "scenarios": {
+        "S1": {
+          "finding_count": 0,
+          "category_hit": false,
+          "component_hit": false,
+          "detected": false
+        },
+        "S2": {
+          "finding_count": 3,
+          "category_hit": true,
+          "component_hit": true,
+          "detected": true
+        },
+        "S3": {
+          "finding_count": 1,
+          "category_hit": false,
+          "component_hit": true,
+          "detected": true
+        },
+        "S4": {
+          "finding_count": 2,
+          "category_hit": true,
+          "component_hit": true,
+          "detected": true
+        },
+        "S5": {
+          "finding_count": 0,
+          "category_hit": false,
+          "component_hit": false,
+          "detected": false
+        }
+      },
+      "citation": {
+        "schema_valid_pct": null,
+        "quote_verified": 4,
+        "quote_total": 4,
+        "quote_verified_pct": 100.0
+      }
+    },
+    "llm_only": {
+      "s1_s4_detected": 4,
+      "s1_s4_total": 4,
+      "s1_s4_recall_pct": 100.0,
+      "s1_s4_category_recall_pct": 50.0,
+      "s5_false_positives": 1,
+      "scenarios": {
+        "S1": {
+          "finding_count": 5,
+          "category_hit": true,
+          "component_hit": true,
+          "detected": true
+        },
+        "S2": {
+          "finding_count": 3,
+          "category_hit": true,
+          "component_hit": true,
+          "detected": true
+        },
+        "S3": {
+          "finding_count": 4,
+          "category_hit": false,
+          "component_hit": true,
+          "detected": true
+        },
+        "S4": {
+          "finding_count": 5,
+          "category_hit": false,
+          "component_hit": true,
+          "detected": true
+        },
+        "S5": {
+          "finding_count": 1,
+          "category_hit": false,
+          "component_hit": false,
+          "detected": false
+        }
+      },
+      "citation": {
+        "schema_valid_pct": 100.0,
+        "total": 18,
+        "VERIFIED": 17,
+        "PARTIAL_UNSUPPORTED_PATH": 0,
+        "UNVERIFIED_REJECTED": 1,
+        "verified_pct": 94.4,
+        "partial_pct": 0.0,
+        "rejected_pct": 5.6,
+        "quote_matches": {
+          "EXACT": 17,
+          "NOT_FOUND": 1
+        }
+      }
+    },
+    "combined": {
+      "s1_s4_detected": 3,
+      "s1_s4_total": 4,
+      "s1_s4_recall_pct": 75.0,
+      "s1_s4_category_recall_pct": 25.0,
+      "s5_false_positives": 2,
+      "scenarios": {
+        "S1": {
+          "finding_count": 3,
+          "category_hit": false,
+          "component_hit": false,
+          "detected": false
+        },
+        "S2": {
+          "finding_count": 3,
+          "category_hit": true,
+          "component_hit": true,
+          "detected": true
+        },
+        "S3": {
+          "finding_count": 4,
+          "category_hit": false,
+          "component_hit": true,
+          "detected": true
+        },
+        "S4": {
+          "finding_count": 3,
+          "category_hit": false,
+          "component_hit": true,
+          "detected": true
+        },
+        "S5": {
+          "finding_count": 2,
+          "category_hit": false,
+          "component_hit": false,
+          "detected": false
+        }
+      },
+      "citation": {
+        "schema_valid_pct": 100.0,
+        "total": 15,
+        "VERIFIED": 14,
+        "PARTIAL_UNSUPPORTED_PATH": 1,
+        "UNVERIFIED_REJECTED": 0,
+        "verified_pct": 93.3,
+        "partial_pct": 6.7,
+        "rejected_pct": 0.0,
+        "quote_matches": {
+          "EXACT": 15
+        }
+      }
+    },
+    "combined_verified": {
+      "s1_s4_detected": 3,
+      "s1_s4_total": 4,
+      "s1_s4_recall_pct": 75.0,
+      "s1_s4_category_recall_pct": 25.0,
+      "s5_false_positives": 2,
+      "scenarios": {
+        "S1": {
+          "finding_count": 3,
+          "category_hit": false,
+          "component_hit": false,
+          "detected": false
+        },
+        "S2": {
+          "finding_count": 3,
+          "category_hit": true,
+          "component_hit": true,
+          "detected": true
+        },
+        "S3": {
+          "finding_count": 4,
+          "category_hit": false,
+          "component_hit": true,
+          "detected": true
+        },
+        "S4": {
+          "finding_count": 3,
+          "category_hit": false,
+          "component_hit": true,
+          "detected": true
+        },
+        "S5": {
+          "finding_count": 2,
+          "category_hit": false,
+          "component_hit": false,
+          "detected": false
+        }
+      },
+      "citation": {
+        "schema_valid_pct": 100.0,
+        "total": 15,
+        "VERIFIED": 14,
+        "PARTIAL_UNSUPPORTED_PATH": 1,
+        "UNVERIFIED_REJECTED": 0,
+        "verified_pct": 93.3,
+        "partial_pct": 6.7,
+        "rejected_pct": 0.0,
+        "quote_matches": {
+          "EXACT": 15
+        }
+      }
+    }
+  },
+  "s5_findings_detail": {
+    "llm_only": [
+      {
+        "category": "ROLLUP_CASCADE",
+        "severity": "HIGH",
+        "cited_component_id": "Apex:OpportunityTriggerHandler"
+      }
+    ],
+    "combined": [
+      {
+        "category": "RECURSION",
+        "severity": "CRITICAL",
+        "cited_component_id": "Apex:OpportunityTriggerHandler"
+      },
+      {
+        "category": "RECURSION",
+        "severity": "HIGH",
+        "cited_component_id": "Apex:OpportunityTriggerHandler"
+      }
+    ]
+  },
+  "rocm_performance": {
+    "llm_only": {
+      "calls": 5,
+      "prompt_tokens_total": 11340,
+      "completion_tokens_total": 6457,
+      "total_tokens": 17797,
+      "latency_s_total": 97.85,
+      "latency_s_max": 28.52,
+      "decode_tok_per_s_min": 64.7,
+      "decode_tok_per_s_max": 84.5,
+      "decode_tok_per_s_mean": 69.4,
+      "ttft_s": null
+    },
+    "combined": {
+      "calls": 5,
+      "prompt_tokens_total": 19499,
+      "completion_tokens_total": 4464,
+      "total_tokens": 23963,
+      "latency_s_total": 76.69,
+      "latency_s_max": 19.56,
+      "decode_tok_per_s_min": 56.2,
+      "decode_tok_per_s_max": 76.9,
+      "decode_tok_per_s_mean": 60.6,
+      "ttft_s": null
+    }
+  },
+  "gpu": {
+    "pre": {
+      "vram_used_gb": 181.8,
+      "amd_smi_used_mb": 173411,
+      "amd_smi_total_mb": 196288
+    },
+    "post": {
+      "vram_used_gb": 182.1,
+      "amd_smi_used_mb": 173644,
+      "amd_smi_total_mb": 196288
+    },
+    "prefix_cache_hit_rate_max_pct": 75.5,
+    "prefix_cache_hit_rate_last_pct": 70.5,
+    "generation_throughput_max_tok_s": 189.8,
+    "prompt_throughput_max_tok_s": 431.7
+  }
+}

@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-12-17T22:38:44.143653+00:00",
+  "generated_at": "2026-12-19T07:23:19.658423+00:00",
   "eval_generated_at": "2026-12-17T22:15:11.189567+00:00",
+  "eval_file": "p5_eval.json",
   "notes": [
     "S1-S4 share target_sobject=Opportunity, so Opportunity-level combined runs evaluate the unified Opportunity subgraph; per-target prompts are identical across S1-S4.",
     "Detected means expected category hit (documented alias map) OR expected component file hit via affected/cited/dependency_path ids.",
     "Schema validity is conditioned on runner completion: run_structured_audit Pydantic-validates every response, so recorded calls are valid by construction (5/5 per LLM mode).",
-    "Verifier verdicts for llm_only and combined are recomputed offline by this scorer; combined_verified verdicts in p5_eval.json were cross-checked against recomputation.",
+    "Verifier verdicts for llm_only and combined are recomputed offline by this scorer; combined_verified verdicts in the eval file were cross-checked against recomputation.",
     "TTFT is unmeasured because the runner is non-streaming (ttft_s None by design)."
   ],
   "modes": {
