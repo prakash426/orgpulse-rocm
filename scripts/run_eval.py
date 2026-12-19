@@ -48,6 +48,13 @@ def _default_audit_fn(client, model):
     return audit
 
 
+def _repo_relative(path: Path) -> str:
+    try:
+        return str(Path(path).resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
+
+
 def run_evaluation(fixture_root: Path, audit_fn=None, warmup=None) -> dict:
     """Run all manifest scenarios. audit_fn None means deterministic only."""
     fixture_root = Path(fixture_root)
@@ -111,7 +118,7 @@ def run_evaluation(fixture_root: Path, audit_fn=None, warmup=None) -> dict:
         scenarios.append(record)
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "fixture_root": str(fixture_root),
+        "fixture_root": _repo_relative(fixture_root),
         "llm_enabled": audit_fn is not None,
         "scenarios": scenarios,
     }

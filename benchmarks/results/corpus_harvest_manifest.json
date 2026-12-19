@@ -1,0 +1,1375 @@
+{
+  "generated_at": "2026-12-18T05:33:34.504599+00:00",
+  "discover_limit": 60,
+  "min_parser_files": 3,
+  "qualified_count": 26,
+  "cloned_count": 26,
+  "repos": [
+    {
+      "repo": "trailheadapps/lwc-recipes",
+      "stars": 2906,
+      "license": "CC0-1.0",
+      "description": "A collection of easy-to-digest code examples for Lightning Web Components on Salesforce Platform",
+      "html_url": "https://github.com/trailheadapps/lwc-recipes",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 19,
+        "apex_class": 9,
+        "visualforce_component": 1,
+        "flow": 1,
+        "lwc_files": 940,
+        "field": 28,
+        "object_meta": 1,
+        "visualforce_page": 3,
+        "parser_files": 38,
+        "other_metadata_files": 5,
+        "truncated": false,
+        "tree_files": 1220
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/trailheadapps__lwc-recipes",
+      "parse": {
+        "component_count": 38,
+        "components_by_kind": {
+          "ApexClass": 9,
+          "Flow": 1,
+          "ObjectField": 28
+        },
+        "finding_count": 5,
+        "graph_stats": {
+          "node_count": 41,
+          "edge_count": 37,
+          "nodes_by_kind": {
+            "ApexClass": 9,
+            "Flow": 1,
+            "ObjectField": 28,
+            "SObject": 3
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 3,
+            "HAS_FIELD": 28,
+            "INFERRED_DML_OR_QUERY": 6
+          },
+          "edges_by_confidence": {
+            "INFERRED": 6,
+            "STATIC_VERIFIED": 31
+          },
+          "static_verified": 31,
+          "inferred": 6
+        }
+      }
+    },
+    {
+      "repo": "jsforce/jsforce",
+      "stars": 1474,
+      "license": "MIT",
+      "description": "Salesforce API Library for JavaScript applications (both on Node.js and web browser)",
+      "html_url": "https://github.com/jsforce/jsforce",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 6,
+        "parser_files": 6,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 249
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/jsforce__jsforce",
+      "parse": {
+        "component_count": 6,
+        "components_by_kind": {
+          "ApexClass": 6
+        },
+        "finding_count": 5,
+        "graph_stats": {
+          "node_count": 7,
+          "edge_count": 4,
+          "nodes_by_kind": {
+            "ApexClass": 6,
+            "SObject": 1
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 2,
+            "INFERRED_DML_OR_QUERY": 2
+          },
+          "edges_by_confidence": {
+            "INFERRED": 2,
+            "STATIC_VERIFIED": 2
+          },
+          "static_verified": 2,
+          "inferred": 2
+        }
+      }
+    },
+    {
+      "repo": "trailheadapps/apex-recipes",
+      "stars": 1118,
+      "license": "CC0-1.0",
+      "description": "A library of concise, meaningful examples of Apex code for common use cases following best practices.",
+      "html_url": "https://github.com/trailheadapps/apex-recipes",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 139,
+        "flow": 1,
+        "lwc_files": 53,
+        "named_credential": 1,
+        "object_meta": 14,
+        "field": 30,
+        "trigger": 3,
+        "parser_files": 173,
+        "other_metadata_files": 15,
+        "truncated": false,
+        "tree_files": 684
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/trailheadapps__apex-recipes",
+      "parse": {
+        "component_count": 173,
+        "components_by_kind": {
+          "ApexClass": 139,
+          "Flow": 1,
+          "ObjectField": 30,
+          "Trigger": 3
+        },
+        "finding_count": 74,
+        "graph_stats": {
+          "node_count": 214,
+          "edge_count": 286,
+          "nodes_by_kind": {
+            "ApexClass": 127,
+            "Flow": 1,
+            "ObjectField": 30,
+            "SObject": 53,
+            "Trigger": 3
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 82,
+            "DYNAMIC_APEX_REF": 2,
+            "HAS_FIELD": 30,
+            "INFERRED_DML_OR_QUERY": 160,
+            "LOOKUP_TO": 8,
+            "REFERENCES_OBJECT": 1,
+            "TRIGGERS_APEX": 3
+          },
+          "edges_by_confidence": {
+            "INFERRED": 162,
+            "STATIC_VERIFIED": 124
+          },
+          "static_verified": 124,
+          "inferred": 162
+        }
+      }
+    },
+    {
+      "repo": "forcedotcom/salesforcedx-vscode",
+      "stars": 1042,
+      "license": "BSD-3-Clause",
+      "description": "Salesforce Extensions for VS Code",
+      "html_url": "https://github.com/forcedotcom/salesforcedx-vscode",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 13,
+        "aura_files": 174,
+        "lwc_files": 54,
+        "parser_files": 13,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 4965
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/forcedotcom__salesforcedx-vscode",
+      "parse": {
+        "component_count": 13,
+        "components_by_kind": {
+          "ApexClass": 13
+        },
+        "finding_count": 2,
+        "graph_stats": {
+          "node_count": 19,
+          "edge_count": 11,
+          "nodes_by_kind": {
+            "ApexClass": 12,
+            "SObject": 7
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 3,
+            "INFERRED_DML_OR_QUERY": 8
+          },
+          "edges_by_confidence": {
+            "INFERRED": 8,
+            "STATIC_VERIFIED": 3
+          },
+          "static_verified": 3,
+          "inferred": 8
+        }
+      }
+    },
+    {
+      "repo": "apex-enterprise-patterns/fflib-apex-common",
+      "stars": 1019,
+      "license": "BSD-3-Clause",
+      "description": "Common Apex Library supporting Apex Enterprise Patterns and much more!",
+      "html_url": "https://github.com/apex-enterprise-patterns/fflib-apex-common",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 31,
+        "parser_files": 31,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 89
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/apex-enterprise-patterns__fflib-apex-common",
+      "parse": {
+        "component_count": 31,
+        "components_by_kind": {
+          "ApexClass": 31
+        },
+        "finding_count": 14,
+        "graph_stats": {
+          "node_count": 52,
+          "edge_count": 72,
+          "nodes_by_kind": {
+            "ApexClass": 29,
+            "SObject": 23
+          },
+          "edges_by_rel": {
+            "INFERRED_DML_OR_QUERY": 72
+          },
+          "edges_by_confidence": {
+            "INFERRED": 72
+          },
+          "static_verified": 0,
+          "inferred": 72
+        }
+      }
+    },
+    {
+      "repo": "jongpie/NebulaLogger",
+      "stars": 979,
+      "license": "MIT",
+      "description": "The most robust observability solution for Salesforce experts. Built 100% natively on the platform, and designed to work seamlessly with Apex, Lightning Components, Flow, OmniStudio, and integrations.",
+      "html_url": "https://github.com/jongpie/NebulaLogger",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 236,
+        "visualforce_page": 12,
+        "object_meta": 23,
+        "field": 817,
+        "validation_rule": 5,
+        "lwc_files": 151,
+        "trigger": 9,
+        "settings": 5,
+        "flow": 10,
+        "aura_files": 9,
+        "parser_files": 1077,
+        "other_metadata_files": 40,
+        "truncated": false,
+        "tree_files": 2352
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/jongpie__NebulaLogger",
+      "parse": {
+        "component_count": 1077,
+        "components_by_kind": {
+          "ApexClass": 236,
+          "Flow": 10,
+          "ObjectField": 805,
+          "RollUpSummary": 12,
+          "Trigger": 9,
+          "ValidationRule": 5
+        },
+        "finding_count": 130,
+        "graph_stats": {
+          "node_count": 1025,
+          "edge_count": 1215,
+          "nodes_by_kind": {
+            "ApexClass": 136,
+            "Flow": 10,
+            "ObjectField": 805,
+            "RollUpSummary": 12,
+            "SObject": 48,
+            "Trigger": 9,
+            "ValidationRule": 5
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 95,
+            "CASCADES_PARENT_SAVE": 12,
+            "HAS_FIELD": 817,
+            "INFERRED_DML_OR_QUERY": 223,
+            "INVOKES_APEX": 8,
+            "LOOKUP_TO": 21,
+            "READS_FIELD": 6,
+            "SAVE_ORDER_INTERACTION": 13,
+            "SUMMARIZES_CHILD": 4,
+            "TRIGGERS_APEX": 9,
+            "UPDATES_FIELD": 2,
+            "VALIDATES": 5
+          },
+          "edges_by_confidence": {
+            "INFERRED": 236,
+            "STATIC_VERIFIED": 979
+          },
+          "static_verified": 979,
+          "inferred": 236
+        }
+      }
+    },
+    {
+      "repo": "trailheadapps/ebikes-lwc",
+      "stars": 843,
+      "license": "CC0-1.0",
+      "description": "Sample application for Lightning Web Components and Experience Cloud on Salesforce Platform. Retail use case. Get inspired and learn best practices.",
+      "html_url": "https://github.com/trailheadapps/ebikes-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 5,
+        "apex_class": 11,
+        "lwc_files": 172,
+        "field": 31,
+        "object_meta": 5,
+        "visualforce_page": 1,
+        "parser_files": 42,
+        "other_metadata_files": 6,
+        "truncated": false,
+        "tree_files": 572
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/trailheadapps__ebikes-lwc",
+      "parse": {
+        "component_count": 42,
+        "components_by_kind": {
+          "ApexClass": 11,
+          "ObjectField": 31
+        },
+        "finding_count": 8,
+        "graph_stats": {
+          "node_count": 52,
+          "edge_count": 49,
+          "nodes_by_kind": {
+            "ApexClass": 11,
+            "ObjectField": 31,
+            "SObject": 10
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 2,
+            "DYNAMIC_APEX_REF": 1,
+            "HAS_FIELD": 31,
+            "INFERRED_DML_OR_QUERY": 10,
+            "LOOKUP_TO": 5
+          },
+          "edges_by_confidence": {
+            "INFERRED": 11,
+            "STATIC_VERIFIED": 38
+          },
+          "static_verified": 38,
+          "inferred": 11
+        }
+      }
+    },
+    {
+      "repo": "SFDO-Community/declarative-lookup-rollup-summaries",
+      "stars": 719,
+      "license": "BSD-3-Clause",
+      "description": "Declarative Lookup Rollup Summaries (DLRS) is a community built and maintained Salesforce application that allows you to create cross object roll-ups declaratively - no code! For install instructions and documentation, visit our website https://sfdo-community-sprints.github.io/DLRS-Documentation/",
+      "html_url": "https://github.com/SFDO-Community/declarative-lookup-rollup-summaries",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 18,
+        "lwc_files": 82,
+        "apex_class": 151,
+        "visualforce_component": 2,
+        "object_meta": 16,
+        "field": 136,
+        "validation_rule": 2,
+        "visualforce_page": 14,
+        "trigger": 14,
+        "parser_files": 303,
+        "other_metadata_files": 32,
+        "truncated": false,
+        "tree_files": 965
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/SFDO-Community__declarative-lookup-rollup-summaries",
+      "parse": {
+        "component_count": 303,
+        "components_by_kind": {
+          "ApexClass": 151,
+          "ObjectField": 136,
+          "Trigger": 14,
+          "ValidationRule": 2
+        },
+        "finding_count": 175,
+        "graph_stats": {
+          "node_count": 347,
+          "edge_count": 448,
+          "nodes_by_kind": {
+            "ApexClass": 145,
+            "ObjectField": 136,
+            "SObject": 50,
+            "Trigger": 14,
+            "ValidationRule": 2
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 77,
+            "DYNAMIC_APEX_REF": 8,
+            "HAS_FIELD": 136,
+            "INFERRED_DML_OR_QUERY": 199,
+            "LOOKUP_TO": 9,
+            "READS_FIELD": 2,
+            "SAVE_ORDER_INTERACTION": 1,
+            "TRIGGERS_APEX": 14,
+            "VALIDATES": 2
+          },
+          "edges_by_confidence": {
+            "INFERRED": 208,
+            "STATIC_VERIFIED": 240
+          },
+          "static_verified": 240,
+          "inferred": 208
+        }
+      }
+    },
+    {
+      "repo": "certinia/apex-mdapi",
+      "stars": 718,
+      "license": "BSD-3-Clause",
+      "description": "Apex Wrapper for the Salesforce Metadata API",
+      "html_url": "https://github.com/certinia/apex-mdapi",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 9,
+        "visualforce_component": 4,
+        "visualforce_page": 5,
+        "parser_files": 9,
+        "other_metadata_files": 9,
+        "truncated": false,
+        "tree_files": 66
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/certinia__apex-mdapi",
+      "parse": {
+        "component_count": 9,
+        "components_by_kind": {
+          "ApexClass": 9
+        },
+        "finding_count": 1,
+        "graph_stats": {
+          "node_count": 11,
+          "edge_count": 10,
+          "nodes_by_kind": {
+            "ApexClass": 9,
+            "SObject": 2
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 8,
+            "INFERRED_DML_OR_QUERY": 2
+          },
+          "edges_by_confidence": {
+            "INFERRED": 2,
+            "STATIC_VERIFIED": 8
+          },
+          "static_verified": 8,
+          "inferred": 2
+        }
+      }
+    },
+    {
+      "repo": "mitchspano/trigger-actions-framework",
+      "stars": 652,
+      "license": "Apache-2.0",
+      "description": "A framework for partitioning, ordering, and bypassing trigger logic for applications built on Salesforce.",
+      "html_url": "https://github.com/mitchspano/trigger-actions-framework",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 32,
+        "object_meta": 3,
+        "field": 27,
+        "validation_rule": 5,
+        "parser_files": 64,
+        "other_metadata_files": 3,
+        "truncated": false,
+        "tree_files": 195
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/mitchspano__trigger-actions-framework",
+      "parse": {
+        "component_count": 64,
+        "components_by_kind": {
+          "ApexClass": 32,
+          "ObjectField": 27,
+          "ValidationRule": 5
+        },
+        "finding_count": 6,
+        "graph_stats": {
+          "node_count": 60,
+          "edge_count": 76,
+          "nodes_by_kind": {
+            "ApexClass": 22,
+            "ObjectField": 27,
+            "SObject": 6,
+            "ValidationRule": 5
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 2,
+            "HAS_FIELD": 27,
+            "INFERRED_DML_OR_QUERY": 16,
+            "LOOKUP_TO": 7,
+            "READS_FIELD": 19,
+            "VALIDATES": 5
+          },
+          "edges_by_confidence": {
+            "INFERRED": 16,
+            "STATIC_VERIFIED": 60
+          },
+          "static_verified": 60,
+          "inferred": 16
+        }
+      }
+    },
+    {
+      "repo": "pozil/sfdc-ui-lookup-lwc",
+      "stars": 618,
+      "license": "Apache-2.0",
+      "description": "Salesforce Lookup Component built with Lightning Web Components.",
+      "html_url": "https://github.com/pozil/sfdc-ui-lookup-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 6,
+        "apex_class": 4,
+        "lwc_files": 14,
+        "parser_files": 4,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 71
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/pozil__sfdc-ui-lookup-lwc",
+      "parse": {
+        "component_count": 4,
+        "components_by_kind": {
+          "ApexClass": 4
+        },
+        "finding_count": 1,
+        "graph_stats": {
+          "node_count": 7,
+          "edge_count": 4,
+          "nodes_by_kind": {
+            "ApexClass": 4,
+            "SObject": 3
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 1,
+            "INFERRED_DML_OR_QUERY": 3
+          },
+          "edges_by_confidence": {
+            "INFERRED": 3,
+            "STATIC_VERIFIED": 1
+          },
+          "static_verified": 1,
+          "inferred": 3
+        }
+      }
+    },
+    {
+      "repo": "trailheadapps/dreamhouse-lwc",
+      "stars": 513,
+      "license": "Apache-2.0",
+      "description": "Sample application for Lightning Web Components on Salesforce Platform. Part of the sample gallery. Real estate use case. Get inspired and learn best practices.",
+      "html_url": "https://github.com/trailheadapps/dreamhouse-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 5,
+        "apex_class": 9,
+        "flow": 1,
+        "lwc_files": 121,
+        "object_meta": 2,
+        "field": 32,
+        "parser_files": 42,
+        "other_metadata_files": 2,
+        "truncated": false,
+        "tree_files": 313
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/trailheadapps__dreamhouse-lwc",
+      "parse": {
+        "component_count": 42,
+        "components_by_kind": {
+          "ApexClass": 9,
+          "Flow": 1,
+          "ObjectField": 32
+        },
+        "finding_count": 5,
+        "graph_stats": {
+          "node_count": 52,
+          "edge_count": 72,
+          "nodes_by_kind": {
+            "ApexClass": 9,
+            "Flow": 1,
+            "ObjectField": 32,
+            "SObject": 10
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 4,
+            "HAS_FIELD": 32,
+            "INFERRED_DML_OR_QUERY": 17,
+            "INVOKES_APEX": 1,
+            "LOOKUP_TO": 1,
+            "REFERENCES_OBJECT": 3,
+            "UPDATES_FIELD": 14
+          },
+          "edges_by_confidence": {
+            "INFERRED": 17,
+            "STATIC_VERIFIED": 55
+          },
+          "static_verified": 55,
+          "inferred": 17
+        }
+      }
+    },
+    {
+      "repo": "apex-enterprise-patterns/fflib-apex-mocks",
+      "stars": 464,
+      "license": "BSD-3-Clause",
+      "description": "An Apex mocking framework for true unit testing in Salesforce, with Stub API support",
+      "html_url": "https://github.com/apex-enterprise-patterns/fflib-apex-mocks",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 39,
+        "parser_files": 39,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 97
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/apex-enterprise-patterns__fflib-apex-mocks",
+      "parse": {
+        "component_count": 39,
+        "components_by_kind": {
+          "ApexClass": 39
+        },
+        "finding_count": 1,
+        "graph_stats": {
+          "node_count": 46,
+          "edge_count": 21,
+          "nodes_by_kind": {
+            "ApexClass": 37,
+            "SObject": 9
+          },
+          "edges_by_rel": {
+            "INFERRED_DML_OR_QUERY": 21
+          },
+          "edges_by_confidence": {
+            "INFERRED": 21
+          },
+          "static_verified": 0,
+          "inferred": 21
+        }
+      }
+    },
+    {
+      "repo": "tsalb/lwc-utils",
+      "stars": 396,
+      "license": "BSD-3-Clause",
+      "description": "Reusable LWCs to 10x your solution building speed. Design interactive, data-dense UIs with LWC + Screen Flows.",
+      "html_url": "https://github.com/tsalb/lwc-utils",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 68,
+        "apex_class": 7,
+        "lwc_files": 139,
+        "object_meta": 5,
+        "field": 23,
+        "validation_rule": 10,
+        "flow": 6,
+        "parser_files": 46,
+        "other_metadata_files": 5,
+        "truncated": false,
+        "tree_files": 362
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/tsalb__lwc-utils",
+      "parse": {
+        "component_count": 46,
+        "components_by_kind": {
+          "ApexClass": 7,
+          "Flow": 6,
+          "ObjectField": 23,
+          "ValidationRule": 10
+        },
+        "finding_count": 22,
+        "graph_stats": {
+          "node_count": 61,
+          "edge_count": 89,
+          "nodes_by_kind": {
+            "ApexClass": 7,
+            "Flow": 6,
+            "ObjectField": 23,
+            "SObject": 15,
+            "ValidationRule": 10
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 3,
+            "HAS_FIELD": 23,
+            "INFERRED_DML_OR_QUERY": 23,
+            "INVOKES_APEX": 1,
+            "LOOKUP_TO": 3,
+            "READS_FIELD": 24,
+            "REFERENCES_OBJECT": 2,
+            "VALIDATES": 10
+          },
+          "edges_by_confidence": {
+            "INFERRED": 23,
+            "STATIC_VERIFIED": 66
+          },
+          "static_verified": 66,
+          "inferred": 23
+        }
+      }
+    },
+    {
+      "repo": "trailheadapps/automation-components",
+      "stars": 389,
+      "license": "CC0-1.0",
+      "description": "Automation Components are a collection of reusable and production-ready extensions that include invocable actions, flow screen components and local actions.",
+      "html_url": "https://github.com/trailheadapps/automation-components",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 60,
+        "lwc_files": 32,
+        "aura_files": 14,
+        "parser_files": 60,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 284
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/trailheadapps__automation-components",
+      "parse": {
+        "component_count": 60,
+        "components_by_kind": {
+          "ApexClass": 60
+        },
+        "finding_count": 13,
+        "graph_stats": {
+          "node_count": 73,
+          "edge_count": 71,
+          "nodes_by_kind": {
+            "ApexClass": 60,
+            "SObject": 13
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 33,
+            "INFERRED_DML_OR_QUERY": 38
+          },
+          "edges_by_confidence": {
+            "INFERRED": 38,
+            "STATIC_VERIFIED": 33
+          },
+          "static_verified": 33,
+          "inferred": 38
+        }
+      }
+    },
+    {
+      "repo": "ipavlic/apex-fp",
+      "stars": 318,
+      "license": "MIT",
+      "description": "Functional programming for Salesforce Apex",
+      "html_url": "https://github.com/ipavlic/apex-fp",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 25,
+        "parser_files": 25,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 206
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/ipavlic__apex-fp",
+      "parse": {
+        "component_count": 25,
+        "components_by_kind": {
+          "ApexClass": 25
+        },
+        "finding_count": 0,
+        "graph_stats": {
+          "node_count": 35,
+          "edge_count": 57,
+          "nodes_by_kind": {
+            "ApexClass": 25,
+            "SObject": 10
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 27,
+            "INFERRED_DML_OR_QUERY": 30
+          },
+          "edges_by_confidence": {
+            "INFERRED": 30,
+            "STATIC_VERIFIED": 27
+          },
+          "static_verified": 27,
+          "inferred": 30
+        }
+      }
+    },
+    {
+      "repo": "svierk/awesome-lwc-collection",
+      "stars": 307,
+      "license": "MIT",
+      "description": "\u26a1\ufe0f A collection of ready-to-use Lightning Web Components that might help your SFDX project",
+      "html_url": "https://github.com/svierk/awesome-lwc-collection",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 8,
+        "lwc_files": 289,
+        "parser_files": 8,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 494
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/svierk__awesome-lwc-collection",
+      "parse": {
+        "component_count": 8,
+        "components_by_kind": {
+          "ApexClass": 8
+        },
+        "finding_count": 7,
+        "graph_stats": {
+          "node_count": 21,
+          "edge_count": 28,
+          "nodes_by_kind": {
+            "ApexClass": 8,
+            "SObject": 13
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 4,
+            "INFERRED_DML_OR_QUERY": 24
+          },
+          "edges_by_confidence": {
+            "INFERRED": 24,
+            "STATIC_VERIFIED": 4
+          },
+          "static_verified": 4,
+          "inferred": 24
+        }
+      }
+    },
+    {
+      "repo": "deejay-hub/timeline-lwc",
+      "stars": 288,
+      "license": "MIT",
+      "description": ":octocat: An interactive timeline for the Salesforce platform.",
+      "html_url": "https://github.com/deejay-hub/timeline-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 4,
+        "lwc_files": 24,
+        "object_meta": 1,
+        "field": 18,
+        "validation_rule": 2,
+        "parser_files": 24,
+        "other_metadata_files": 1,
+        "truncated": false,
+        "tree_files": 292
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/deejay-hub__timeline-lwc",
+      "parse": {
+        "component_count": 24,
+        "components_by_kind": {
+          "ApexClass": 4,
+          "ObjectField": 18,
+          "ValidationRule": 2
+        },
+        "finding_count": 12,
+        "graph_stats": {
+          "node_count": 28,
+          "edge_count": 29,
+          "nodes_by_kind": {
+            "ApexClass": 3,
+            "ObjectField": 18,
+            "SObject": 5,
+            "ValidationRule": 2
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 1,
+            "HAS_FIELD": 18,
+            "INFERRED_DML_OR_QUERY": 6,
+            "READS_FIELD": 2,
+            "VALIDATES": 2
+          },
+          "edges_by_confidence": {
+            "INFERRED": 6,
+            "STATIC_VERIFIED": 23
+          },
+          "static_verified": 23,
+          "inferred": 6
+        }
+      }
+    },
+    {
+      "repo": "sfdx-mass-action-scheduler/sfdx-mass-action-scheduler",
+      "stars": 286,
+      "license": "BSD-3-Clause",
+      "description": "\ud83d\ude80 Declaratively schedule Process Builder, Flows, Quick Actions, Email Alerts, Workflow Rules, or Apex to process records from Reports, List Views, SOQL, or Apex.",
+      "html_url": "https://github.com/sfdx-mass-action-scheduler/sfdx-mass-action-scheduler",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 59,
+        "apex_class": 72,
+        "flow": 3,
+        "named_credential": 1,
+        "object_meta": 5,
+        "field": 51,
+        "visualforce_page": 3,
+        "trigger": 4,
+        "parser_files": 130,
+        "other_metadata_files": 9,
+        "truncated": false,
+        "tree_files": 393
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/sfdx-mass-action-scheduler__sfdx-mass-action-scheduler",
+      "parse": {
+        "component_count": 130,
+        "components_by_kind": {
+          "ApexClass": 72,
+          "Flow": 3,
+          "ObjectField": 51,
+          "Trigger": 4
+        },
+        "finding_count": 40,
+        "graph_stats": {
+          "node_count": 148,
+          "edge_count": 213,
+          "nodes_by_kind": {
+            "ApexClass": 64,
+            "Flow": 3,
+            "ObjectField": 51,
+            "SObject": 26,
+            "Trigger": 4
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 50,
+            "DYNAMIC_APEX_REF": 1,
+            "HAS_FIELD": 51,
+            "INFERRED_DML_OR_QUERY": 99,
+            "INVOKES_APEX": 1,
+            "LOOKUP_TO": 4,
+            "REFERENCES_OBJECT": 2,
+            "TRIGGERS_APEX": 4,
+            "UPDATES_FIELD": 1
+          },
+          "edges_by_confidence": {
+            "INFERRED": 100,
+            "STATIC_VERIFIED": 113
+          },
+          "static_verified": 113,
+          "inferred": 100
+        }
+      }
+    },
+    {
+      "repo": "dangmai/prettier-plugin-apex",
+      "stars": 272,
+      "license": "MIT",
+      "description": "Code formatter for the Apex Programming Language",
+      "html_url": "https://github.com/dangmai/prettier-plugin-apex",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 205,
+        "trigger": 2,
+        "parser_files": 207,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 622
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/dangmai__prettier-plugin-apex",
+      "parse": {
+        "component_count": 207,
+        "components_by_kind": {
+          "ApexClass": 205,
+          "Trigger": 2
+        },
+        "finding_count": 51,
+        "graph_stats": {
+          "node_count": 153,
+          "edge_count": 76,
+          "nodes_by_kind": {
+            "ApexClass": 116,
+            "SObject": 36,
+            "Trigger": 1
+          },
+          "edges_by_rel": {
+            "INFERRED_DML_OR_QUERY": 75,
+            "TRIGGERS_APEX": 1
+          },
+          "edges_by_confidence": {
+            "INFERRED": 75,
+            "STATIC_VERIFIED": 1
+          },
+          "static_verified": 1,
+          "inferred": 75
+        }
+      }
+    },
+    {
+      "repo": "jamessimone/apex-rollup",
+      "stars": 265,
+      "license": "MIT",
+      "description": "Fast, configurable, elastically scaling custom rollup solution. Apex Invocable action, one-liner Apex trigger/CMDT-driven logic, and scheduled Apex-ready.",
+      "html_url": "https://github.com/jamessimone/apex-rollup",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 75,
+        "flow": 7,
+        "object_meta": 20,
+        "field": 127,
+        "trigger": 6,
+        "lwc_files": 44,
+        "validation_rule": 11,
+        "parser_files": 226,
+        "other_metadata_files": 20,
+        "truncated": false,
+        "tree_files": 597
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/jamessimone__apex-rollup",
+      "parse": {
+        "component_count": 226,
+        "components_by_kind": {
+          "ApexClass": 75,
+          "Flow": 7,
+          "ObjectField": 123,
+          "RollUpSummary": 4,
+          "Trigger": 6,
+          "ValidationRule": 11
+        },
+        "finding_count": 55,
+        "graph_stats": {
+          "node_count": 285,
+          "edge_count": 554,
+          "nodes_by_kind": {
+            "ApexClass": 75,
+            "Flow": 7,
+            "ObjectField": 123,
+            "RollUpSummary": 4,
+            "SObject": 59,
+            "Trigger": 6,
+            "ValidationRule": 11
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 112,
+            "CASCADES_PARENT_SAVE": 4,
+            "HAS_FIELD": 127,
+            "INFERRED_DML_OR_QUERY": 235,
+            "INVOKES_APEX": 8,
+            "LOOKUP_TO": 19,
+            "READS_FIELD": 22,
+            "REFERENCES_OBJECT": 1,
+            "SAVE_ORDER_INTERACTION": 3,
+            "SUMMARIZES_CHILD": 3,
+            "TRIGGERS_APEX": 6,
+            "TRIGGERS_FLOW": 3,
+            "VALIDATES": 11
+          },
+          "edges_by_confidence": {
+            "INFERRED": 238,
+            "STATIC_VERIFIED": 316
+          },
+          "static_verified": 316,
+          "inferred": 238
+        }
+      }
+    },
+    {
+      "repo": "mbotos/SmartFactory-for-Force.com",
+      "stars": 255,
+      "license": "Apache-2.0",
+      "description": "Salesforce test data generator fills lookups, master-detail relationships, and required fields. Native Force.com Apex code using dynamic metadata.",
+      "html_url": "https://github.com/mbotos/SmartFactory-for-Force.com",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 3,
+        "parser_files": 3,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 13
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/mbotos__SmartFactory-for-Force.com",
+      "parse": {
+        "component_count": 3,
+        "components_by_kind": {
+          "ApexClass": 3
+        },
+        "finding_count": 1,
+        "graph_stats": {
+          "node_count": 5,
+          "edge_count": 3,
+          "nodes_by_kind": {
+            "ApexClass": 3,
+            "SObject": 2
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 1,
+            "INFERRED_DML_OR_QUERY": 2
+          },
+          "edges_by_confidence": {
+            "INFERRED": 2,
+            "STATIC_VERIFIED": 1
+          },
+          "static_verified": 1,
+          "inferred": 2
+        }
+      }
+    },
+    {
+      "repo": "dhoechst/Salesforce-Test-Factory",
+      "stars": 244,
+      "license": "MIT",
+      "description": "SObject factory that can be used in unit tests to create test data.",
+      "html_url": "https://github.com/dhoechst/Salesforce-Test-Factory",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 3,
+        "parser_files": 3,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 19
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/dhoechst__Salesforce-Test-Factory",
+      "parse": {
+        "component_count": 3,
+        "components_by_kind": {
+          "ApexClass": 3
+        },
+        "finding_count": 3,
+        "graph_stats": {
+          "node_count": 4,
+          "edge_count": 2,
+          "nodes_by_kind": {
+            "ApexClass": 3,
+            "SObject": 1
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 1,
+            "INFERRED_DML_OR_QUERY": 1
+          },
+          "edges_by_confidence": {
+            "INFERRED": 1,
+            "STATIC_VERIFIED": 1
+          },
+          "static_verified": 1,
+          "inferred": 1
+        }
+      }
+    },
+    {
+      "repo": "trailheadapps/easy-spaces-lwc",
+      "stars": 241,
+      "license": "CC0-1.0",
+      "description": "Sample application for Lightning Web Components on Salesforce Platform. Part of the sample gallery. Event management use case. Get inspired and learn best practices.",
+      "html_url": "https://github.com/trailheadapps/easy-spaces-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 48,
+        "apex_class": 9,
+        "lwc_files": 119,
+        "object_meta": 4,
+        "field": 34,
+        "flow": 2,
+        "parser_files": 45,
+        "other_metadata_files": 4,
+        "truncated": false,
+        "tree_files": 394
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/trailheadapps__easy-spaces-lwc",
+      "parse": {
+        "component_count": 45,
+        "components_by_kind": {
+          "ApexClass": 9,
+          "Flow": 2,
+          "ObjectField": 33,
+          "RollUpSummary": 1
+        },
+        "finding_count": 9,
+        "graph_stats": {
+          "node_count": 56,
+          "edge_count": 92,
+          "nodes_by_kind": {
+            "ApexClass": 9,
+            "Flow": 2,
+            "ObjectField": 33,
+            "RollUpSummary": 1,
+            "SObject": 11
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 5,
+            "CASCADES_PARENT_SAVE": 1,
+            "HAS_FIELD": 34,
+            "INFERRED_DML_OR_QUERY": 27,
+            "INVOKES_APEX": 1,
+            "LOOKUP_TO": 12,
+            "REFERENCES_OBJECT": 2,
+            "SUMMARIZES_CHILD": 1,
+            "UPDATES_FIELD": 9
+          },
+          "edges_by_confidence": {
+            "INFERRED": 27,
+            "STATIC_VERIFIED": 65
+          },
+          "static_verified": 65,
+          "inferred": 27
+        }
+      }
+    },
+    {
+      "repo": "apex-enterprise-patterns/force-di",
+      "stars": 239,
+      "license": "BSD-3-Clause",
+      "description": "Generic DI library with support for Apex, Triggers, Visualforce and Lightning",
+      "html_url": "https://github.com/apex-enterprise-patterns/force-di",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 19,
+        "apex_class": 21,
+        "visualforce_component": 2,
+        "object_meta": 2,
+        "field": 8,
+        "validation_rule": 2,
+        "parser_files": 31,
+        "other_metadata_files": 4,
+        "truncated": false,
+        "tree_files": 112
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/apex-enterprise-patterns__force-di",
+      "parse": {
+        "component_count": 31,
+        "components_by_kind": {
+          "ApexClass": 21,
+          "ObjectField": 8,
+          "ValidationRule": 2
+        },
+        "finding_count": 5,
+        "graph_stats": {
+          "node_count": 35,
+          "edge_count": 17,
+          "nodes_by_kind": {
+            "ApexClass": 21,
+            "ObjectField": 8,
+            "SObject": 4,
+            "ValidationRule": 2
+          },
+          "edges_by_rel": {
+            "HAS_FIELD": 8,
+            "INFERRED_DML_OR_QUERY": 2,
+            "LOOKUP_TO": 1,
+            "READS_FIELD": 4,
+            "VALIDATES": 2
+          },
+          "edges_by_confidence": {
+            "INFERRED": 2,
+            "STATIC_VERIFIED": 15
+          },
+          "static_verified": 15,
+          "inferred": 2
+        }
+      }
+    },
+    {
+      "repo": "SalesforceFoundation/EDA",
+      "stars": 237,
+      "license": "BSD-3-Clause",
+      "description": "Education Data Architecture",
+      "html_url": "https://github.com/SalesforceFoundation/EDA",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 216,
+        "apex_class": 625,
+        "lwc_files": 234,
+        "object_meta": 35,
+        "field": 444,
+        "validation_rule": 2,
+        "visualforce_page": 1,
+        "trigger": 37,
+        "parser_files": 1108,
+        "other_metadata_files": 36,
+        "truncated": false,
+        "tree_files": 7684
+      },
+      "qualified": true,
+      "clone_status": "cloned",
+      "clone_path": "/tmp/orgpulse-corpus2/SalesforceFoundation__EDA",
+      "parse": {
+        "component_count": 1108,
+        "components_by_kind": {
+          "ApexClass": 625,
+          "ObjectField": 444,
+          "Trigger": 37,
+          "ValidationRule": 2
+        },
+        "finding_count": 206,
+        "graph_stats": {
+          "node_count": 884,
+          "edge_count": 1503,
+          "nodes_by_kind": {
+            "ApexClass": 302,
+            "ObjectField": 444,
+            "SObject": 99,
+            "Trigger": 37,
+            "ValidationRule": 2
+          },
+          "edges_by_rel": {
+            "CALLS_APEX": 367,
+            "DYNAMIC_APEX_REF": 7,
+            "HAS_FIELD": 444,
+            "INFERRED_DML_OR_QUERY": 573,
+            "LOOKUP_TO": 69,
+            "READS_FIELD": 2,
+            "SAVE_ORDER_INTERACTION": 2,
+            "TRIGGERS_APEX": 37,
+            "VALIDATES": 2
+          },
+          "edges_by_confidence": {
+            "INFERRED": 582,
+            "STATIC_VERIFIED": 921
+          },
+          "static_verified": 921,
+          "inferred": 582
+        }
+      }
+    }
+  ]
+}

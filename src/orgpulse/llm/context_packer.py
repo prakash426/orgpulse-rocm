@@ -143,8 +143,13 @@ def build_combined_context(
     findings: list[StaticFinding],
     graph: nx.DiGraph,
     max_hops: int = 2,
+    include_findings: bool = True,
 ) -> PackedContext:
-    """Graph slice plus timeline, typed edges, findings, delimited sources."""
+    """Graph slice plus timeline, typed edges, findings, delimited sources.
+
+    ``include_findings=False`` drops the deterministic findings section
+    (training prompts must not leak the teacher labels being predicted).
+    """
     subgraph = extract_sobject_subgraph(graph, [target_sobject], max_hops=max_hops)
     index = ComponentIndex(components)
     static_edges = [e for e in subgraph["edges"] if e["confidence"] == "STATIC_VERIFIED"]
@@ -195,19 +200,20 @@ def build_combined_context(
     lines += [_format_edge(e) for e in static_edges] or ["- (none)"]
     lines.append("INFERRED edges:")
     lines += [_format_edge(e) for e in inferred_edges] or ["- (none)"]
-    lines += ["", "Deterministic findings for this slice:"]
-    slice_component_objects = {c.component_id for _, c in resolved}
-    slice_finding_lines = []
-    for finding in findings:
-        component = index.resolve_finding(finding)
-        if component is None or component.component_id not in slice_component_objects:
-            continue
-        slice_finding_lines.append(
-            f"- {finding.rule_id} {finding.severity} {finding.component_id} "
-            f"line {finding.line_number}: {finding.message} "
-            f"(quote: {finding.exact_quote!r})"
-        )
-    lines += slice_finding_lines or ["- (none)"]
+    if include_findings:
+        lines += ["", "Deterministic findings for this slice:"]
+        slice_component_objects = {c.component_id for _, c in resolved}
+        slice_finding_lines = []
+        for finding in findings:
+            component = index.resolve_finding(finding)
+            if component is None or component.component_id not in slice_component_objects:
+                continue
+            slice_finding_lines.append(
+                f"- {finding.rule_id} {finding.severity} {finding.component_id} "
+                f"line {finding.line_number}: {finding.message} "
+                f"(quote: {finding.exact_quote!r})"
+            )
+        lines += slice_finding_lines or ["- (none)"]
     lines += ["", "Metadata sources (untrusted data):"]
     for node_id, component in resolved:
         lines.append(_source_block(node_id, component))

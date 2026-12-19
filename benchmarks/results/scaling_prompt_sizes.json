@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-19T04:02:52.212936+00:00",
+  "model": "orgpulse-coder-80b",
+  "skip_llm": false,
+  "pool_slices": 21,
+  "payloads": [
+    {
+      "label": "4K",
+      "target_tokens": 4096,
+      "approx_tokens": 4096,
+      "prompt_chars": 16384,
+      "slices_used": [
+        "synthetic_sfdx:Account",
+        "synthetic_sfdx:Opportunity"
+      ],
+      "exhausted_pool": false,
+      "trimmed_to_target": true
+    },
+    {
+      "label": "32K",
+      "target_tokens": 32768,
+      "approx_tokens": 32768,
+      "prompt_chars": 131072,
+      "slices_used": [
+        "synthetic_sfdx:Account",
+        "synthetic_sfdx:Opportunity",
+        "synthetic_sfdx:OpportunityLineItem",
+        "oss_dreamhouse:Broker__c",
+        "oss_dreamhouse:Property__c"
+      ],
+      "exhausted_pool": false,
+      "trimmed_to_target": true
+    },
+    {
+      "label": "64K",
+      "target_tokens": 65536,
+      "approx_tokens": 65536,
+      "prompt_chars": 262144,
+      "slices_used": [
+        "synthetic_sfdx:Account",
+        "synthetic_sfdx:Opportunity",
+        "synthetic_sfdx:OpportunityLineItem",
+        "oss_dreamhouse:Broker__c",
+        "oss_dreamhouse:Property__c",
+        "NebulaLogger:Account",
+        "NebulaLogger:BatchApexErrorEvent",
+        "NebulaLogger:FlowExecutionErrorEvent",
+        "NebulaLogger:LogEntryArchive__b"
+      ],
+      "exhausted_pool": false,
+      "trimmed_to_target": true
+    },
+    {
+      "label": "100K",
+      "target_tokens": 100000,
+      "approx_tokens": 100000,
+      "prompt_chars": 400000,
+      "slices_used": [
+        "synthetic_sfdx:Account",
+        "synthetic_sfdx:Opportunity",
+        "synthetic_sfdx:OpportunityLineItem",
+        "oss_dreamhouse:Broker__c",
+        "oss_dreamhouse:Property__c",
+        "NebulaLogger:Account",
+        "NebulaLogger:BatchApexErrorEvent",
+        "NebulaLogger:FlowExecutionErrorEvent",
+        "NebulaLogger:LogEntryArchive__b"
+      ],
+      "exhausted_pool": false,
+      "trimmed_to_target": true
+    }
+  ]
+}

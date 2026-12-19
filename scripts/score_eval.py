@@ -383,6 +383,13 @@ def render_scorecard(summary: dict) -> str:
     return "\n".join(lines)
 
 
+def _repo_relative(path: Path) -> str:
+    try:
+        return str(Path(path).resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
+
+
 def build_dreamhouse_baseline(oss_root: Path) -> dict:
     """Parser + static rules + graph baseline for the held-out slice."""
     components = parse_sfdx_directory(oss_root)
@@ -392,7 +399,7 @@ def build_dreamhouse_baseline(oss_root: Path) -> dict:
     finding_counts = Counter(f.component_id for f in findings)
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source_root": str(oss_root),
+        "source_root": _repo_relative(oss_root),
         "component_count": len(components),
         "components_by_kind": dict(sorted(Counter(c.kind for c in components).items())),
         "finding_count": len(findings),

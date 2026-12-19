@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-19T03:41:52.679181+00:00",
+  "model": "orgpulse-coder",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "results": [
+    {
+      "label": "4K",
+      "target_tokens": 4096,
+      "approx_tokens": 4096,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 4181,
+        "completion_tokens": 697,
+        "total_tokens": 4878,
+        "ttft_s": 1.1480201249942183,
+        "total_latency_s": 4.815955625002971,
+        "decode_tok_per_s": 190.02515175044294,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Recursive trigger execution leading to governor limit exhaustion or unexpected behavior.\",\n      \"cited_component_id\": \"Apex:Oppor"
+      }
+    },
+    {
+      "label": "32K",
+      "target_tokens": 32768,
+      "approx_tokens": 32768,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 32286,
+        "completion_tokens": 259,
+        "total_tokens": 32545,
+        "ttft_s": 2.87799583299784,
+        "total_latency_s": 4.461341292000725,
+        "decode_tok_per_s": 163.57769463848135,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Potential infinite recursion or performance degradation due to unguarded recursive trigger execution.\",\n      \"cited_component_id\""
+      }
+    },
+    {
+      "label": "64K",
+      "target_tokens": 65536,
+      "approx_tokens": 65536,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 63305,
+        "completion_tokens": 232,
+        "total_tokens": 63537,
+        "ttft_s": 7.351218666997738,
+        "total_latency_s": 9.081844792002812,
+        "decode_tok_per_s": 134.05552860200802,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"A flow or workflow write that refires the trigger can cause infinite recursion.\",\n      \"cited_component_id\": \"Apex:OpportunityTrigger"
+      }
+    },
+    {
+      "label": "100K",
+      "target_tokens": 100000,
+      "approx_tokens": 100000,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 95387,
+        "completion_tokens": 261,
+        "total_tokens": 95648,
+        "ttft_s": 12.037179542006925,
+        "total_latency_s": 14.146579250009381,
+        "decode_tok_per_s": 123.73188400938949,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Potential infinite recursion if the trigger fires repeatedly due to workflow or flow updates.\",\n      \"cited_component_id\": \"Trigger:O"
+      }
+    }
+  ]
+}

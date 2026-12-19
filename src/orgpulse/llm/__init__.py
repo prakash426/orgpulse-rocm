@@ -13,6 +13,7 @@ from .vllm_client import (
     InferenceMetrics,
     OrgPulseAuditResponse,
     run_structured_audit,
+    run_structured_audit_streaming,
     vllm_config,
     warmup_vllm,
 )
@@ -28,6 +29,7 @@ __all__ = [
     "build_combined_context",
     "build_llm_only_context",
     "run_structured_audit",
+    "run_structured_audit_streaming",
     "vllm_config",
     "warmup_vllm",
 ]

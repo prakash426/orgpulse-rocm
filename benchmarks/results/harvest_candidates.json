@@ -1,0 +1,945 @@
+{
+  "generated_at": "2026-12-18T05:31:43.330291+00:00",
+  "candidates": [
+    {
+      "repo": "salesforce/LAVIS",
+      "stars": 11248,
+      "license": "BSD-3-Clause",
+      "description": "LAVIS - A One-stop Library for Language-Vision Intelligence",
+      "html_url": "https://github.com/salesforce/LAVIS",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 1712
+      },
+      "qualified": false
+    },
+    {
+      "repo": "1Panel-dev/CordysCRM",
+      "stars": 2907,
+      "license": "NOASSERTION",
+      "description": "\ud83d\udd25 Cordys \u662f\u7531\u98de\u81f4\u4e91\u5320\u5fc3\u6253\u9020\u7684\u65b0\u4e00\u4ee3\u7684\u5f00\u6e90 AI CRM \u7cfb\u7edf\uff0c\u6df1\u5ea6\u878d\u5408\u4fe1\u606f\u5316\u3001\u6570\u5b57\u5316\u4e0e\u667a\u80fd\u5316\u80fd\u529b\uff0c\u652f\u6301\u79c1\u6709\u5316\u90e8\u7f72\uff0c\u5168\u9762\u4fdd\u969c\u4f01\u4e1a\u6570\u636e\u5b89\u5168\u4e0e\u4e3b\u6743\u3002",
+      "html_url": "https://github.com/1Panel-dev/CordysCRM",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "trailheadapps/lwc-recipes",
+      "stars": 2906,
+      "license": "CC0-1.0",
+      "description": "A collection of easy-to-digest code examples for Lightning Web Components on Salesforce Platform",
+      "html_url": "https://github.com/trailheadapps/lwc-recipes",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 19,
+        "apex_class": 9,
+        "visualforce_component": 1,
+        "flow": 1,
+        "lwc_files": 940,
+        "field": 28,
+        "object_meta": 1,
+        "visualforce_page": 3,
+        "parser_files": 38,
+        "other_metadata_files": 5,
+        "truncated": false,
+        "tree_files": 1220
+      },
+      "qualified": true
+    },
+    {
+      "repo": "salesforce/TransmogrifAI",
+      "stars": 2280,
+      "license": "BSD-3-Clause",
+      "description": "TransmogrifAI (pronounced tr\u0103ns-m\u014fg\u02c8r\u0259-f\u012b) is an AutoML library for building modular, reusable, strongly typed machine learning workflows on Apache Spark with minimal hand-tuning",
+      "html_url": "https://github.com/salesforce/TransmogrifAI",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 1256
+      },
+      "qualified": false
+    },
+    {
+      "repo": "salesforce/cloudsplaining",
+      "stars": 2268,
+      "license": "BSD-3-Clause",
+      "description": "Cloudsplaining is an AWS IAM Security Assessment tool that identifies violations of least privilege and generates a risk-prioritized report.",
+      "html_url": "https://github.com/salesforce/cloudsplaining",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 348
+      },
+      "qualified": false
+    },
+    {
+      "repo": "salesforce/policy_sentry",
+      "stars": 2173,
+      "license": "MIT",
+      "description": "IAM Least Privilege Policy Generator",
+      "html_url": "https://github.com/salesforce/policy_sentry",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 766
+      },
+      "qualified": false
+    },
+    {
+      "repo": "simple-salesforce/simple-salesforce",
+      "stars": 1899,
+      "license": "NOASSERTION",
+      "description": "A very simple Salesforce.com REST API client for Python",
+      "html_url": "https://github.com/simple-salesforce/simple-salesforce",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "salesforce/lwc",
+      "stars": 1802,
+      "license": "NOASSERTION",
+      "description": "\u26a1\ufe0f LWC - A Blazing Fast, Enterprise-Grade Web Components Foundation",
+      "html_url": "https://github.com/salesforce/lwc",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "julien040/anyquery",
+      "stars": 1796,
+      "license": "NOASSERTION",
+      "description": "One SQL interface for 60+ tools (e.g., GitHub, Notion, Airtable). Plug into any LLM through MCP.",
+      "html_url": "https://github.com/julien040/anyquery",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "steedos/steedos-platform",
+      "stars": 1592,
+      "license": "AGPL-3.0",
+      "description": "The AI-Native Infrastructure for Enterprise Apps. Powered by ObjectStack (ObjectQL, ObjectOS, Object UI). Turn Prompts into Enterprise Software.",
+      "html_url": "https://github.com/steedos/steedos-platform",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "jsforce/jsforce",
+      "stars": 1474,
+      "license": "MIT",
+      "description": "Salesforce API Library for JavaScript applications (both on Node.js and web browser)",
+      "html_url": "https://github.com/jsforce/jsforce",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 6,
+        "parser_files": 6,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 249
+      },
+      "qualified": true
+    },
+    {
+      "repo": "trailheadapps/apex-recipes",
+      "stars": 1118,
+      "license": "CC0-1.0",
+      "description": "A library of concise, meaningful examples of Apex code for common use cases following best practices.",
+      "html_url": "https://github.com/trailheadapps/apex-recipes",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 139,
+        "flow": 1,
+        "lwc_files": 53,
+        "named_credential": 1,
+        "object_meta": 14,
+        "field": 30,
+        "trigger": 3,
+        "parser_files": 173,
+        "other_metadata_files": 15,
+        "truncated": false,
+        "tree_files": 684
+      },
+      "qualified": true
+    },
+    {
+      "repo": "kevinohara80/sfdc-trigger-framework",
+      "stars": 1052,
+      "license": "MIT",
+      "description": "A minimal trigger framework for your Salesforce Apex Triggers",
+      "html_url": "https://github.com/kevinohara80/sfdc-trigger-framework",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 2,
+        "parser_files": 2,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 13
+      },
+      "qualified": false
+    },
+    {
+      "repo": "forcedotcom/salesforcedx-vscode",
+      "stars": 1042,
+      "license": "BSD-3-Clause",
+      "description": "Salesforce Extensions for VS Code",
+      "html_url": "https://github.com/forcedotcom/salesforcedx-vscode",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 13,
+        "aura_files": 174,
+        "lwc_files": 54,
+        "parser_files": 13,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 4965
+      },
+      "qualified": true
+    },
+    {
+      "repo": "apex-enterprise-patterns/fflib-apex-common",
+      "stars": 1019,
+      "license": "BSD-3-Clause",
+      "description": "Common Apex Library supporting Apex Enterprise Patterns and much more!",
+      "html_url": "https://github.com/apex-enterprise-patterns/fflib-apex-common",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 31,
+        "parser_files": 31,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 89
+      },
+      "qualified": true
+    },
+    {
+      "repo": "revertinc/revert",
+      "stars": 1016,
+      "license": "AGPL-3.0",
+      "description": "Revert makes it incredibly easy to build integrations with any third party API",
+      "html_url": "https://github.com/revertinc/revert",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "salesforce/design-system-react",
+      "stars": 998,
+      "license": "BSD-3-Clause",
+      "description": "Salesforce Lightning Design System for React",
+      "html_url": "https://github.com/salesforce/design-system-react",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 1314
+      },
+      "qualified": false
+    },
+    {
+      "repo": "jongpie/NebulaLogger",
+      "stars": 979,
+      "license": "MIT",
+      "description": "The most robust observability solution for Salesforce experts. Built 100% natively on the platform, and designed to work seamlessly with Apex, Lightning Components, Flow, OmniStudio, and integrations.",
+      "html_url": "https://github.com/jongpie/NebulaLogger",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 236,
+        "visualforce_page": 12,
+        "object_meta": 23,
+        "field": 817,
+        "validation_rule": 5,
+        "lwc_files": 151,
+        "trigger": 9,
+        "settings": 5,
+        "flow": 10,
+        "aura_files": 9,
+        "parser_files": 1077,
+        "other_metadata_files": 40,
+        "truncated": false,
+        "tree_files": 2352
+      },
+      "qualified": true
+    },
+    {
+      "repo": "trailheadapps/ebikes-lwc",
+      "stars": 843,
+      "license": "CC0-1.0",
+      "description": "Sample application for Lightning Web Components and Experience Cloud on Salesforce Platform. Retail use case. Get inspired and learn best practices.",
+      "html_url": "https://github.com/trailheadapps/ebikes-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 5,
+        "apex_class": 11,
+        "lwc_files": 172,
+        "field": 31,
+        "object_meta": 5,
+        "visualforce_page": 1,
+        "parser_files": 42,
+        "other_metadata_files": 6,
+        "truncated": false,
+        "tree_files": 572
+      },
+      "qualified": true
+    },
+    {
+      "repo": "SFDO-Community/declarative-lookup-rollup-summaries",
+      "stars": 719,
+      "license": "BSD-3-Clause",
+      "description": "Declarative Lookup Rollup Summaries (DLRS) is a community built and maintained Salesforce application that allows you to create cross object roll-ups declaratively - no code! For install instructions and documentation, visit our website https://sfdo-community-sprints.github.io/DLRS-Documentation/",
+      "html_url": "https://github.com/SFDO-Community/declarative-lookup-rollup-summaries",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 18,
+        "lwc_files": 82,
+        "apex_class": 151,
+        "visualforce_component": 2,
+        "object_meta": 16,
+        "field": 136,
+        "validation_rule": 2,
+        "visualforce_page": 14,
+        "trigger": 14,
+        "parser_files": 303,
+        "other_metadata_files": 32,
+        "truncated": false,
+        "tree_files": 965
+      },
+      "qualified": true
+    },
+    {
+      "repo": "certinia/apex-mdapi",
+      "stars": 718,
+      "license": "BSD-3-Clause",
+      "description": "Apex Wrapper for the Salesforce Metadata API",
+      "html_url": "https://github.com/certinia/apex-mdapi",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 9,
+        "visualforce_component": 4,
+        "visualforce_page": 5,
+        "parser_files": 9,
+        "other_metadata_files": 9,
+        "truncated": false,
+        "tree_files": 66
+      },
+      "qualified": true
+    },
+    {
+      "repo": "mitchspano/trigger-actions-framework",
+      "stars": 652,
+      "license": "Apache-2.0",
+      "description": "A framework for partitioning, ordering, and bypassing trigger logic for applications built on Salesforce.",
+      "html_url": "https://github.com/mitchspano/trigger-actions-framework",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 32,
+        "object_meta": 3,
+        "field": 27,
+        "validation_rule": 5,
+        "parser_files": 64,
+        "other_metadata_files": 3,
+        "truncated": false,
+        "tree_files": 195
+      },
+      "qualified": true
+    },
+    {
+      "repo": "UnofficialSF/LightningFlowComponents",
+      "stars": 647,
+      "license": "NOASSERTION",
+      "description": "A collection of unofficial Flow extensions that can be used to enhance Salesforce Flow and Orchestrator.",
+      "html_url": "https://github.com/UnofficialSF/LightningFlowComponents",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "pozil/sfdc-ui-lookup-lwc",
+      "stars": 618,
+      "license": "Apache-2.0",
+      "description": "Salesforce Lookup Component built with Lightning Web Components.",
+      "html_url": "https://github.com/pozil/sfdc-ui-lookup-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 6,
+        "apex_class": 4,
+        "lwc_files": 14,
+        "parser_files": 4,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 71
+      },
+      "qualified": true
+    },
+    {
+      "repo": "forcedotcom/SFDX-Data-Move-Utility",
+      "stars": 561,
+      "license": "Apache-2.0",
+      "description": "SFDMU is a cutting-edge Salesforce data migration tool for seamless org population from other orgs or CSV files. It handles all CRUD operations on multiple related objects in one go.",
+      "html_url": "https://github.com/forcedotcom/SFDX-Data-Move-Utility",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 303
+      },
+      "qualified": false
+    },
+    {
+      "repo": "forceworkbench/forceworkbench",
+      "stars": 540,
+      "license": "BSD-3-Clause",
+      "description": "Web-based suite of tools for administrators and developers to interact with the Force.com APIs",
+      "html_url": "https://github.com/forceworkbench/forceworkbench",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 480
+      },
+      "qualified": false
+    },
+    {
+      "repo": "trailheadapps/dreamhouse-lwc",
+      "stars": 513,
+      "license": "Apache-2.0",
+      "description": "Sample application for Lightning Web Components on Salesforce Platform. Part of the sample gallery. Real estate use case. Get inspired and learn best practices.",
+      "html_url": "https://github.com/trailheadapps/dreamhouse-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 5,
+        "apex_class": 9,
+        "flow": 1,
+        "lwc_files": 121,
+        "object_meta": 2,
+        "field": 32,
+        "parser_files": 42,
+        "other_metadata_files": 2,
+        "truncated": false,
+        "tree_files": 313
+      },
+      "qualified": true
+    },
+    {
+      "repo": "tprouvot/Salesforce-Inspector-reloaded",
+      "stars": 511,
+      "license": "MIT",
+      "description": "Chrome extension to add a metadata layout on top of the standard Salesforce UI to improve the productivity and joy of Salesforce configuration, development, and integration.",
+      "html_url": "https://github.com/tprouvot/Salesforce-Inspector-reloaded",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 1,
+        "flow": 1,
+        "settings": 1,
+        "parser_files": 2,
+        "other_metadata_files": 1,
+        "truncated": false,
+        "tree_files": 301
+      },
+      "qualified": false
+    },
+    {
+      "repo": "kevinohara80/nforce",
+      "stars": 471,
+      "license": "MIT",
+      "description": "nforce is a node.js salesforce REST API wrapper for force.com, database.com, and salesforce.com",
+      "html_url": "https://github.com/kevinohara80/nforce",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 74
+      },
+      "qualified": false
+    },
+    {
+      "repo": "apex-enterprise-patterns/fflib-apex-mocks",
+      "stars": 464,
+      "license": "BSD-3-Clause",
+      "description": "An Apex mocking framework for true unit testing in Salesforce, with Stub API support",
+      "html_url": "https://github.com/apex-enterprise-patterns/fflib-apex-mocks",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 39,
+        "parser_files": 39,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 97
+      },
+      "qualified": true
+    },
+    {
+      "repo": "hardisgroupcom/sfdx-hardis",
+      "stars": 449,
+      "license": "AGPL-3.0",
+      "description": "French-army-knife Toolbox for Salesforce. Orchestrates base commands and assist users with interactive wizards to make much more than native Salesforce CLI + Allows you to define a complete CI/CD Pipeline and Schedule a daily Metadata backup & monitoring of your orgs + AI-enhanced org Documentation",
+      "html_url": "https://github.com/hardisgroupcom/sfdx-hardis",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "supaglue-labs/supaglue",
+      "stars": 428,
+      "license": "MIT",
+      "description": "Open source user-facing product integrations",
+      "html_url": "https://github.com/supaglue-labs/supaglue",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 2649
+      },
+      "qualified": false
+    },
+    {
+      "repo": "imposter-project/imposter",
+      "stars": 414,
+      "license": "NOASSERTION",
+      "description": "Scriptable, multipurpose mock server. Run standalone mock servers, or embed mocks within your tests or CI/CD pipeline.",
+      "html_url": "https://github.com/imposter-project/imposter",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "SFDO-Tooling/CumulusCI",
+      "stars": 404,
+      "license": "BSD-3-Clause",
+      "description": "Python framework for building portable automation for Salesforce projects",
+      "html_url": "https://github.com/SFDO-Tooling/CumulusCI",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 1057
+      },
+      "qualified": false
+    },
+    {
+      "repo": "tsalb/lwc-utils",
+      "stars": 396,
+      "license": "BSD-3-Clause",
+      "description": "Reusable LWCs to 10x your solution building speed. Design interactive, data-dense UIs with LWC + Screen Flows.",
+      "html_url": "https://github.com/tsalb/lwc-utils",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 68,
+        "apex_class": 7,
+        "lwc_files": 139,
+        "object_meta": 5,
+        "field": 23,
+        "validation_rule": 10,
+        "flow": 6,
+        "parser_files": 46,
+        "other_metadata_files": 5,
+        "truncated": false,
+        "tree_files": 362
+      },
+      "qualified": true
+    },
+    {
+      "repo": "trailheadapps/automation-components",
+      "stars": 389,
+      "license": "CC0-1.0",
+      "description": "Automation Components are a collection of reusable and production-ready extensions that include invocable actions, flow screen components and local actions.",
+      "html_url": "https://github.com/trailheadapps/automation-components",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 60,
+        "lwc_files": 32,
+        "aura_files": 14,
+        "parser_files": 60,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 284
+      },
+      "qualified": true
+    },
+    {
+      "repo": "dxatscale/sfpowerkit",
+      "stars": 386,
+      "license": "MIT",
+      "description": "A Salesforce DX Plugin with multiple functionalities aimed at improving development and operational workflows ",
+      "html_url": "https://github.com/dxatscale/sfpowerkit",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 273
+      },
+      "qualified": false
+    },
+    {
+      "repo": "SalesforceCommerceCloud/pwa-kit",
+      "stars": 366,
+      "license": "BSD-3-Clause",
+      "description": "React-based JavaScript frontend framework to create a progressive web app (PWA) storefront for Salesforce B2C Commerce.",
+      "html_url": "https://github.com/SalesforceCommerceCloud/pwa-kit",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 2393
+      },
+      "qualified": false
+    },
+    {
+      "repo": "qrev-ai/qrev",
+      "stars": 362,
+      "license": "AGPL-3.0",
+      "description": "\ud83d\udd25 \ud83d\udd25 \ud83d\udd25 QRev is an Open Source AI First alternative to Salesforce. It's what Salesforce would be if it was built today, starting with AI. ",
+      "html_url": "https://github.com/qrev-ai/qrev",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "steedos/awesome-low-code",
+      "stars": 359,
+      "license": null,
+      "description": "Awesome Low-Code Application Platforms | \u5168\u7403\u4f4e\u4ee3\u7801\u5e73\u53f0\u5f00\u53d1\u8d44\u6e90\u5927\u5168",
+      "html_url": "https://github.com/steedos/awesome-low-code",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "airflow-plugins/Example-Airflow-DAGs",
+      "stars": 349,
+      "license": "Apache-2.0",
+      "description": "Example DAGs using hooks and operators from Airflow Plugins",
+      "html_url": "https://github.com/airflow-plugins/Example-Airflow-DAGs",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 30
+      },
+      "qualified": false
+    },
+    {
+      "repo": "django-salesforce/django-salesforce",
+      "stars": 326,
+      "license": "MIT",
+      "description": "Salesforce integration for Django's ORM using the SF REST API.",
+      "html_url": "https://github.com/django-salesforce/django-salesforce",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 237
+      },
+      "qualified": false
+    },
+    {
+      "repo": "choudharymanish8585/Apex-Development-Course",
+      "stars": 322,
+      "license": null,
+      "description": null,
+      "html_url": "https://github.com/choudharymanish8585/Apex-Development-Course",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "ipavlic/apex-fp",
+      "stars": 318,
+      "license": "MIT",
+      "description": "Functional programming for Salesforce Apex",
+      "html_url": "https://github.com/ipavlic/apex-fp",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 25,
+        "parser_files": 25,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 206
+      },
+      "qualified": true
+    },
+    {
+      "repo": "svierk/awesome-lwc-collection",
+      "stars": 307,
+      "license": "MIT",
+      "description": "\u26a1\ufe0f A collection of ready-to-use Lightning Web Components that might help your SFDX project",
+      "html_url": "https://github.com/svierk/awesome-lwc-collection",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 8,
+        "lwc_files": 289,
+        "parser_files": 8,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 494
+      },
+      "qualified": true
+    },
+    {
+      "repo": "deejay-hub/timeline-lwc",
+      "stars": 288,
+      "license": "MIT",
+      "description": ":octocat: An interactive timeline for the Salesforce platform.",
+      "html_url": "https://github.com/deejay-hub/timeline-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 4,
+        "lwc_files": 24,
+        "object_meta": 1,
+        "field": 18,
+        "validation_rule": 2,
+        "parser_files": 24,
+        "other_metadata_files": 1,
+        "truncated": false,
+        "tree_files": 292
+      },
+      "qualified": true
+    },
+    {
+      "repo": "sfdx-mass-action-scheduler/sfdx-mass-action-scheduler",
+      "stars": 286,
+      "license": "BSD-3-Clause",
+      "description": "\ud83d\ude80 Declaratively schedule Process Builder, Flows, Quick Actions, Email Alerts, Workflow Rules, or Apex to process records from Reports, List Views, SOQL, or Apex.",
+      "html_url": "https://github.com/sfdx-mass-action-scheduler/sfdx-mass-action-scheduler",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 59,
+        "apex_class": 72,
+        "flow": 3,
+        "named_credential": 1,
+        "object_meta": 5,
+        "field": 51,
+        "visualforce_page": 3,
+        "trigger": 4,
+        "parser_files": 130,
+        "other_metadata_files": 9,
+        "truncated": false,
+        "tree_files": 393
+      },
+      "qualified": true
+    },
+    {
+      "repo": "superfell/SoqlX",
+      "stars": 282,
+      "license": "NOASSERTION",
+      "description": "SoqlXplorer is an awesome tool for developers using the Salesforce.com platform.",
+      "html_url": "https://github.com/superfell/SoqlX",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "dangmai/prettier-plugin-apex",
+      "stars": 272,
+      "license": "MIT",
+      "description": "Code formatter for the Apex Programming Language",
+      "html_url": "https://github.com/dangmai/prettier-plugin-apex",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 205,
+        "trigger": 2,
+        "parser_files": 207,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 622
+      },
+      "qualified": true
+    },
+    {
+      "repo": "SalesforceCommerceCloud/sfcc-ci",
+      "stars": 269,
+      "license": "BSD-3-Clause",
+      "description": "Salesforce Commerce Cloud CLI",
+      "html_url": "https://github.com/SalesforceCommerceCloud/sfcc-ci",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 68
+      },
+      "qualified": false
+    },
+    {
+      "repo": "omniphx/forrest",
+      "stars": 268,
+      "license": "MIT",
+      "description": "A Laravel library for Salesforce",
+      "html_url": "https://github.com/omniphx/forrest",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 99
+      },
+      "qualified": false
+    },
+    {
+      "repo": "jamessimone/apex-rollup",
+      "stars": 265,
+      "license": "MIT",
+      "description": "Fast, configurable, elastically scaling custom rollup solution. Apex Invocable action, one-liner Apex trigger/CMDT-driven logic, and scheduled Apex-ready.",
+      "html_url": "https://github.com/jamessimone/apex-rollup",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 75,
+        "flow": 7,
+        "object_meta": 20,
+        "field": 127,
+        "trigger": 6,
+        "lwc_files": 44,
+        "validation_rule": 11,
+        "parser_files": 226,
+        "other_metadata_files": 20,
+        "truncated": false,
+        "tree_files": 597
+      },
+      "qualified": true
+    },
+    {
+      "repo": "benahm/TestDataFactory",
+      "stars": 263,
+      "license": "Apache-2.0",
+      "description": "The ultimate Apex Test Data Factory \ud83c\udfed",
+      "html_url": "https://github.com/benahm/TestDataFactory",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 2,
+        "parser_files": 2,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 46
+      },
+      "qualified": false
+    },
+    {
+      "repo": "mashmatrix/react-lightning-design-system",
+      "stars": 259,
+      "license": "NOASSERTION",
+      "description": "Salesforce Lightning Design System components built with React ",
+      "html_url": "https://github.com/mashmatrix/react-lightning-design-system",
+      "license_allowed": false,
+      "qualified": false
+    },
+    {
+      "repo": "mbotos/SmartFactory-for-Force.com",
+      "stars": 255,
+      "license": "Apache-2.0",
+      "description": "Salesforce test data generator fills lookups, master-detail relationships, and required fields. Native Force.com Apex code using dynamic metadata.",
+      "html_url": "https://github.com/mbotos/SmartFactory-for-Force.com",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 3,
+        "parser_files": 3,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 13
+      },
+      "qualified": true
+    },
+    {
+      "repo": "dhoechst/Salesforce-Test-Factory",
+      "stars": 244,
+      "license": "MIT",
+      "description": "SObject factory that can be used in unit tests to create test data.",
+      "html_url": "https://github.com/dhoechst/Salesforce-Test-Factory",
+      "license_allowed": true,
+      "inventory": {
+        "apex_class": 3,
+        "parser_files": 3,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 19
+      },
+      "qualified": true
+    },
+    {
+      "repo": "GoogleCloudPlatform/cortex-data-foundation",
+      "stars": 242,
+      "license": "Apache-2.0",
+      "description": "Data Foundation - Google Cloud Cortex Framework",
+      "html_url": "https://github.com/GoogleCloudPlatform/cortex-data-foundation",
+      "license_allowed": true,
+      "inventory": {
+        "parser_files": 0,
+        "other_metadata_files": 0,
+        "truncated": false,
+        "tree_files": 2750
+      },
+      "qualified": false
+    },
+    {
+      "repo": "trailheadapps/easy-spaces-lwc",
+      "stars": 241,
+      "license": "CC0-1.0",
+      "description": "Sample application for Lightning Web Components on Salesforce Platform. Part of the sample gallery. Event management use case. Get inspired and learn best practices.",
+      "html_url": "https://github.com/trailheadapps/easy-spaces-lwc",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 48,
+        "apex_class": 9,
+        "lwc_files": 119,
+        "object_meta": 4,
+        "field": 34,
+        "flow": 2,
+        "parser_files": 45,
+        "other_metadata_files": 4,
+        "truncated": false,
+        "tree_files": 394
+      },
+      "qualified": true
+    },
+    {
+      "repo": "apex-enterprise-patterns/force-di",
+      "stars": 239,
+      "license": "BSD-3-Clause",
+      "description": "Generic DI library with support for Apex, Triggers, Visualforce and Lightning",
+      "html_url": "https://github.com/apex-enterprise-patterns/force-di",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 19,
+        "apex_class": 21,
+        "visualforce_component": 2,
+        "object_meta": 2,
+        "field": 8,
+        "validation_rule": 2,
+        "parser_files": 31,
+        "other_metadata_files": 4,
+        "truncated": false,
+        "tree_files": 112
+      },
+      "qualified": true
+    },
+    {
+      "repo": "SalesforceFoundation/EDA",
+      "stars": 237,
+      "license": "BSD-3-Clause",
+      "description": "Education Data Architecture",
+      "html_url": "https://github.com/SalesforceFoundation/EDA",
+      "license_allowed": true,
+      "inventory": {
+        "aura_files": 216,
+        "apex_class": 625,
+        "lwc_files": 234,
+        "object_meta": 35,
+        "field": 444,
+        "validation_rule": 2,
+        "visualforce_page": 1,
+        "trigger": 37,
+        "parser_files": 1108,
+        "other_metadata_files": 36,
+        "truncated": false,
+        "tree_files": 7684
+      },
+      "qualified": true
+    }
+  ]
+}

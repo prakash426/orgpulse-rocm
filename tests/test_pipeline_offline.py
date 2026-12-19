@@ -1,5 +1,6 @@
 import json
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,6 +14,7 @@ from orgpulse.llm import (  # noqa: E402
     build_combined_context,
     build_llm_only_context,
     run_structured_audit,
+    run_structured_audit_streaming,
     vllm_config,
     warmup_vllm,
 )
@@ -241,3 +243,68 @@ def test_run_structured_audit_with_fake_client_and_warmup():
         == "OrgPulseAuditResponse"
     )
     assert "strictly as data" in audit_call["messages"][0]["content"]
+
+
+class _FakeStreamingCompletions:
+    def __init__(self, content):
+        self.content = content
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+
+        def chunks():
+            def delta_chunk(text):
+                return SimpleNamespace(
+                    choices=[SimpleNamespace(delta=SimpleNamespace(content=text))],
+                    usage=None,
+                )
+
+            yield delta_chunk("")  # empty delta must not count as TTFT
+            time.sleep(0.05)
+            yield delta_chunk(self.content[:10])
+            time.sleep(0.05)
+            yield delta_chunk(self.content[10:])
+            yield SimpleNamespace(
+                choices=[],
+                usage=SimpleNamespace(
+                    prompt_tokens=123, completion_tokens=45, total_tokens=168
+                ),
+            )
+
+        return chunks()
+
+
+def test_run_structured_audit_streaming_ttft_and_decode_populate():
+    components, findings, graph = _synthetic()
+    packed = build_combined_context("Opportunity", components, findings, graph)
+    payload = OrgPulseAuditResponse(
+        target_sobject="Opportunity", findings=[_finding()]
+    ).model_dump()
+    completions = _FakeStreamingCompletions(json.dumps(payload))
+    client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
+    response, metrics = run_structured_audit_streaming(
+        packed, client=client, model="orgpulse-coder"
+    )
+    assert response.findings[0].exact_quote == HANDLER_LINE
+    assert metrics.prompt_tokens == 123
+    assert metrics.completion_tokens == 45
+    assert metrics.total_tokens == 168
+    assert metrics.ttft_s is not None
+    assert metrics.ttft_s >= 0.04  # first chunk slept 0.05 s before content
+    assert metrics.ttft_s < metrics.total_latency_s
+    expected_decode = metrics.completion_tokens / max(
+        metrics.total_latency_s - metrics.ttft_s, 1e-6
+    )
+    assert metrics.decode_tok_per_s == expected_decode
+    call = completions.calls[-1]
+    assert call["stream"] is True
+    assert call["stream_options"] == {"include_usage": True}
+    # The stream=True option on the regular entry point takes the same path.
+    completions2 = _FakeStreamingCompletions(json.dumps(payload))
+    client2 = SimpleNamespace(chat=SimpleNamespace(completions=completions2))
+    response2, metrics2 = run_structured_audit(
+        packed, client=client2, model="orgpulse-coder", stream=True
+    )
+    assert response2.findings[0].exact_quote == HANDLER_LINE
+    assert metrics2.ttft_s is not None and metrics2.ttft_s < metrics2.total_latency_s
