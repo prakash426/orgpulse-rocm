@@ -815,7 +815,7 @@ def main() -> None:
         div[data-testid="stExpander"] { background: rgba(255,255,255,.65); border-radius: 10px; }
         [data-testid="stSelectbox"] div, [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input { color: #16324f !important; }
         [data-testid="stSidebar"] label, [data-testid="stSidebar"] p { color: #243b53 !important; }
-        div[data-testid="stTextInput"] input { padding-right: 10rem !important; }
+        div[data-testid="InputInstructions"] { display: none !important; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -837,7 +837,7 @@ def main() -> None:
                 st.text_input(
                     "Folder path with Salesforce metadata",
                     value=str(PRESETS[DEFAULT_PRESET]),
-                    help="The folder that contains your SFDX metadata (for example a force-app/main/default folder). OrgPulse only reads files; it never changes them.",
+                    help="The folder that contains your SFDX metadata (for example a force-app/main/default folder). Press Enter to use the folder. OrgPulse only reads files; it never changes them.",
                 ).strip()
             )
         else:
@@ -877,7 +877,7 @@ def main() -> None:
                 _wanted = st.text_input(
                     "Objects to copy down (comma separated)",
                     value="",
-                    placeholder="Account, Opportunity, Lead_Score__c",
+                    help="API names separated by commas, for example Account, Opportunity, or a custom object ending in __c.",
                 )
                 if st.button("Copy selected objects to this computer"):
                     _names = [n.strip() for n in _wanted.split(",") if n.strip()]
@@ -1137,7 +1137,11 @@ def main() -> None:
         st.caption("Sharing rules, organisation-wide defaults and who owns records are not checked here yet (record access depends on live data, not just files).")
         st.subheader("Deployment risk for changed files (CI/CD gate)")
         st.caption("Paste the files changed in a pull request (one per line). OrgPulse maps them to objects and checks what else could break before anything is deployed.")
-        _changed_text = st.text_area("Changed files", value="", height=80, placeholder="classes/LeadTriggerHandler.cls")
+        _changed_text = st.text_area(
+            "Changed files", value="", height=80,
+            help="One changed file path per line, for example classes/LeadTriggerHandler.cls. "
+                 "In your pull request, open the Files changed view and copy the paths.",
+        )
         if st.button("Check deployment risk"):
             _changed = [ln.strip() for ln in _changed_text.splitlines() if ln.strip()]
             if not _changed:
@@ -1240,7 +1244,7 @@ def main() -> None:
             _question = st.text_input(
                 "Your own question (optional, for the Q&A set)",
                 value="",
-                placeholder="e.g. What breaks first if Lead scoring changes?",
+                help="Optional. Example: What breaks first if Lead scoring changes?",
             )
             if st.button("Ask the GPU model"):
                 try:

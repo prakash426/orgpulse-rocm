@@ -146,6 +146,11 @@ def test_theme_config_is_explicit_light_and_no_raw_badge_html_visible():
     assert checked >= 5, f"expected several badge markdown calls, found {checked}"
 
 
-def test_text_inputs_reserve_space_for_enter_hint():
+def test_enter_hint_hidden_and_no_placeholders():
     source = (REPO_ROOT / "src" / "orgpulse" / "ui" / "dashboard.py").read_text(encoding="utf-8")
-    assert 'div[data-testid="stTextInput"] input { padding-right:' in source
+    # Streamlit's right-side Press Enter hint element is hidden entirely.
+    assert 'div[data-testid="InputInstructions"] { display: none' in source
+    # Padding workaround from the previous fix must be gone.
+    assert "padding-right: 10rem" not in source
+    # Salesforce-style help icons instead of placeholders, everywhere.
+    assert "placeholder=" not in source
