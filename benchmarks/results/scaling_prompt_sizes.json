@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-18T18:18:10.917317+00:00",
-  "model": "orgpulse-coder",
-  "skip_llm": true,
+  "generated_at": "2026-12-19T04:02:52.212936+00:00",
+  "model": "orgpulse-coder-80b",
+  "skip_llm": false,
   "pool_slices": 21,
   "payloads": [
     {

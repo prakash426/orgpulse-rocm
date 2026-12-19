@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-12-19T04:05:56.031686+00:00",
+  "model": "orgpulse-coder-80b",
+  "fixture_root": "fixtures/oss_dreamhouse",
+  "targets": [
+    "Property__c",
+    "Broker__c"
+  ],
+  "runs": [
+    {
+      "target_sobject": "Property__c",
+      "mode": "llm_only",
+      "approx_tokens": 13041,
+      "finding_count": 5,
+      "verdict_counts": {
+        "VERIFIED": 2,
+        "PARTIAL_UNSUPPORTED_PATH": 1,
+        "UNVERIFIED_REJECTED": 2
+      },
+      "quote_match_counts": {
+        "EXACT": 3,
+        "NOT_FOUND": 2
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 12693,
+        "completion_tokens": 1996,
+        "total_tokens": 14689,
+        "ttft_s": 0.8621742910036119,
+        "total_latency_s": 62.89432470800239,
+        "decode_tok_per_s": 32.17686291031808,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Property__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"RISK-001\",\n      \"category\": \"GOVERNOR_LIMIT\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController.getPagedPropertyList()\"\n      ],\n      \"potential_impact\": \"Queries without LIMIT clause in COUNT() aggregation may exceed SOQL row limit in orgs with large Property__c datasets\",\n      \"cited_component_id\": \"Apex"
+      }
+    },
+    {
+      "target_sobject": "Property__c",
+      "mode": "combined",
+      "approx_tokens": 16226,
+      "finding_count": 1,
+      "verdict_counts": {
+        "PARTIAL_UNSUPPORTED_PATH": 1
+      },
+      "quote_match_counts": {
+        "EXACT": 1
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 15954,
+        "completion_tokens": 379,
+        "total_tokens": 16333,
+        "ttft_s": 1.1274906670005294,
+        "total_latency_s": 14.225831583986292,
+        "decode_tok_per_s": 28.934962252243533,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Property__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DEPLOY-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController \u2192 Property__c (DML)\",\n        \"Apex:SampleDataController \u2192 Property__c/Broker__c/Case/Contact/Stati"
+      }
+    },
+    {
+      "target_sobject": "Broker__c",
+      "mode": "llm_only",
+      "approx_tokens": 2037,
+      "finding_count": 5,
+      "verdict_counts": {
+        "VERIFIED": 5
+      },
+      "quote_match_counts": {
+        "EXACT": 5
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 2242,
+        "completion_tokens": 1696,
+        "total_tokens": 3938,
+        "ttft_s": 0.23566254100296646,
+        "total_latency_s": 25.413019708008505,
+        "decode_tok_per_s": 67.3621138529415,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Broker__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"arch-001\",\n      \"category\": \"GOVERNOR_LIMIT\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"Apex:SampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:SampleDataController.importSampleData() \u2192 SampleDataController.insertBrokers()\"\n      ],\n      \"potential_impact\": \"Uncontrolled bulk delete/insert operations may exceed governor limits, especially in orgs with large datasets or i"
+      }
+    },
+    {
+      "target_sobject": "Broker__c",
+      "mode": "combined",
+      "approx_tokens": 8613,
+      "finding_count": 2,
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "quote_match_counts": {
+        "EXACT": 2
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 8286,
+        "completion_tokens": 651,
+        "total_tokens": 8937,
+        "ttft_s": 0.5046128329995554,
+        "total_latency_s": 15.708331290996284,
+        "decode_tok_per_s": 42.81847245451933,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Broker__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:SampleDataController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:SampleDataController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"potential_impact\": \"Uncontrolled recursive DML or query execution could lead to governor limit exhaustion or infinite "
+      }
+    }
+  ]
+}

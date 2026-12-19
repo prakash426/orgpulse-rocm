@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-19T03:42:08.102424+00:00",
+  "model": "orgpulse-coder",
+  "fixture_root": "fixtures/oss_dreamhouse",
+  "targets": [
+    "Property__c",
+    "Broker__c"
+  ],
+  "runs": [
+    {
+      "target_sobject": "Property__c",
+      "mode": "llm_only",
+      "approx_tokens": 13041,
+      "finding_count": 1,
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "quote_match_counts": {
+        "EXACT": 1
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 12693,
+        "completion_tokens": 306,
+        "total_tokens": 12999,
+        "ttft_s": 0.6836243330035359,
+        "total_latency_s": 2.3659382500045467,
+        "decode_tok_per_s": 181.89233109685802,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Property__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"f1\",\n      \"category\": \"EOL_AUTOMATION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController\"\n      ],\n      \"potential_impact\": \"The PropertyController class uses deprecated WITH USER_MODE in SOQL queries which can lead to unexpected behavior and potential security issues in future Salesforce releases.\",\n     "
+      }
+    },
+    {
+      "target_sobject": "Property__c",
+      "mode": "combined",
+      "approx_tokens": 16226,
+      "finding_count": 4,
+      "verdict_counts": {
+        "PARTIAL_UNSUPPORTED_PATH": 4
+      },
+      "quote_match_counts": {
+        "EXACT": 4
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 15954,
+        "completion_tokens": 1174,
+        "total_tokens": 17128,
+        "ttft_s": 0.9666102079936536,
+        "total_latency_s": 7.61814512500132,
+        "decode_tok_per_s": 176.50061446691598,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Property__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSample"
+      }
+    },
+    {
+      "target_sobject": "Broker__c",
+      "mode": "llm_only",
+      "approx_tokens": 2037,
+      "finding_count": 1,
+      "verdict_counts": {
+        "VERIFIED": 1
+      },
+      "quote_match_counts": {
+        "EXACT": 1
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 2242,
+        "completion_tokens": 294,
+        "total_tokens": 2536,
+        "ttft_s": 0.1390154580003582,
+        "total_latency_s": 1.6738069580023875,
+        "decode_tok_per_s": 191.55696392611716,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Broker__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"f1\",\n      \"category\": \"EOL_AUTOMATION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:SampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:SampleDataController\"\n      ],\n      \"potential_impact\": \"The SampleDataController class deletes all records of Broker__c during the importSampleData method, which could lead to loss of production data if this method is executed in a prod"
+      }
+    },
+    {
+      "target_sobject": "Broker__c",
+      "mode": "combined",
+      "approx_tokens": 8613,
+      "finding_count": 2,
+      "verdict_counts": {
+        "VERIFIED": 2
+      },
+      "quote_match_counts": {
+        "EXACT": 2
+      },
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder",
+        "prompt_tokens": 8286,
+        "completion_tokens": 621,
+        "total_tokens": 8907,
+        "ttft_s": 0.3845727919979254,
+        "total_latency_s": 3.7342336250003427,
+        "decode_tok_per_s": 185.39190412402922,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Broker__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:SampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Apex:SampleDataController\"\n      ],\n      \"potential_impact\": \"The Apex class SampleDataController performs DML operations without a static Boolean recursion guard, which could lead to infinite recursion or excessive resource consumption if in"
+      }
+    }
+  ]
+}

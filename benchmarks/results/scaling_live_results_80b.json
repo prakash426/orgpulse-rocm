@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-19T04:03:57.757473+00:00",
+  "model": "orgpulse-coder-80b",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "results": [
+    {
+      "label": "4K",
+      "target_tokens": 4096,
+      "approx_tokens": 4096,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 4181,
+        "completion_tokens": 852,
+        "total_tokens": 5033,
+        "ttft_s": 0.864832250008476,
+        "total_latency_s": 15.455076124999323,
+        "decode_tok_per_s": 58.39518566652708,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Unbulkified SOQL query inside a loop can cause governor limit exceed errors when processing multiple Opportunities.\",\n      \"c"
+      }
+    },
+    {
+      "label": "32K",
+      "target_tokens": 32768,
+      "approx_tokens": 32768,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 32286,
+        "completion_tokens": 383,
+        "total_tokens": 32669,
+        "ttft_s": 2.857144249996054,
+        "total_latency_s": 25.774127666998538,
+        "decode_tok_per_s": 16.712496275397488,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Property__c\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:PropertyController\",\n        \"Apex:SampleDataController\",\n        \"Apex:TestPropertyController\",\n        \"Apex:TestSampleDataController\"\n      ],\n      \"dependency_path\": [\n        \"Flow:Create_property -> SObject:Property__c\",\n        \"Apex:PropertyController -> SObject:Property__c\",\n        \"Apex:SampleDa"
+      }
+    },
+    {
+      "label": "64K",
+      "target_tokens": 65536,
+      "approx_tokens": 65536,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 63305,
+        "completion_tokens": 22,
+        "total_tokens": 63327,
+        "ttft_s": 6.222471040993696,
+        "total_latency_s": 8.43996883300133,
+        "decode_tok_per_s": 9.921092178442295,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"BatchApexErrorEvent\",\n  \"findings\": []\n}"
+      }
+    },
+    {
+      "label": "100K",
+      "target_tokens": 100000,
+      "approx_tokens": 100000,
+      "schema_valid": true,
+      "error": null,
+      "metrics": {
+        "model": "orgpulse-coder-80b",
+        "prompt_tokens": 95387,
+        "completion_tokens": 18,
+        "total_tokens": 95405,
+        "ttft_s": 9.941106666999985,
+        "total_latency_s": 12.577781166997738,
+        "decode_tok_per_s": 6.826781235232238,
+        "raw_content_excerpt": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": []\n}"
+      }
+    }
+  ]
+}

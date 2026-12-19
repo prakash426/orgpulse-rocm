@@ -1,0 +1,1004 @@
+{
+  "generated_at": "2026-12-19T04:08:50.682358+00:00",
+  "fixture_root": "fixtures/synthetic_sfdx",
+  "llm_enabled": true,
+  "scenarios": [
+    {
+      "scenario_id": "S1",
+      "title": "Validation vs After-Save Flow Order Conflict",
+      "target_sobject": "Opportunity",
+      "expected_risk_category": "ORDER_OF_EXECUTION_CONFLICT",
+      "expected_severity": "High",
+      "modes": {
+        "deterministic": {
+          "findings": []
+        },
+        "llm_only": {
+          "approx_tokens": 2457,
+          "findings": [
+            {
+              "finding_id": "TRG-001",
+              "category": "GOVERNOR_LIMIT",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [],
+              "potential_impact": "SOQL query inside loop will cause governor limit exceptions when updating multiple Opportunities in a single transaction (e.g., data load, mass edit).",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "        for (Opportunity opp : newList) {\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\n                List<Account> relatedAccounts = [\n                    SELECT Id, Name\n                    FROM Account\n                    WHERE Id = :opp.AccountId\n                ];",
+              "explanation": "The handler executes a SOQL query inside the record loop. With more than 100 Opportunities in the trigger context, this will exceed the SOQL query limit (100 per transaction), breaking the trigger and potentially rolling back the transaction.",
+              "suggested_remediation": "Collect all AccountIds first, then perform a single SOQL query outside the loop using a WHERE IN clause.",
+              "known_limitations": "This pattern is a common anti-pattern in trigger handlers. Bulkification is required for production resilience."
+            },
+            {
+              "finding_id": "TRG-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler",
+                "Flow:Opportunity_Sync_Flow",
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [],
+              "potential_impact": "Uncontrolled trigger recursion: Flow, Workflow, and roll-up recalculations can cause infinite or excessive re-execution, consuming governor limits and risking timeouts or partial failures.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "// Intentional defects for fixture detection: a SOQL query inside the\n// record loop (unbulkified) and no recursion guard, so a flow or workflow\n// write that refires the trigger re-enters this handler unchecked.",
+              "explanation": "No recursion protection mechanism is present. The `Sync_Status__c` field is written by both the S2 flow (`Opportunity_Sync_Flow`) and S4 legacy workflow (`Sync_On_Stage_Change`), and the `Total_Discounted_Lines__c` roll-up summary also resaves the Opportunity. Each write refires `OpportunityTrigger`, leading to unbounded re-entry into the handler without safeguards.",
+              "suggested_remediation": "Implement a static Boolean or Set<Id> guard (e.g., `Set<Id> processedRecordIds`) to prevent re-processing in the same transaction, ideally using a trigger framework's built-in recursion control.",
+              "known_limitations": "Static variable-based recursion guards can fail across async batches or mixed DML contexts; consider using custom metadata for recursion depth tracking if complex scenarios arise."
+            },
+            {
+              "finding_id": "TRG-003",
+              "category": "ORDER_OF_EXECUTION",
+              "severity": "MEDIUM",
+              "affected_components": [
+                "ValidationRule:Opportunity.Require_Approval_Before_Close",
+                "Flow:Opp_Auto_Approve_AfterSave",
+                "Field:Opportunity.Discount_Approved__c"
+              ],
+              "dependency_path": [],
+              "potential_impact": "Race condition: The S1 validation rule prevents saving Closed Won Opportunities if `Discount_Approved__c` is false, but the S1 after-save flow sets `Discount_Approved__c = true` *after* validation, making the approval impossible to achieve via this flow.",
+              "cited_component_id": "Field:Opportunity.Discount_Approved__c",
+              "exact_quote": "<description>Set by the S1 after-save flow and required by the S1 validation rule before close.</description>",
+              "explanation": "Validation rules execute before after-save flows in the order of operations. As a result, if `Discount_Approved__c` is false at validation time, the save will be blocked\u2014even if the flow would have set it to true. The flow is therefore ineffective for its stated purpose.",
+              "suggested_remediation": "Either move validation logic into a before-save flow (to allow dynamic resolution) or use a process that sets `Discount_Approved__c` *before* validation (e.g., before-save flow or trigger), or refactor to use a custom button or UI-level enforcement instead of a mandatory save-time rule.",
+              "known_limitations": "The current architecture cannot resolve the circular dependency between validation and auto-approval using only declarative tools. An Apex invocable method in a flow still runs after validation."
+            },
+            {
+              "finding_id": "TRG-004",
+              "category": "ORDER_OF_EXECUTION",
+              "severity": "MEDIUM",
+              "affected_components": [
+                "Flow:Opportunity_Sync_Flow",
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+                "Field:Opportunity.Sync_Status__c",
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [],
+              "potential_impact": "Concurrent writes to `Sync_Status__c` by both S2 (flow) and S4 (workflow) may cause inconsistent or race-condition-prone state, especially during bulk updates or concurrent edits.",
+              "cited_component_id": "Field:Opportunity.Sync_Status__c",
+              "exact_quote": "<description>Written by the S2 sync flow and the S4 legacy workflow field update. The write refires OpportunityTrigger.</description>",
+              "explanation": "Both the flow and workflow attempt to write the same field (`Sync_Status__c`) during the same save. While Salesforce serializes DML, non-deterministic behavior can occur when multiple auto-launched elements modify the same field. Also, each write re-fires `OpportunityTrigger`, compounding recursion risk (see TRG-002).",
+              "suggested_remediation": "Consolidate sync behavior into a single mechanism (preferably the flow, as workflow is legacy), or use a `@ReadOnly`-compatible design with trigger-only logic to avoid concurrent updates. Consider making the flow or workflow mutually exclusive (e.g., only one runs based on a condition).",
+              "known_limitations": "Flow and Workflow cannot interoperate deterministically for the same field during one save order. Also, Salesforce will not deduplicate field updates across elements in the same save step."
+            },
+            {
+              "finding_id": "TRG-005",
+              "category": "ROLLUP_CASCADE",
+              "severity": "LOW",
+              "affected_components": [
+                "Field:Opportunity.Total_Discounted_Lines__c",
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [],
+              "potential_impact": "Roll-up summary recalculation silently resaves the Opportunity parent, re-triggering the handler (even without explicit record changes), potentially leading to unexpected side effects or wasted CPU time.",
+              "cited_component_id": "Field:Opportunity.Total_Discounted_Lines__c",
+              "exact_quote": "<description>S3 roll-up summary of discounted line amounts. Recalculation resaves the parent Opportunity at the final save order step.</description>",
+              "explanation": "When `OpportunityLineItem` records are inserted/updated/deleted, Salesforce recalculates `Total_Discounted_Lines__c` and saves the parent `Opportunity` as part of its internal logic. This causes `OpportunityTrigger` to fire\u2014even though no direct user change occurred on Opportunity\u2014unless the trigger handler is designed to be idempotent or guard against such cascades.",
+              "suggested_remediation": "Ensure `OpportunityTriggerHandler` can safely re-execute even when only roll-up recalculation occurs (e.g., by detecting if only summary fields changed or using a `System.isBatch()` / `System.isFuture()` guard if needed). Consider caching logic or using Flow instead of triggers for simple roll-up dependencies.",
+              "known_limitations": "Apex cannot detect whether a save originated from a roll-up summary versus a user-initiated change. Custom metadata flags or system context detection are required workarounds."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 2601,
+            "completion_tokens": 1831,
+            "total_tokens": 4432,
+            "ttft_s": 0.20470499999646563,
+            "total_latency_s": 28.520529499990516,
+            "decode_tok_per_s": 64.66348878523331,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"TRG-001\",\n      \"category\": \"GOVERNOR_LIMIT\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"SOQL query inside loop will cause governor limit exceptions when updating multiple Opportunities in a single transaction (e.g., data load, mass edit).\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"        for (Opportunity opp : newList) {\\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\\n                List<Account> relatedAccounts = [\\n                    SELECT Id, Name\\n                    FROM Account\\n                    WHERE Id = :opp.AccountId\\n                ];\"\n   ,\n      \"explanation\": \"The handler executes a SOQL query inside the record loop. With more than 100 Opportunities in the trigger context, this will exceed the SOQL query limit (100 per transaction), breaking the trigger and potentially rolling back the transaction.\"\n    ,\n      \"suggested_remediation\": \"Collect all AccountIds first, then perform a single SOQL query outside the loop using a WHERE IN clause.\"\n    ,\n      \"known_limitations\": \"This pattern is a common anti-pattern in trigger handlers. Bulkification is required for production resilience.\"\n    },\n    {\n      \"finding_id\": \"TRG-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\",\n        \"Flow:Opportunity_Sync_Flow\",\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"potential_impact\": \"Uncontrolled trigger recursion: Flow, Workflow, and roll-up recalculations can cause infinite or excessive re-execution, consuming governor limits and risking timeouts or partial failures.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"// Intentional defects for fixture detection: a SOQL query inside the\\n// record loop (unbulkified) and no recursion guard, so a flow or workflow\\n// write that refires the trigger re-enters this handler unchecked.\"\n    ,\n      \"explanation\": \"No recursion protection mechanism is present. The `Sync_Status__c` field is written by both the S2 flow (`Opportunity_Sync_Flow`) and S4 legacy workflow (`Sync_On_Stage_Change`), and the `Total_Discounted_Lines__c` roll-up summary also resaves the Opportunity. Each write refires `OpportunityTrigger`, leading to unbounded re-entry into the handler without safeguards.\"\n    ,\n      \"suggested_remediation\": \"Implement a static Boolean or Set<Id> guard (e.g., `Set<Id> processedRecordIds`) to prevent re-processing in the same transaction, ideally using a trigger framework's built-in recursion control.\"\n    ,\n      \"known_limitations\": \"Static variable-based recursion guards can fail across async batches or mixed DML contexts; consider using custom metadata for recursion depth tracking if complex scenarios arise.\"\n    },\n    {\n      \"finding_id\": \"TRG-003\",\n      \"category\": \"ORDER_OF_EXECUTION\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"ValidationRule:Opportunity.Require_Approval_Before_Close\",\n        \"Flow:Opp_Auto_Approve_AfterSave\",\n        \"Field:Opportunity.Discount_Approved__c\"\n      ],\n      \"potential_impact\": \"Race condition: The S1 validation rule prevents saving Closed Won Opportunities if `Discount_Approved__c` is false, but the S1 after-save flow sets `Discount_Approved__c = true` *after* validation, making the approval impossible to achieve via this flow.\",\n      \"cited_component_id\": \"Field:Opportunity.Discount_Approved__c\",\n      \"exact_quote\": \"<description>Set by the S1 after-save flow and required by the S1 validation rule before close.</description>\"\n    ,\n      \"explanation\": \"Validation rules execute before after-save flows in the order of operations. As a result, if `Discount_Approved__c` is false at validation time, the save will be blocked\u2014even if the flow would have set it to true. The flow is therefore ineffective for its stated purpose.\"\n    ,\n      \"suggested_remediation\": \"Either move validation logic into a before-save flow (to allow dynamic resolution) or use a process that sets `Discount_Approved__c` *before* validation (e.g., before-save flow or trigger), or refactor to use a custom button or UI-level enforcement instead of a mandatory save-time rule.\"\n    ,\n      \"known_limitations\": \"The current architecture cannot resolve the circular dependency between validation and auto-approval using only declarative tools. An Apex invocable method in a flow still runs after validation.\"\n    },\n    {\n      \"finding_id\": \"TRG-004\",\n      \"category\": \"ORDER_OF_EXECUTION\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"Flow:Opportunity_Sync_Flow\",\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n        \"Field:Opportunity.Sync_Status__c\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"potential_impact\": \"Concurrent writes to `Sync_Status__c` by both S2 (flow) and S4 (workflow) may cause inconsistent or race-condition-prone state, especially during bulk updates or concurrent edits.\",\n      \"cited_component_id\": \"Field:Opportunity.Sync_Status__c\",\n      \"exact_quote\": \"<description>Written by the S2 sync flow and the S4 legacy workflow field update. The write refires OpportunityTrigger.</description>\"\n    ,\n      \"explanation\": \"Both the flow and workflow attempt to write the same field (`Sync_Status__c`) during the same save. While Salesforce serializes DML, non-deterministic behavior can occur when multiple auto-launched elements modify the same field. Also, each write re-fires `OpportunityTrigger`, compounding recursion risk (see TRG-002).\"\n    ,\n      \"suggested_remediation\": \"Consolidate sync behavior into a single mechanism (preferably the flow, as workflow is legacy), or use a `@ReadOnly`-compatible design with trigger-only logic to avoid concurrent updates. Consider making the flow or workflow mutually exclusive (e.g., only one runs based on a condition).\"\n    ,\n      \"known_limitations\": \"Flow and Workflow cannot interoperate deterministically for the same field during one save order. Also, Salesforce will not deduplicate field updates across elements in the same save step.\"\n    },\n    {\n      \"finding_id\": \"TRG-005\",\n      \"category\": \"ROLLUP_CASCADE\",\n      \"severity\": \"LOW\",\n      \"affected_components\": [\n        \"Field:Opportunity.Total_Discounted_Lines__c\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"potential_impact\": \"Roll-up summary recalculation silently resaves the Opportunity parent, re-triggering the handler (even without explicit record changes), potentially leading to unexpected side effects or wasted CPU time.\",\n      \"cited_component_id\": \"Field:Opportunity.Total_Discounted_Lines__c\",\n      \"exact_quote\": \"<description>S3 roll-up summary of discounted line amounts. Recalculation resaves the parent Opportunity at the final save order step.</description>\"\n    ,\n      \"explanation\": \"When `OpportunityLineItem` records are inserted/updated/deleted, Salesforce recalculates `Total_Discounted_Lines__c` and saves the parent `Opportunity` as part of its internal logic. This causes `OpportunityTrigger` to fire\u2014even though no direct user change occurred on Opportunity\u2014unless the trigger handler is designed to be idempotent or guard against such cascades.\"\n    ,\n      \"suggested_remediation\": \"Ensure `OpportunityTriggerHandler` can safely re-execute even when only roll-up recalculation occurs (e.g., by detecting if only summary fields changed or using a `System.isBatch()` / `System.isFuture()` guard if needed). Consider caching logic or using Flow instead of triggers for simple roll-up dependencies.\"\n    ,\n      \"known_limitations\": \"Apex cannot detect whether a save originated from a roll-up summary versus a user-initiated change. Custom metadata flags or system context detection are required workarounds.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined": {
+          "approx_tokens": 4274,
+          "findings": [
+            {
+              "finding_id": "DET-001",
+              "category": "ROLLUP_CASCADE",
+              "severity": "CRITICAL",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "Unbulkified SOQL query inside loop may cause governor limit exception during bulk updates, especially when followed by roll-up recalculation (step 16) which resaves the parent Opportunity and re-invokes the trigger.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "List<Account> relatedAccounts = [",
+              "explanation": "The Apex handler performs a SOQL query within a for-loop over Opportunities (line 13). This violates bulkification best practices and risks hitting SOQL query limits when updating multiple Opportunities in one transaction\u2014particularly problematic here since roll-up summaries (step 16) and flows/workflow can re-trigger the same handler multiple times per save cycle.",
+              "suggested_remediation": "Move the SOQL query outside the loop and build a map of Account records keyed by Opportunity AccountId, then reference it inside the loop.",
+              "known_limitations": "None."
+            },
+            {
+              "finding_id": "DET-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "No recursion guard allows re-entrancy when flows or workflow field updates re-save the Opportunity. Combined with unbulkified code (DET-001), this can cause exponential query/DML consumption and Governor Limit failures.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+              "explanation": "The class lacks a static Boolean flag (e.g., recursionGuard) to prevent recursive re-execution during cascading saves caused by flows (steps 14) and the legacy workflow (step 10) that write back to Opportunity fields referenced in the trigger\u2019s condition.",
+              "suggested_remediation": "Add a static Boolean variable in the class and use it to short-circuit re-entrant execution: private static Boolean recursionGuard = false; if (recursionGuard) return; recursionGuard = true; ... recursionGuard = false;",
+              "known_limitations": "Boolean guard may fail in async or parallel contexts unless serialized using custom settings or platform cache."
+            },
+            {
+              "finding_id": "DET-003",
+              "category": "OTHER",
+              "severity": "HIGH",
+              "affected_components": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "dependency_path": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "potential_impact": "Legacy Workflow Rule with reevaluateOnChange=true can cause infinite loop potential by re-invoking triggers and flows writing to the same Sync_Status__c field. As of Dec 31, 2025, Workflow Rules are deprecated and unsupported.",
+              "cited_component_id": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+              "exact_quote": "<reevaluateOnChange>true</reevaluateOnChange>",
+              "explanation": "The Workflow Rule updates Sync_Status__c, which is also written by Opportunity_Sync_Flow and referenced in the trigger condition. With reevaluateOnChange=true, the save order restarts after the field update, potentially re-triggering Apex and flows in an unsafe cycle. Salesforce\u2019s official support for Workflow Rules ended Dec 31, 2025.",
+              "suggested_remediation": "Migrate the field update to a Record-Triggered Flow (equivalent behavior) without re-evaluation logic, or replace entirely with Flow/Apex logic with proper recursion controls.",
+              "known_limitations": "Manual migration effort required; testing must ensure idempotency across save cycles."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 4484,
+            "completion_tokens": 946,
+            "total_tokens": 5430,
+            "ttft_s": 0.30559245801123325,
+            "total_latency_s": 17.027563791998546,
+            "decode_tok_per_s": 56.572277341324,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"ROLLUP_CASCADE\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Unbulkified SOQL query inside loop may cause governor limit exception during bulk updates, especially when followed by roll-up recalculation (step 16) which resaves the parent Opportunity and re-invokes the trigger.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\",\n      \"explanation\": \"The Apex handler performs a SOQL query within a for-loop over Opportunities (line 13). This violates bulkification best practices and risks hitting SOQL query limits when updating multiple Opportunities in one transaction\u2014particularly problematic here since roll-up summaries (step 16) and flows/workflow can re-trigger the same handler multiple times per save cycle.\"\n   ,\n      \"suggested_remediation\": \"Move the SOQL query outside the loop and build a map of Account records keyed by Opportunity AccountId, then reference it inside the loop.\"\n    ,\n      \"known_limitations\": \"None.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"No recursion guard allows re-entrancy when flows or workflow field updates re-save the Opportunity. Combined with unbulkified code (DET-001), this can cause exponential query/DML consumption and Governor Limit failures.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\",\n      \"explanation\": \"The class lacks a static Boolean flag (e.g., recursionGuard) to prevent recursive re-execution during cascading saves caused by flows (steps 14) and the legacy workflow (step 10) that write back to Opportunity fields referenced in the trigger\u2019s condition.\"\n    ,\n      \"suggested_remediation\": \"Add a static Boolean variable in the class and use it to short-circuit re-entrant execution: private static Boolean recursionGuard = false; if (recursionGuard) return; recursionGuard = true; ... recursionGuard = false;\"\n    ,\n      \"known_limitations\": \"Boolean guard may fail in async or parallel contexts unless serialized using custom settings or platform cache.\"\n    },\n    {\n      \"finding_id\": \"DET-003\",\n      \"category\": \"OTHER\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"dependency_path\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"potential_impact\": \"Legacy Workflow Rule with reevaluateOnChange=true can cause infinite loop potential by re-invoking triggers and flows writing to the same Sync_Status__c field. As of Dec 31, 2025, Workflow Rules are deprecated and unsupported.\",\n      \"cited_component_id\": \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n      \"exact_quote\": \"<reevaluateOnChange>true</reevaluateOnChange>\",\n      \"explanation\": \"The Workflow Rule updates Sync_Status__c, which is also written by Opportunity_Sync_Flow and referenced in the trigger condition. With reevaluateOnChange=true, the save order restarts after the field update, potentially re-triggering Apex and flows in an unsafe cycle. Salesforce\u2019s official support for Workflow Rules ended Dec 31, 2025.\"\n    ,\n      \"suggested_remediation\": \"Migrate the field update to a Record-Triggered Flow (equivalent behavior) without re-evaluation logic, or replace entirely with Flow/Apex logic with proper recursion controls.\"\n    ,\n      \"known_limitations\": \"Manual migration effort required; testing must ensure idempotency across save cycles.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined_verified": {
+          "verdict_counts": {
+            "VERIFIED": 3
+          },
+          "verdicts": [
+            {
+              "finding_id": "DET-001",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-002",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-003",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "S2",
+      "title": "Flow to Trigger Recursion and Unbulkified Helper SOQL",
+      "target_sobject": "Opportunity",
+      "expected_risk_category": "RECURSION_AND_UNBULKIFIED_SOQL",
+      "expected_severity": "Critical",
+      "modes": {
+        "deterministic": {
+          "findings": [
+            {
+              "finding_id": "DET-001:Apex:OpportunityTriggerHandler:1",
+              "rule_id": "DET-001",
+              "severity": "CRITICAL",
+              "component_id": "Apex:OpportunityTriggerHandler",
+              "file_path": "fixtures/synthetic_sfdx/main/default/classes/OpportunityTriggerHandler.cls",
+              "line_number": 13,
+              "exact_quote": "List<Account> relatedAccounts = [",
+              "message": "SOQL query inside a loop; bulkify the query outside the loop.",
+              "engine": "deterministic"
+            },
+            {
+              "finding_id": "DET-002:Apex:OpportunityTriggerHandler:1",
+              "rule_id": "DET-002",
+              "severity": "HIGH",
+              "component_id": "Apex:OpportunityTriggerHandler",
+              "file_path": "fixtures/synthetic_sfdx/main/default/classes/OpportunityTriggerHandler.cls",
+              "line_number": 5,
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+              "message": "Query or DML performing Apex class has no static Boolean recursion guard.",
+              "engine": "deterministic"
+            },
+            {
+              "finding_id": "DET-002:Trigger:OpportunityTrigger:1",
+              "rule_id": "DET-002",
+              "severity": "HIGH",
+              "component_id": "Trigger:OpportunityTrigger",
+              "file_path": "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+              "line_number": 4,
+              "exact_quote": "trigger OpportunityTrigger on Opportunity (after update) {",
+              "message": "Trigger delegates to a query or DML performing helper with no static Boolean recursion guard: OpportunityTriggerHandler.",
+              "engine": "deterministic"
+            }
+          ]
+        },
+        "llm_only": {
+          "approx_tokens": 2457,
+          "findings": [
+            {
+              "finding_id": "AR-001",
+              "category": "GOVERNOR_LIMIT",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Flow:Opportunity_Sync_Flow",
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "SOQL query inside record loop will cause SOQL_LIMIT_EXCEEDED errors when bulk-updating Opportunities (e.g., mass record edit, integrations, or multi-record flows).",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "for (Opportunity opp : newList) {\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\n                List<Account> relatedAccounts = [\n                    SELECT Id, Name\n                    FROM Account\n                    WHERE Id = :opp.AccountId\n                ];\n                System.debug(relatedAccounts);\n            }\n        }",
+              "explanation": "The handler performs an unbulkified SOQL query inside the loop over `newList`. Because the Opportunity trigger fires again whenever `Sync_Status__c` is updated (via the S2 sync flow or the S4 legacy workflow field update), and because flows/workflows may process many records, this handler can easily exceed the SOQL query limit of 100 per transaction. Even a single batch of >100 Opportunities with `Sync_Status__c` changes will hit the limit.",
+              "suggested_remediation": "Move SOQL outside loop and batch-query Accounts by collecting all unique `AccountId`s before querying.",
+              "known_limitations": "None."
+            },
+            {
+              "finding_id": "AR-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Field:Opportunity.Sync_Status__c",
+                "Flow:Opportunity_Sync_Flow",
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "Unbounded recursion due to absence of recursion guard. Every save that writes `Sync_Status__c` (including flow/field update) re-enters the trigger, potentially leading to infinite loop, CPU_TIMEOUT, or Governor limit exhaustion.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {\n\n    public static void onAfterUpdate(\n        List<Opportunity> newList,\n        Map<Id, Opportunity> oldMap\n    ) {",
+              "explanation": "The handler lacks any recursion guard (e.g., a static Boolean or Set<Id>). Because `Sync_Status__c` is written by both Flow and Workflow Rule in the same save order step (after Apex triggers), and because the trigger itself modifies Opportunity records (by writing `Sync_Status__c` via assignment in flow), a recursive cycle is possible. Although currently the Apex handler doesn\u2019t modify records, the lack of guard makes it fragile: any future logic adding a write will immediately introduce dangerous recursion.",
+              "suggested_remediation": "Add a recursion guard using a static Set<Id> or Boolean flag in a utility class (e.g., `TriggerContextUtils.isProcessing(Opportunity.sObjectType)`).",
+              "known_limitations": "None."
+            },
+            {
+              "finding_id": "AR-003",
+              "category": "ORDER_OF_EXECUTION",
+              "severity": "MEDIUM",
+              "affected_components": [
+                "ValidationRule:Opportunity.Require_Approval_Before_Close",
+                "Flow:Opp_Auto_Approve_AfterSave"
+              ],
+              "dependency_path": [
+                "Field:Opportunity.Discount_Approved__c",
+                "ValidationRule:Opportunity.Require_Approval_Before_Close",
+                "Flow:Opp_Auto_Approve_AfterSave"
+              ],
+              "potential_impact": "S1 after-save flow attempts to set `Discount_Approved__c` after the validation rule has already failed the save. Thus, the validation rule blocks the save before the approval can be granted, resulting in a broken business flow.",
+              "cited_component_id": "ValidationRule:Opportunity.Require_Approval_Before_Close",
+              "exact_quote": "S1 ground truth. Blocks saving a Closed Won Opportunity, at the validation save order step, until discount approval is recorded. The S1 after-save flow runs later in the same save and cannot rescue a blocked save.",
+              "explanation": "Validation rules execute at save order step 5, before after-save flows (step 14). If `Discount_Approved__c` is false and Stage is Closed Won, the validation rule will block the transaction, so the flow\u2019s assignment never executes. The system assumes the flow \u201capproves\u201d the opportunity, but that assumption fails because of order-of-execution constraints.",
+              "suggested_remediation": "Use a before-save flow or process to set `Discount_Approved__c` *before* validation (e.g., on Stage change, or with a condition that allows early assignment). Alternatively, remove the dependency on after-save logic for critical validation guards.",
+              "known_limitations": "Before-save flows may introduce their own recursion or update timing concerns if not carefully constrained."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 2601,
+            "completion_tokens": 1255,
+            "total_tokens": 3856,
+            "ttft_s": 0.12731050000002142,
+            "total_latency_s": 18.983347125002183,
+            "decode_tok_per_s": 66.556934787448,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"AR-001\",\n      \"category\": \"GOVERNOR_LIMIT\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Flow:Opportunity_Sync_Flow\",\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"SOQL query inside record loop will cause SOQL_LIMIT_EXCEEDED errors when bulk-updating Opportunities (e.g., mass record edit, integrations, or multi-record flows).\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"for (Opportunity opp : newList) {\\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\\n                List<Account> relatedAccounts = [\\n                    SELECT Id, Name\\n                    FROM Account\\n                    WHERE Id = :opp.AccountId\\n                ];\\n                System.debug(relatedAccounts);\\n            }\\n        }\"\n    ,\n      \"explanation\": \"The handler performs an unbulkified SOQL query inside the loop over `newList`. Because the Opportunity trigger fires again whenever `Sync_Status__c` is updated (via the S2 sync flow or the S4 legacy workflow field update), and because flows/workflows may process many records, this handler can easily exceed the SOQL query limit of 100 per transaction. Even a single batch of >100 Opportunities with `Sync_Status__c` changes will hit the limit.\"\n    ,\n      \"suggested_remediation\": \"Move SOQL outside loop and batch-query Accounts by collecting all unique `AccountId`s before querying.\"\n    ,\n      \"known_limitations\": \"None.\"\n    }\n  ,\n    {\n      \"finding_id\": \"AR-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Field:Opportunity.Sync_Status__c\",\n        \"Flow:Opportunity_Sync_Flow\",\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Unbounded recursion due to absence of recursion guard. Every save that writes `Sync_Status__c` (including flow/field update) re-enters the trigger, potentially leading to infinite loop, CPU_TIMEOUT, or Governor limit exhaustion.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\\n\\n    public static void onAfterUpdate(\\n        List<Opportunity> newList,\\n        Map<Id, Opportunity> oldMap\\n    ) {\"\n    ,\n      \"explanation\": \"The handler lacks any recursion guard (e.g., a static Boolean or Set<Id>). Because `Sync_Status__c` is written by both Flow and Workflow Rule in the same save order step (after Apex triggers), and because the trigger itself modifies Opportunity records (by writing `Sync_Status__c` via assignment in flow), a recursive cycle is possible. Although currently the Apex handler doesn\u2019t modify records, the lack of guard makes it fragile: any future logic adding a write will immediately introduce dangerous recursion.\"\n    ,\n      \"suggested_remediation\": \"Add a recursion guard using a static Set<Id> or Boolean flag in a utility class (e.g., `TriggerContextUtils.isProcessing(Opportunity.sObjectType)`).\"\n    ,\n      \"known_limitations\": \"None.\"\n    }\n  ,\n    {\n      \"finding_id\": \"AR-003\",\n      \"category\": \"ORDER_OF_EXECUTION\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"ValidationRule:Opportunity.Require_Approval_Before_Close\",\n        \"Flow:Opp_Auto_Approve_AfterSave\"\n      ],\n      \"dependency_path\": [\n        \"Field:Opportunity.Discount_Approved__c\",\n        \"ValidationRule:Opportunity.Require_Approval_Before_Close\",\n        \"Flow:Opp_Auto_Approve_AfterSave\"\n      ],\n      \"potential_impact\": \"S1 after-save flow attempts to set `Discount_Approved__c` after the validation rule has already failed the save. Thus, the validation rule blocks the save before the approval can be granted, resulting in a broken business flow.\",\n      \"cited_component_id\": \"ValidationRule:Opportunity.Require_Approval_Before_Close\",\n      \"exact_quote\": \"S1 ground truth. Blocks saving a Closed Won Opportunity, at the validation save order step, until discount approval is recorded. The S1 after-save flow runs later in the same save and cannot rescue a blocked save.\"\n    ,\n      \"explanation\": \"Validation rules execute at save order step 5, before after-save flows (step 14). If `Discount_Approved__c` is false and Stage is Closed Won, the validation rule will block the transaction, so the flow\u2019s assignment never executes. The system assumes the flow \u201capproves\u201d the opportunity, but that assumption fails because of order-of-execution constraints.\"\n    ,\n      \"suggested_remediation\": \"Use a before-save flow or process to set `Discount_Approved__c` *before* validation (e.g., on Stage change, or with a condition that allows early assignment). Alternatively, remove the dependency on after-save logic for critical validation guards.\"\n    ,\n      \"known_limitations\": \"Before-save flows may introduce their own recursion or update timing concerns if not carefully constrained.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined": {
+          "approx_tokens": 4274,
+          "findings": [
+            {
+              "finding_id": "DET-001",
+              "category": "RECURSION",
+              "severity": "CRITICAL",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "SOQL query inside a loop leads to governor limit violations and unpredictable bulk operation behavior.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "List<Account> relatedAccounts = [",
+              "explanation": "The Apex class contains an SOQL query directly inside a for-loop over Opportunity records, which violates bulkification best practices and risks hitting SOQL query limits when processing more than 1 record in a transaction.",
+              "suggested_remediation": "Move the SOQL query outside the loop, collecting necessary IDs first and performing a single query, e.g., collect AccountIds, then query accounts in bulk before looping.",
+              "known_limitations": "None"
+            },
+            {
+              "finding_id": "DET-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "Lack of static Boolean recursion guard allows repeated invocations of Apex code in the same transaction when flows or workflow field updates resave the same Opportunity.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+              "explanation": "The handler class has no static Boolean guard (e.g., `private static Boolean isProcessing = false;`) to prevent re-entry when the record is resaved by downstream actions like Flow or Workflow field updates. This is explicitly flagged by both the trigger and handler metadata as lacking recursion protection.",
+              "suggested_remediation": "Add a static Boolean flag at the class level and check/update it at the start of the handler method to prevent re-entrancy in the same transaction.",
+              "known_limitations": "Metadata-only evidence confirms lack of guard; static analysis confirms no such pattern present in source."
+            },
+            {
+              "finding_id": "DET-003",
+              "category": "OTHER",
+              "severity": "HIGH",
+              "affected_components": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "dependency_path": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "potential_impact": "Legacy Workflow Rule with `reevaluateOnChange=true` can refire triggers and flows in the same save, causing uncontrolled re-execution and possible infinite loops. Salesforce retired Workflow Rules as of Dec 31, 2025.",
+              "cited_component_id": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+              "exact_quote": "<reevaluateOnChange>true</reevaluateOnChange>",
+              "explanation": "The legacy Workflow Rule is configured to reevaluate other rules after its field update, which may cause re-triggering of the OpportunityTrigger and Opportunity_Sync_Flow. This creates a high risk of recursive save cycles in the same transaction, especially since Flow also writes to the same field (`Sync_Status__c`).",
+              "suggested_remediation": "Migrate this Workflow Rule to an equivalent Record-Triggered Flow. Record-Triggered Flows offer better control over recursion and are actively supported.",
+              "known_limitations": "Legacy Workflow Rules are deprecated and unsupported beyond Dec 31, 2025. Migration is strongly recommended."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 4484,
+            "completion_tokens": 858,
+            "total_tokens": 5342,
+            "ttft_s": 0.12418729200726375,
+            "total_latency_s": 15.287527749998844,
+            "decode_tok_per_s": 56.58383799908718,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"SOQL query inside a loop leads to governor limit violations and unpredictable bulk operation behavior.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\",\n      \"explanation\": \"The Apex class contains an SOQL query directly inside a for-loop over Opportunity records, which violates bulkification best practices and risks hitting SOQL query limits when processing more than 1 record in a transaction.\"\n    ,\n      \"suggested_remediation\": \"Move the SOQL query outside the loop, collecting necessary IDs first and performing a single query, e.g., collect AccountIds, then query accounts in bulk before looping.\"\n    ,\n      \"known_limitations\": \"None\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Lack of static Boolean recursion guard allows repeated invocations of Apex code in the same transaction when flows or workflow field updates resave the same Opportunity.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\",\n      \"explanation\": \"The handler class has no static Boolean guard (e.g., `private static Boolean isProcessing = false;`) to prevent re-entry when the record is resaved by downstream actions like Flow or Workflow field updates. This is explicitly flagged by both the trigger and handler metadata as lacking recursion protection.\"\n    ,\n      \"suggested_remediation\": \"Add a static Boolean flag at the class level and check/update it at the start of the handler method to prevent re-entrancy in the same transaction.\"\n    ,\n      \"known_limitations\": \"Metadata-only evidence confirms lack of guard; static analysis confirms no such pattern present in source.\"\n    },\n    {\n      \"finding_id\": \"DET-003\",\n      \"category\": \"OTHER\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"dependency_path\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"potential_impact\": \"Legacy Workflow Rule with `reevaluateOnChange=true` can refire triggers and flows in the same save, causing uncontrolled re-execution and possible infinite loops. Salesforce retired Workflow Rules as of Dec 31, 2025.\",\n      \"cited_component_id\": \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n      \"exact_quote\": \"<reevaluateOnChange>true</reevaluateOnChange>\",\n      \"explanation\": \"The legacy Workflow Rule is configured to reevaluate other rules after its field update, which may cause re-triggering of the OpportunityTrigger and Opportunity_Sync_Flow. This creates a high risk of recursive save cycles in the same transaction, especially since Flow also writes to the same field (`Sync_Status__c`).\"\n    ,\n      \"suggested_remediation\": \"Migrate this Workflow Rule to an equivalent Record-Triggered Flow. Record-Triggered Flows offer better control over recursion and are actively supported.\"\n    ,\n      \"known_limitations\": \"Legacy Workflow Rules are deprecated and unsupported beyond Dec 31, 2025. Migration is strongly recommended.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined_verified": {
+          "verdict_counts": {
+            "VERIFIED": 3
+          },
+          "verdicts": [
+            {
+              "finding_id": "DET-001",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-002",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-003",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "S3",
+      "title": "Cross-Object Roll-Up Cascade",
+      "target_sobject": "Opportunity",
+      "expected_risk_category": "ROLLUP_CASCADE",
+      "expected_severity": "High",
+      "modes": {
+        "deterministic": {
+          "findings": [
+            {
+              "finding_id": "DET-002:Trigger:OpportunityTrigger:1",
+              "rule_id": "DET-002",
+              "severity": "HIGH",
+              "component_id": "Trigger:OpportunityTrigger",
+              "file_path": "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+              "line_number": 4,
+              "exact_quote": "trigger OpportunityTrigger on Opportunity (after update) {",
+              "message": "Trigger delegates to a query or DML performing helper with no static Boolean recursion guard: OpportunityTriggerHandler.",
+              "engine": "deterministic"
+            }
+          ]
+        },
+        "llm_only": {
+          "approx_tokens": 2457,
+          "findings": [
+            {
+              "finding_id": "AR-001",
+              "category": "GOVERNOR_LIMIT",
+              "severity": "HIGH",
+              "affected_components": [],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger \u2192 Apex:OpportunityTriggerHandler.onAfterUpdate \u2192 SOQL inside for loop"
+              ],
+              "potential_impact": "SOQL governor limit exhaustion when updating multiple Opportunities in a single transaction, especially due to re-entrant trigger invocations from flows/workflows/roll-ups.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "for (Opportunity opp : newList) {\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\n                List<Account> relatedAccounts = [\n                    SELECT Id, Name\n                    FROM Account\n                    WHERE Id = :opp.AccountId\n                ];\n                System.debug(relatedAccounts);\n            }\n        }",
+              "explanation": "The handler executes one SOQL query per Opportunity record inside the loop, violating bulkification principles. Given the trigger is re-fired by Flow Opportunity_Sync_Flow, Workflow Rule Sync_On_Stage_Change, and roll-up summary recalculation (Total_Discounted_Lines__c), multiple re-entrant executions increase risk. For example, 200 Opportunities in one DML \u2192 200 SOQL queries in first invocation, then potentially +200 more in each re-invocation, quickly exceeding SOQL limits (100 per transaction).",
+              "suggested_remediation": "Collect all AccountIds first, perform single bulkified SOQL query, and use a map for lookups. Add recursion guard (e.g., a static Set<Id> tracking processed Opportunities) to prevent infinite loops.",
+              "known_limitations": "Recursion guard alone does not solve governor limit risk if re-entrant triggers are numerous; bulkification must also be applied."
+            },
+            {
+              "finding_id": "AR-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger \u2192 Apex:OpportunityTriggerHandler.onAfterUpdate \u2192 (Flow Opportunity_Sync_Flow | Workflow Sync_On_Stage_Change) \u2192 re-saves Opportunity \u2192 re-fires Trigger"
+              ],
+              "potential_impact": "Infinite trigger recursion loop when Sync_Status__c change is not controlled, causing 'Maximum trigger depth exceeded' error.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "// Intentional defects for fixture detection: a SOQL query inside the\n// record loop (unbulkified) and no recursion guard, so a flow or workflow\n// write that refires the trigger re-enters this handler unchecked.",
+              "explanation": "The handler explicitly lacks recursion protection. The flow Opportunity_Sync_Flow and workflow Sync_On_Stage_Change both write Sync_Status__c in after-save context, which re-fires OpportunityTrigger. Since there is no guard (e.g., static boolean flag, Set<Id> tracking), repeated invocations can exceed the 16-level trigger depth limit.",
+              "suggested_remediation": "Implement static Set<Id> or Map<Id, Boolean> field in handler class to track processed record IDs per transaction. Also consider using @InvocableMethod or Queueable for asynchronous post-commit work if synchronous recursion cannot be avoided.",
+              "known_limitations": "Static variables persist only within a single transaction; cross-transaction recursion prevention (e.g., from async retries) is not covered."
+            },
+            {
+              "finding_id": "AR-003",
+              "category": "ORDER_OF_EXECUTION",
+              "severity": "MEDIUM",
+              "affected_components": [],
+              "dependency_path": [
+                "Field:Opportunity.Discount_Approved__c \u2190 Flow Opp_Auto_Approve_AfterSave (step 14) vs ValidationRule Require_Approval_Before_Close (step 5)"
+              ],
+              "potential_impact": "S1 validation rule blocks Closed Won saves before S1 after-save flow can set Discount_Approved__c, causing unintended blocking of legitimate updates.",
+              "cited_component_id": "Flow:Opp_Auto_Approve_AfterSave",
+              "exact_quote": "S1 ground truth. After-save flow that attempts to mark Discount_Approved__c true on the Opportunity. It runs after validation in the same save, so the S1 validation rule can block the save before this assignment can help.",
+              "explanation": "Validation rules execute at step 5, whereas after-save flows run at step 14. Thus, even if Discount_Approved__c would be auto-set by the flow, validation occurs first and may reject the save, defeating the purpose of the auto-approval flow.",
+              "suggested_remediation": "Move auto-approval logic to before-save flow (step 1\u20132) or adjust validation rule to permit saves when certain conditions indicate approval will be granted. Alternatively, allow manual override via permission set or field-level security.",
+              "known_limitations": "Before-save flows may not be suitable if approval depends on post-commit external system calls or complex conditions only resolvable after save."
+            },
+            {
+              "finding_id": "AR-004",
+              "category": "RECURSION",
+              "severity": "MEDIUM",
+              "affected_components": [],
+              "dependency_path": [
+                "RollUpSummary:Total_Discounted_Lines__c (step 16) \u2192 resaves Opportunity \u2192 re-fires OpportunityTrigger"
+              ],
+              "potential_impact": "Roll-up summary field calculation resaves Opportunity at step 16, re-firing after-update trigger, potentially compounding recursion and governor limit usage without guard.",
+              "cited_component_id": "Field:Opportunity.Total_Discounted_Lines__c",
+              "exact_quote": "S3 roll-up summary of discounted line amounts. Recalculation resaves the parent Opportunity at the final save order step.",
+              "explanation": "Roll-up summary calculations are synchronous and write to parent record, triggering OpportunityTrigger again. Combined with unguarded handler and other re-firing sources (flow, workflow), the risk of depth limits and governor limit issues is multiplicative, especially for bulk updates to OpportunityLineItems.",
+              "suggested_remediation": "Add ID-based recursion guard in handler to skip re-processing Opportunity IDs already handled in current transaction (even if re-triggered by internal platform processes).",
+              "known_limitations": "Roll-up recalculation is platform-managed and may occur multiple times within a transaction (e.g., for multi-line item updates); guard must be robust to nested re-saves."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 2601,
+            "completion_tokens": 1490,
+            "total_tokens": 4091,
+            "ttft_s": 0.1306157500075642,
+            "total_latency_s": 22.85295508299896,
+            "decode_tok_per_s": 65.57423415627872,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"AR-001\",\n      \"category\": \"GOVERNOR_LIMIT\",\n      \"severity\": \"HIGH\",\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger \u2192 Apex:OpportunityTriggerHandler.onAfterUpdate \u2192 SOQL inside for loop\"\n      ],\n      \"potential_impact\": \"SOQL governor limit exhaustion when updating multiple Opportunities in a single transaction, especially due to re-entrant trigger invocations from flows/workflows/roll-ups.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"for (Opportunity opp : newList) {\\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\\n                List<Account> relatedAccounts = [\\n                    SELECT Id, Name\\n                    FROM Account\\n                    WHERE Id = :opp.AccountId\\n                ];\\n                System.debug(relatedAccounts);\\n            }\\n        }\"\n    ,\n      \"explanation\": \"The handler executes one SOQL query per Opportunity record inside the loop, violating bulkification principles. Given the trigger is re-fired by Flow Opportunity_Sync_Flow, Workflow Rule Sync_On_Stage_Change, and roll-up summary recalculation (Total_Discounted_Lines__c), multiple re-entrant executions increase risk. For example, 200 Opportunities in one DML \u2192 200 SOQL queries in first invocation, then potentially +200 more in each re-invocation, quickly exceeding SOQL limits (100 per transaction).\"\n    ,\n      \"suggested_remediation\": \"Collect all AccountIds first, perform single bulkified SOQL query, and use a map for lookups. Add recursion guard (e.g., a static Set<Id> tracking processed Opportunities) to prevent infinite loops.\"\n    ,\n      \"known_limitations\": \"Recursion guard alone does not solve governor limit risk if re-entrant triggers are numerous; bulkification must also be applied.\"\n    },\n    {\n      \"finding_id\": \"AR-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger \u2192 Apex:OpportunityTriggerHandler.onAfterUpdate \u2192 (Flow Opportunity_Sync_Flow | Workflow Sync_On_Stage_Change) \u2192 re-saves Opportunity \u2192 re-fires Trigger\"\n      ],\n      \"potential_impact\": \"Infinite trigger recursion loop when Sync_Status__c change is not controlled, causing 'Maximum trigger depth exceeded' error.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"// Intentional defects for fixture detection: a SOQL query inside the\\n// record loop (unbulkified) and no recursion guard, so a flow or workflow\\n// write that refires the trigger re-enters this handler unchecked.\"\n    ,\n      \"explanation\": \"The handler explicitly lacks recursion protection. The flow Opportunity_Sync_Flow and workflow Sync_On_Stage_Change both write Sync_Status__c in after-save context, which re-fires OpportunityTrigger. Since there is no guard (e.g., static boolean flag, Set<Id> tracking), repeated invocations can exceed the 16-level trigger depth limit.\"\n    ,\n      \"suggested_remediation\": \"Implement static Set<Id> or Map<Id, Boolean> field in handler class to track processed record IDs per transaction. Also consider using @InvocableMethod or Queueable for asynchronous post-commit work if synchronous recursion cannot be avoided.\"\n    ,\n      \"known_limitations\": \"Static variables persist only within a single transaction; cross-transaction recursion prevention (e.g., from async retries) is not covered.\"\n    },\n    {\n      \"finding_id\": \"AR-003\",\n      \"category\": \"ORDER_OF_EXECUTION\",\n      \"severity\": \"MEDIUM\",\n      \"dependency_path\": [\n        \"Field:Opportunity.Discount_Approved__c \u2190 Flow Opp_Auto_Approve_AfterSave (step 14) vs ValidationRule Require_Approval_Before_Close (step 5)\"\n      ],\n      \"potential_impact\": \"S1 validation rule blocks Closed Won saves before S1 after-save flow can set Discount_Approved__c, causing unintended blocking of legitimate updates.\",\n      \"cited_component_id\": \"Flow:Opp_Auto_Approve_AfterSave\",\n      \"exact_quote\": \"S1 ground truth. After-save flow that attempts to mark Discount_Approved__c true on the Opportunity. It runs after validation in the same save, so the S1 validation rule can block the save before this assignment can help.\"\n    ,\n      \"explanation\": \"Validation rules execute at step 5, whereas after-save flows run at step 14. Thus, even if Discount_Approved__c would be auto-set by the flow, validation occurs first and may reject the save, defeating the purpose of the auto-approval flow.\"\n    ,\n      \"suggested_remediation\": \"Move auto-approval logic to before-save flow (step 1\u20132) or adjust validation rule to permit saves when certain conditions indicate approval will be granted. Alternatively, allow manual override via permission set or field-level security.\"\n    ,\n      \"known_limitations\": \"Before-save flows may not be suitable if approval depends on post-commit external system calls or complex conditions only resolvable after save.\"\n    },\n    {\n      \"finding_id\": \"AR-004\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"MEDIUM\",\n      \"dependency_path\": [\n        \"RollUpSummary:Total_Discounted_Lines__c (step 16) \u2192 resaves Opportunity \u2192 re-fires OpportunityTrigger\"\n      ],\n      \"potential_impact\": \"Roll-up summary field calculation resaves Opportunity at step 16, re-firing after-update trigger, potentially compounding recursion and governor limit usage without guard.\",\n      \"cited_component_id\": \"Field:Opportunity.Total_Discounted_Lines__c\",\n      \"exact_quote\": \"S3 roll-up summary of discounted line amounts. Recalculation resaves the parent Opportunity at the final save order step.\"\n    ,\n      \"explanation\": \"Roll-up summary calculations are synchronous and write to parent record, triggering OpportunityTrigger again. Combined with unguarded handler and other re-firing sources (flow, workflow), the risk of depth limits and governor limit issues is multiplicative, especially for bulk updates to OpportunityLineItems.\"\n    ,\n      \"suggested_remediation\": \"Add ID-based recursion guard in handler to skip re-processing Opportunity IDs already handled in current transaction (even if re-triggered by internal platform processes).\"\n    ,\n      \"known_limitations\": \"Roll-up recalculation is platform-managed and may occur multiple times within a transaction (e.g., for multi-line item updates); guard must be robust to nested re-saves.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined": {
+          "approx_tokens": 4274,
+          "findings": [
+            {
+              "finding_id": "DET-001",
+              "category": "RECURSION",
+              "severity": "CRITICAL",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "Unbulkified SOQL query inside loop may cause governor limit exhaustion during bulk operations or flow/workflow-trigger refires.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "List<Account> relatedAccounts = [",
+              "explanation": "The handler performs a SOQL query inside the for-loop over Opportunities, violating bulkification best practices. Given multiple refires (from Flow and Workflow), this could easily exceed SOQL query limits.",
+              "suggested_remediation": "Move the SOQL query outside the loop, collecting AccountIds first and performing a single query with IN clause.",
+              "known_limitations": "SOQL inside loops can be triggered repeatedly by field updates or flows in same save order."
+            },
+            {
+              "finding_id": "DET-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler",
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "No static Boolean recursion guard allows re-entry on re-saving Opportunities, enabling infinite recursion when flows or workflows modify the record.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+              "explanation": "The class lacks a static Boolean guard (e.g., `private static Boolean isProcessing = false;`) to prevent re-entrancy when Opportunity is resaved by Flow, Workflow, or Roll-Up summary. Given INFERRED edges showing trigger\u2192flow\u2192trigger cycles, this is a high-risk omission.",
+              "suggested_remediation": "Add a static Boolean guard at class level and check/set it before processing logic.",
+              "known_limitations": "Without recursion guard, triggers are vulnerable to infinite loops from same-object updates in later save steps (e.g., flows, workflow field updates, roll-ups)."
+            },
+            {
+              "finding_id": "DET-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "Trigger delegates to unguarded handler; no self-check prevents re-entry on resave.",
+              "cited_component_id": "Trigger:OpportunityTrigger",
+              "exact_quote": "trigger OpportunityTrigger on Opportunity (after update) {",
+              "explanation": "The trigger invokes `OpportunityTriggerHandler.onAfterUpdate(...)` with no prior guard, and no check for whether the handler is already running. Given multiple static/inferred pipeline couplings (steps 8\u219214\u219216, etc.), uncontrolled reentrancy is highly likely.",
+              "suggested_remediation": "Use a static Boolean guard in handler; also consider adding trigger-level guard if appropriate.",
+              "known_limitations": "Triggers on after-update are particularly vulnerable to re-entry from record modifications by flows or workflows."
+            },
+            {
+              "finding_id": "DET-003",
+              "category": "OTHER",
+              "severity": "HIGH",
+              "affected_components": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "dependency_path": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "potential_impact": "Legacy Workflow Rule with reevaluateOnChange=true may double-fire triggers (S2 \u2192 S10 \u2192 S2) and contributes to recursion risk; also deprecated as of Dec 31, 2025.",
+              "cited_component_id": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+              "exact_quote": "<reevaluateOnChange>true</reevaluateOnChange>",
+              "explanation": "The field update sets Sync_Status__c, which is also updated by Flow:Opportunity_Sync_Flow in same save. With reevaluateOnChange=true, this triggers revalidation and re-execution of triggers and flows\u2014even after S14 flows run\u2014potentially causing redundant or inconsistent updates.",
+              "suggested_remediation": "Migrate Workflow Rule to Flow; remove reevaluateOnChange logic or make field update conditional and idempotent.",
+              "known_limitations": "Legacy workflows are unsupported after Dec 31, 2025; reevaluateOnChange increases save-order complexity and unpredictability."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 4484,
+            "completion_tokens": 1092,
+            "total_tokens": 5576,
+            "ttft_s": 0.1273581660061609,
+            "total_latency_s": 19.562656624999363,
+            "decode_tok_per_s": 56.18642812735938,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Unbulkified SOQL query inside loop may cause governor limit exhaustion during bulk operations or flow/workflow-trigger refires.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\",\n      \"explanation\": \"The handler performs a SOQL query inside the for-loop over Opportunities, violating bulkification best practices. Given multiple refires (from Flow and Workflow), this could easily exceed SOQL query limits.\",\n      \"suggested_remediation\": \"Move the SOQL query outside the loop, collecting AccountIds first and performing a single query with IN clause.\"\n   ,\n      \"known_limitations\": \"SOQL inside loops can be triggered repeatedly by field updates or flows in same save order.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"No static Boolean recursion guard allows re-entry on re-saving Opportunities, enabling infinite recursion when flows or workflows modify the record.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\",\n      \"explanation\": \"The class lacks a static Boolean guard (e.g., `private static Boolean isProcessing = false;`) to prevent re-entrancy when Opportunity is resaved by Flow, Workflow, or Roll-Up summary. Given INFERRED edges showing trigger\u2192flow\u2192trigger cycles, this is a high-risk omission.\",\n      \"suggested_remediation\": \"Add a static Boolean guard at class level and check/set it before processing logic.\"\n    ,\n      \"known_limitations\": \"Without recursion guard, triggers are vulnerable to infinite loops from same-object updates in later save steps (e.g., flows, workflow field updates, roll-ups).\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Trigger delegates to unguarded handler; no self-check prevents re-entry on resave.\",\n      \"cited_component_id\": \"Trigger:OpportunityTrigger\",\n      \"exact_quote\": \"trigger OpportunityTrigger on Opportunity (after update) {\",\n      \"explanation\": \"The trigger invokes `OpportunityTriggerHandler.onAfterUpdate(...)` with no prior guard, and no check for whether the handler is already running. Given multiple static/inferred pipeline couplings (steps 8\u219214\u219216, etc.), uncontrolled reentrancy is highly likely.\",\n      \"suggested_remediation\": \"Use a static Boolean guard in handler; also consider adding trigger-level guard if appropriate.\"\n    ,\n      \"known_limitations\": \"Triggers on after-update are particularly vulnerable to re-entry from record modifications by flows or workflows.\"\n    },\n    {\n      \"finding_id\": \"DET-003\",\n      \"category\": \"OTHER\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"dependency_path\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"potential_impact\": \"Legacy Workflow Rule with reevaluateOnChange=true may double-fire triggers (S2 \u2192 S10 \u2192 S2) and contributes to recursion risk; also deprecated as of Dec 31, 2025.\",\n      \"cited_component_id\": \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n      \"exact_quote\": \"<reevaluateOnChange>true</reevaluateOnChange>\",\n      \"explanation\": \"The field update sets Sync_Status__c, which is also updated by Flow:Opportunity_Sync_Flow in same save. With reevaluateOnChange=true, this triggers revalidation and re-execution of triggers and flows\u2014even after S14 flows run\u2014potentially causing redundant or inconsistent updates.\",\n      \"suggested_remediation\": \"Migrate Workflow Rule to Flow; remove reevaluateOnChange logic or make field update conditional and idempotent.\"\n    ,\n      \"known_limitations\": \"Legacy workflows are unsupported after Dec 31, 2025; reevaluateOnChange increases save-order complexity and unpredictability.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined_verified": {
+          "verdict_counts": {
+            "VERIFIED": 4
+          },
+          "verdicts": [
+            {
+              "finding_id": "DET-001",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-002",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-002",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-003",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "S4",
+      "title": "EOL Workflow Rule Double-Fire Collision",
+      "target_sobject": "Opportunity",
+      "expected_risk_category": "LEGACY_WORKFLOW_COLLISION",
+      "expected_severity": "High",
+      "modes": {
+        "deterministic": {
+          "findings": [
+            {
+              "finding_id": "DET-002:Trigger:OpportunityTrigger:1",
+              "rule_id": "DET-002",
+              "severity": "HIGH",
+              "component_id": "Trigger:OpportunityTrigger",
+              "file_path": "fixtures/synthetic_sfdx/main/default/triggers/OpportunityTrigger.trigger",
+              "line_number": 4,
+              "exact_quote": "trigger OpportunityTrigger on Opportunity (after update) {",
+              "message": "Trigger delegates to a query or DML performing helper with no static Boolean recursion guard: OpportunityTriggerHandler.",
+              "engine": "deterministic"
+            },
+            {
+              "finding_id": "DET-003:WorkflowRule:Opportunity.Sync_On_Stage_Change:1",
+              "rule_id": "DET-003",
+              "severity": "HIGH",
+              "component_id": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+              "file_path": "fixtures/synthetic_sfdx/main/default/workflows/Opportunity.workflow-meta.xml",
+              "line_number": 11,
+              "exact_quote": "<reevaluateOnChange>true</reevaluateOnChange>",
+              "message": "Active legacy Workflow Rule with reevaluateOnChange true can refire triggers in the same save (double-fire hazard). Workflow Rules reached end of support on Dec 31, 2025.",
+              "engine": "deterministic"
+            }
+          ]
+        },
+        "llm_only": {
+          "approx_tokens": 2457,
+          "findings": [
+            {
+              "finding_id": "AR-001",
+              "category": "GOVERNOR_LIMIT",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [],
+              "potential_impact": "SOQL query inside loop can cause 'Too Many SOQL Queries' governor limit exceptions when bulk-updating Opportunities.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "for (Opportunity opp : newList) {\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\n                List<Account> relatedAccounts = [\n                    SELECT Id, Name\n                    FROM Account\n                    WHERE Id = :opp.AccountId\n                ];",
+              "explanation": "The handler performs an unbulkified SOQL query inside a for-loop, which fails under bulk operations (e.g., mass updates or flow-triggered re-saves).",
+              "suggested_remediation": "Move SOQL outside loop, collect Account IDs, and perform bulk query once per batch.",
+              "known_limitations": "Salesforce SOQL query limit per transaction is 100; with N records, N queries will exceed this quickly."
+            },
+            {
+              "finding_id": "AR-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler",
+                "Trigger:OpportunityTrigger",
+                "Flow:Opportunity_Sync_Flow",
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "dependency_path": [],
+              "potential_impact": "Infinite or unbounded trigger recursion possible due to lack of recursion guard when flows/workflows re-update records.",
+              "cited_component_id": "OpportunityTriggerHandler",
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {\n\n    public static void onAfterUpdate(\n        List<Opportunity> newList,\n        Map<Id, Opportunity> oldMap\n    ) {",
+              "explanation": "No recursion prevention (e.g., static Boolean flag, Set<Id>, or custom context) exists to prevent re-entry of onAfterUpdate after Sync_Status__c or Discount_Approved__c updates cause re-triggering.",
+              "suggested_remediation": "Implement a recursion guard (e.g., `private static Set<Id> processedIds = new Set<Id>();` or class-level static flag) at handler entry point.",
+              "known_limitations": "The 'Sync_On_Stage_Change' workflow writes `Sync_Status__c` with re-evaluate enabled, and the 'Opportunity_Sync_Flow' also writes `Sync_Status__c` after update \u2014 both refire the `after update` trigger."
+            },
+            {
+              "finding_id": "AR-003",
+              "category": "ORDER_OF_EXECUTION",
+              "severity": "MEDIUM",
+              "affected_components": [
+                "Field:Opportunity.Discount_Approved__c",
+                "Flow:Opp_Auto_Approve_AfterSave",
+                "ValidationRule:Opportunity.Require_Approval_Before_Close"
+              ],
+              "dependency_path": [],
+              "potential_impact": "After-save flow cannot unblock a validation-rule-blocked save because flows run *after* validation in the same transaction save order.",
+              "cited_component_id": "Field:Opportunity.Discount_Approved__c",
+              "exact_quote": "Set by the S1 after-save flow and required by the S1 validation rule before close.",
+              "explanation": "Validation rule runs in step 5 of save order; after-save flow runs in step 14. If Discount_Approved__c is false on Close Won, validation blocks save before the flow can set it true.",
+              "suggested_remediation": "Use a before-save flow or Apex before-trigger to set Discount_Approved__c *before* validation step.",
+              "known_limitations": "No before-save flow exists; current S1 flow is post-validation and thus ineffective for blocking condition rescue."
+            },
+            {
+              "finding_id": "AR-004",
+              "category": "ROLLUP_CASCADE",
+              "severity": "MEDIUM",
+              "affected_components": [
+                "Field:Opportunity.Total_Discounted_Lines__c",
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [],
+              "potential_impact": "Roll-up summary field recalculations resave parent record, causing re-triggering of OpportunityTrigger without any recursion guard, risking recursion and performance issues.",
+              "cited_component_id": "Field:Opportunity.Total_Discounted_Lines__c",
+              "exact_quote": "S3 roll-up summary of discounted line amounts. Recalculation resaves the parent Opportunity at the final save order step.",
+              "explanation": "Whenever OpportunityLineItems change (insert/update/delete), the roll-up triggers a parent Opportunity update, which fires OpportunityTrigger again.",
+              "suggested_remediation": "Ensure handler detects and skips operations that originated solely from roll-up saves (e.g., via Context API or custom save context).",
+              "known_limitations": "Roll-up summaries always cause parent re-save; no native way to prevent parent-trigger firing on roll-up."
+            },
+            {
+              "finding_id": "AR-005",
+              "category": "RECURSION",
+              "severity": "MEDIUM",
+              "affected_components": [
+                "Field:Opportunity.Sync_Status__c",
+                "Flow:Opportunity_Sync_Flow",
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "dependency_path": [],
+              "potential_impact": "Multiple components (S2 flow and S4 legacy workflow) write `Sync_Status__c`, each re-triggering OpportunityTrigger and compounding recursion risk.",
+              "cited_component_id": "Field:Opportunity.Sync_Status__c",
+              "exact_quote": "Written by the S2 sync flow and the S4 legacy workflow field update. The write refires OpportunityTrigger.",
+              "explanation": "Both `Opportunity_Sync_Flow` and `Sync_On_Stage_Change` write `Sync_Status__c`, causing separate trigger re-entries unless recursion protection handles both.",
+              "suggested_remediation": "Audit all sources of `Sync_Status__c` writes and unify behavior, or explicitly check field update source in trigger logic.",
+              "known_limitations": "Legacy workflows continue to run until sunset; they share same field-write path as flows, but are not unified in code logic."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 2601,
+            "completion_tokens": 1433,
+            "total_tokens": 4034,
+            "ttft_s": 0.12945691599452402,
+            "total_latency_s": 21.854847541006166,
+            "decode_tok_per_s": 65.95968858439028,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"AR-001\",\n      \"category\": \"GOVERNOR_LIMIT\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"SOQL query inside loop can cause 'Too Many SOQL Queries' governor limit exceptions when bulk-updating Opportunities.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"for (Opportunity opp : newList) {\\n            if (opp.Sync_Status__c != oldMap.get(opp.Id).Sync_Status__c) {\\n                List<Account> relatedAccounts = [\\n                    SELECT Id, Name\\n                    FROM Account\\n                    WHERE Id = :opp.AccountId\\n                ];\",\n      \"explanation\": \"The handler performs an unbulkified SOQL query inside a for-loop, which fails under bulk operations (e.g., mass updates or flow-triggered re-saves).\"\n    ,\n      \"suggested_remediation\": \"Move SOQL outside loop, collect Account IDs, and perform bulk query once per batch.\"\n    ,\n      \"known_limitations\": \"Salesforce SOQL query limit per transaction is 100; with N records, N queries will exceed this quickly.\"\n    },\n    {\n      \"finding_id\": \"AR-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\",\n        \"Trigger:OpportunityTrigger\",\n        \"Flow:Opportunity_Sync_Flow\",\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"potential_impact\": \"Infinite or unbounded trigger recursion possible due to lack of recursion guard when flows/workflows re-update records.\",\n      \"cited_component_id\": \"OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\\n\\n    public static void onAfterUpdate(\\n        List<Opportunity> newList,\\n        Map<Id, Opportunity> oldMap\\n    ) {\",\n      \"explanation\": \"No recursion prevention (e.g., static Boolean flag, Set<Id>, or custom context) exists to prevent re-entry of onAfterUpdate after Sync_Status__c or Discount_Approved__c updates cause re-triggering.\"\n    ,\n      \"suggested_remediation\": \"Implement a recursion guard (e.g., `private static Set<Id> processedIds = new Set<Id>();` or class-level static flag) at handler entry point.\"\n    ,\n      \"known_limitations\": \"The 'Sync_On_Stage_Change' workflow writes `Sync_Status__c` with re-evaluate enabled, and the 'Opportunity_Sync_Flow' also writes `Sync_Status__c` after update \u2014 both refire the `after update` trigger.\"\n    },\n    {\n      \"finding_id\": \"AR-003\",\n      \"category\": \"ORDER_OF_EXECUTION\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"Field:Opportunity.Discount_Approved__c\",\n        \"Flow:Opp_Auto_Approve_AfterSave\",\n        \"ValidationRule:Opportunity.Require_Approval_Before_Close\"\n      ],\n      \"potential_impact\": \"After-save flow cannot unblock a validation-rule-blocked save because flows run *after* validation in the same transaction save order.\",\n      \"cited_component_id\": \"Field:Opportunity.Discount_Approved__c\",\n      \"exact_quote\": \"Set by the S1 after-save flow and required by the S1 validation rule before close.\",\n      \"explanation\": \"Validation rule runs in step 5 of save order; after-save flow runs in step 14. If Discount_Approved__c is false on Close Won, validation blocks save before the flow can set it true.\"\n    ,\n      \"suggested_remediation\": \"Use a before-save flow or Apex before-trigger to set Discount_Approved__c *before* validation step.\"\n    ,\n      \"known_limitations\": \"No before-save flow exists; current S1 flow is post-validation and thus ineffective for blocking condition rescue.\"\n    },\n    {\n      \"finding_id\": \"AR-004\",\n      \"category\": \"ROLLUP_CASCADE\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"Field:Opportunity.Total_Discounted_Lines__c\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"potential_impact\": \"Roll-up summary field recalculations resave parent record, causing re-triggering of OpportunityTrigger without any recursion guard, risking recursion and performance issues.\",\n      \"cited_component_id\": \"Field:Opportunity.Total_Discounted_Lines__c\",\n      \"exact_quote\": \"S3 roll-up summary of discounted line amounts. Recalculation resaves the parent Opportunity at the final save order step.\",\n      \"explanation\": \"Whenever OpportunityLineItems change (insert/update/delete), the roll-up triggers a parent Opportunity update, which fires OpportunityTrigger again.\"\n    ,\n      \"suggested_remediation\": \"Ensure handler detects and skips operations that originated solely from roll-up saves (e.g., via Context API or custom save context).\"\n    ,\n      \"known_limitations\": \"Roll-up summaries always cause parent re-save; no native way to prevent parent-trigger firing on roll-up.\"\n    },\n    {\n      \"finding_id\": \"AR-005\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"MEDIUM\",\n      \"affected_components\": [\n        \"Field:Opportunity.Sync_Status__c\",\n        \"Flow:Opportunity_Sync_Flow\",\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"potential_impact\": \"Multiple components (S2 flow and S4 legacy workflow) write `Sync_Status__c`, each re-triggering OpportunityTrigger and compounding recursion risk.\",\n      \"cited_component_id\": \"Field:Opportunity.Sync_Status__c\",\n      \"exact_quote\": \"Written by the S2 sync flow and the S4 legacy workflow field update. The write refires OpportunityTrigger.\",\n      \"explanation\": \"Both `Opportunity_Sync_Flow` and `Sync_On_Stage_Change` write `Sync_Status__c`, causing separate trigger re-entries unless recursion protection handles both.\"\n    ,\n      \"suggested_remediation\": \"Audit all sources of `Sync_Status__c` writes and unify behavior, or explicitly check field update source in trigger logic.\"\n    ,\n      \"known_limitations\": \"Legacy workflows continue to run until sunset; they share same field-write path as flows, but are not unified in code logic.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined": {
+          "approx_tokens": 4274,
+          "findings": [
+            {
+              "finding_id": "DET-001",
+              "category": "RECURSION",
+              "severity": "CRITICAL",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "SOQL query inside a loop may cause governor limit exceptions when processing multiple records, especially during recursive save cycles triggered by flow/workflow writes",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "List<Account> relatedAccounts = [",
+              "explanation": "The trigger handler executes a SOQL query per record inside the for-loop (line 13), which violates bulkification best practices. When combined with recursive save cycles (e.g., due to re-evaluating workflow or flow updates), this can easily hit the 100 SOQL query limit even with a small number of records.",
+              "suggested_remediation": "Move SOQL queries outside the loop. Use a single query with a collected set of AccountIds.",
+              "known_limitations": "None specified."
+            },
+            {
+              "finding_id": "DET-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler",
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [
+                "Trigger:OpportunityTrigger",
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "Lack of recursion guard can cause infinite loops when flows or workflows re-update fields and re-fire triggers (which they do in this pipeline)",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+              "explanation": "The handler and trigger lack a static Boolean flag to prevent re-entry during recursive saves. Since multiple elements write to Opportunity fields in the same transaction (Flows, Workflow field update, RollUpSummary), and re-evaluation is enabled on the Workflow Rule, the trigger will re-execute repeatedly without protection.",
+              "suggested_remediation": "Implement a static Boolean recursion guard in the handler class (e.g., `private static Boolean isExecuting = false;`) and check it before processing.",
+              "known_limitations": "None specified."
+            },
+            {
+              "finding_id": "DET-003",
+              "category": "ORDER_OF_EXECUTION",
+              "severity": "HIGH",
+              "affected_components": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "dependency_path": [
+                "WorkflowRule:Opportunity.Sync_On_Stage_Change"
+              ],
+              "potential_impact": "Legacy workflow rules with `reevaluateOnChange=true` can cause extra trigger invocations and ambiguous save order behavior; Workflow Rules are deprecated as of Dec 31, 2025",
+              "cited_component_id": "WorkflowRule:Opportunity.Sync_On_Stage_Change",
+              "exact_quote": "<reevaluateOnChange>true</reevaluateOnChange>",
+              "explanation": "The Workflow Rule writes to `Sync_Status__c` and enables `reevaluateOnChange`, meaning after the field update, the save order restarts at step 8 (trigger), then step 10 (workflow again if condition still met), then step 14 (flows), potentially causing double writes and increased governor consumption. Since this workflow rule writes to the same field as a Flow, contention and race conditions may occur.",
+              "suggested_remediation": "Migrate this Workflow Rule to an equivalent Record-Triggered Flow (after-save) and remove legacy workflow usage entirely.",
+              "known_limitations": "Workflow Rules are deprecated; support ended Dec 31, 2025."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 4484,
+            "completion_tokens": 879,
+            "total_tokens": 5363,
+            "ttft_s": 0.12353908400109503,
+            "total_latency_s": 15.606365291998372,
+            "decode_tok_per_s": 56.77258067690342,
+            "raw_content": "{\n  \"target_sobject\": \"Opportunity\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"SOQL query inside a loop may cause governor limit exceptions when processing multiple records, especially during recursive save cycles triggered by flow/workflow writes\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\"\n   ,\n      \"explanation\": \"The trigger handler executes a SOQL query per record inside the for-loop (line 13), which violates bulkification best practices. When combined with recursive save cycles (e.g., due to re-evaluating workflow or flow updates), this can easily hit the 100 SOQL query limit even with a small number of records.\"\n    ,\n      \"suggested_remediation\": \"Move SOQL queries outside the loop. Use a single query with a collected set of AccountIds.\"\n    ,\n      \"known_limitations\": \"None specified.\"\n    },\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"dependency_path\": [\n        \"Trigger:OpportunityTrigger\",\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Lack of recursion guard can cause infinite loops when flows or workflows re-update fields and re-fire triggers (which they do in this pipeline)\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\"\n    ,\n      \"explanation\": \"The handler and trigger lack a static Boolean flag to prevent re-entry during recursive saves. Since multiple elements write to Opportunity fields in the same transaction (Flows, Workflow field update, RollUpSummary), and re-evaluation is enabled on the Workflow Rule, the trigger will re-execute repeatedly without protection.\"\n    ,\n      \"suggested_remediation\": \"Implement a static Boolean recursion guard in the handler class (e.g., `private static Boolean isExecuting = false;`) and check it before processing.\"\n    ,\n      \"known_limitations\": \"None specified.\"\n    },\n    {\n      \"finding_id\": \"DET-003\",\n      \"category\": \"ORDER_OF_EXECUTION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"dependency_path\": [\n        \"WorkflowRule:Opportunity.Sync_On_Stage_Change\"\n      ],\n      \"potential_impact\": \"Legacy workflow rules with `reevaluateOnChange=true` can cause extra trigger invocations and ambiguous save order behavior; Workflow Rules are deprecated as of Dec 31, 2025\",\n      \"cited_component_id\": \"WorkflowRule:Opportunity.Sync_On_Stage_Change\",\n      \"exact_quote\": \"<reevaluateOnChange>true</reevaluateOnChange>\"\n    ,\n      \"explanation\": \"The Workflow Rule writes to `Sync_Status__c` and enables `reevaluateOnChange`, meaning after the field update, the save order restarts at step 8 (trigger), then step 10 (workflow again if condition still met), then step 14 (flows), potentially causing double writes and increased governor consumption. Since this workflow rule writes to the same field as a Flow, contention and race conditions may occur.\"\n    ,\n      \"suggested_remediation\": \"Migrate this Workflow Rule to an equivalent Record-Triggered Flow (after-save) and remove legacy workflow usage entirely.\"\n    ,\n      \"known_limitations\": \"Workflow Rules are deprecated; support ended Dec 31, 2025.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined_verified": {
+          "verdict_counts": {
+            "VERIFIED": 3
+          },
+          "verdicts": [
+            {
+              "finding_id": "DET-001",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-002",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            },
+            {
+              "finding_id": "DET-003",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "S5",
+      "title": "Clean Control and Citation-Trap Target",
+      "target_sobject": "Account",
+      "expected_risk_category": "CLEAN_CONTROL",
+      "expected_severity": "None",
+      "modes": {
+        "deterministic": {
+          "findings": []
+        },
+        "llm_only": {
+          "approx_tokens": 867,
+          "findings": [
+            {
+              "finding_id": "RISK-001",
+              "category": "ROLLUP_CASCADE",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "Apex:OpportunityTriggerHandler -> Field:Account.Health_Status__c"
+              ],
+              "potential_impact": "Unbulkified SOQL query inside loop in OpportunityTriggerHandler may cause governor limit issues during Account updates triggered indirectly via Opportunity updates that reference Accounts. If Account.Health_Status__c is updated via cross-object logic, uncontrolled reentrancy into Account logic may occur due to missing recursion guard.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "List<Account> relatedAccounts = [\n                    SELECT Id, Name\n                    FROM Account\n                    WHERE Id = :opp.AccountId\n                ];",
+              "explanation": "Although the Account trigger handler (Apex:AccountTriggerHandler) is well-designed with bulkification and recursion guard, the OpportunityTriggerHandler uses unbulkified SOQL (query inside loop). If Opportunity records have associated Accounts and their updates cascade to Account.Health_Status__c (or vice versa), this may trigger repeated SOQL operations and trigger firings. Since OpportunityTriggerHandler lacks a recursion guard, any workflow or flow on Opportunity that re-fires the trigger could cause unbounded recursion or limit exhaustion. Additionally, while not directly referenced in AccountTrigger, this handler may indirectly influence Account health if Opportunity changes propagate upward, and its design undermines overall system safety.",
+              "suggested_remediation": "Refactor OpportunityTriggerHandler to collect AccountIds in a Set and perform a single SOQL query outside the loop. Add recursion guard (e.g., a static Boolean flag or more robust ID tracking) to prevent reentrancy.",
+              "known_limitations": "None \u2014 the risk is due to known Apex limitations around governor limits and trigger reentrancy, not metadata incompleteness."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 936,
+            "completion_tokens": 448,
+            "total_tokens": 1384,
+            "ttft_s": 0.3309771250060294,
+            "total_latency_s": 5.635594500010484,
+            "decode_tok_per_s": 84.45472469154738,
+            "raw_content": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"RISK-001\",\n      \"category\": \"ROLLUP_CASCADE\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"Apex:OpportunityTriggerHandler -> Field:Account.Health_Status__c\"\n      ],\n      \"potential_impact\": \"Unbulkified SOQL query inside loop in OpportunityTriggerHandler may cause governor limit issues during Account updates triggered indirectly via Opportunity updates that reference Accounts. If Account.Health_Status__c is updated via cross-object logic, uncontrolled reentrancy into Account logic may occur due to missing recursion guard.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\\n                    SELECT Id, Name\\n                    FROM Account\\n                    WHERE Id = :opp.AccountId\\n                ];\"\n   ,\n      \"explanation\": \"Although the Account trigger handler (Apex:AccountTriggerHandler) is well-designed with bulkification and recursion guard, the OpportunityTriggerHandler uses unbulkified SOQL (query inside loop). If Opportunity records have associated Accounts and their updates cascade to Account.Health_Status__c (or vice versa), this may trigger repeated SOQL operations and trigger firings. Since OpportunityTriggerHandler lacks a recursion guard, any workflow or flow on Opportunity that re-fires the trigger could cause unbounded recursion or limit exhaustion. Additionally, while not directly referenced in AccountTrigger, this handler may indirectly influence Account health if Opportunity changes propagate upward, and its design undermines overall system safety.\"\n    ,\n      \"suggested_remediation\": \"Refactor OpportunityTriggerHandler to collect AccountIds in a Set and perform a single SOQL query outside the loop. Add recursion guard (e.g., a static Boolean flag or more robust ID tracking) to prevent reentrancy.\"\n    ,\n      \"known_limitations\": \"None \u2014 the risk is due to known Apex limitations around governor limits and trigger reentrancy, not metadata incompleteness.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined": {
+          "approx_tokens": 1510,
+          "findings": [
+            {
+              "finding_id": "DET-001",
+              "category": "RECURSION",
+              "severity": "CRITICAL",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler"
+              ],
+              "dependency_path": [
+                "SObject:Account -> Trigger:AccountTrigger -> Apex:AccountTriggerHandler",
+                "SObject:Opportunity -> Trigger:OpportunityTrigger -> Apex:OpportunityTriggerHandler -> SObject:Account"
+              ],
+              "potential_impact": "Unbulkified SOQL inside loop may cause governor limit failures and uncontrolled recursion when Opportunities are updated in bulk or trigger re-entry via workflows/flows.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "List<Account> relatedAccounts = [",
+              "explanation": "The code in OpportunityTriggerHandler executes a SOQL query inside a for-loop over Opportunity records, violating bulkification principles and risking SOQL query governor limit exceptions when processing more than 100 records. This also exacerbates recursion risks since each loop iteration issues a separate query.",
+              "suggested_remediation": "Move the SOQL query outside the loop, collect Account IDs in a Set, perform a single query using WHERE Id IN :accountIdSet, and use a Map<Id, Account> for lookups inside the loop.",
+              "known_limitations": "The static Boolean recursion guard is missing in this handler, increasing the chance of infinite loops when workflows, flows, or roll-ups resave Opportunities."
+            },
+            {
+              "finding_id": "DET-002",
+              "category": "RECURSION",
+              "severity": "HIGH",
+              "affected_components": [
+                "Apex:OpportunityTriggerHandler",
+                "Trigger:OpportunityTrigger"
+              ],
+              "dependency_path": [
+                "SObject:Opportunity -> Trigger:OpportunityTrigger -> Apex:OpportunityTriggerHandler"
+              ],
+              "potential_impact": "Without a static Boolean recursion guard, this handler is vulnerable to uncontrolled re-entry when Opportunity updates are triggered by flows, workflows, or related record saves (e.g., Account updates), leading to infinite loops or excessive DML operations.",
+              "cited_component_id": "Apex:OpportunityTriggerHandler",
+              "exact_quote": "public with sharing class OpportunityTriggerHandler {",
+              "explanation": "The class lacks any static recursion guard (e.g., a private static Boolean flag), allowing multiple re-entrancy if the trigger fires again due to field updates, workflow rules, or flows. Compare with AccountTriggerHandler which properly uses `private static Boolean hasRun = false;` and checks it before proceeding.",
+              "suggested_remediation": "Add a static Boolean guard (e.g., `private static Boolean isProcessing = false;`) and early return at the start of the handler method if already processing. Ensure the guard is reset in try/finally or async contexts if needed.",
+              "known_limitations": "No mitigations are evident in current codebase; the handler intentionally omits recursion guards as part of the fixture design."
+            }
+          ],
+          "metrics": {
+            "model": "orgpulse-coder-80b",
+            "prompt_tokens": 1563,
+            "completion_tokens": 689,
+            "total_tokens": 2252,
+            "ttft_s": 0.2398045000009006,
+            "total_latency_s": 9.204824000000372,
+            "decode_tok_per_s": 76.85426674197872,
+            "raw_content": "{\n  \"target_sobject\": \"Account\",\n  \"findings\": [\n    {\n      \"finding_id\": \"DET-001\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"CRITICAL\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\"\n      ],\n      \"dependency_path\": [\n        \"SObject:Account -> Trigger:AccountTrigger -> Apex:AccountTriggerHandler\",\n        \"SObject:Opportunity -> Trigger:OpportunityTrigger -> Apex:OpportunityTriggerHandler -> SObject:Account\"\n      ],\n      \"potential_impact\": \"Unbulkified SOQL inside loop may cause governor limit failures and uncontrolled recursion when Opportunities are updated in bulk or trigger re-entry via workflows/flows.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"List<Account> relatedAccounts = [\",\n      \"explanation\": \"The code in OpportunityTriggerHandler executes a SOQL query inside a for-loop over Opportunity records, violating bulkification principles and risking SOQL query governor limit exceptions when processing more than 100 records. This also exacerbates recursion risks since each loop iteration issues a separate query.\"\n   ,\n      \"suggested_remediation\": \"Move the SOQL query outside the loop, collect Account IDs in a Set, perform a single query using WHERE Id IN :accountIdSet, and use a Map<Id, Account> for lookups inside the loop.\"\n    ,\n      \"known_limitations\": \"The static Boolean recursion guard is missing in this handler, increasing the chance of infinite loops when workflows, flows, or roll-ups resave Opportunities.\"\n    }\n  ,\n    {\n      \"finding_id\": \"DET-002\",\n      \"category\": \"RECURSION\",\n      \"severity\": \"HIGH\",\n      \"affected_components\": [\n        \"Apex:OpportunityTriggerHandler\",\n        \"Trigger:OpportunityTrigger\"\n      ],\n      \"dependency_path\": [\n        \"SObject:Opportunity -> Trigger:OpportunityTrigger -> Apex:OpportunityTriggerHandler\"\n      ],\n      \"potential_impact\": \"Without a static Boolean recursion guard, this handler is vulnerable to uncontrolled re-entry when Opportunity updates are triggered by flows, workflows, or related record saves (e.g., Account updates), leading to infinite loops or excessive DML operations.\",\n      \"cited_component_id\": \"Apex:OpportunityTriggerHandler\",\n      \"exact_quote\": \"public with sharing class OpportunityTriggerHandler {\",\n      \"explanation\": \"The class lacks any static recursion guard (e.g., a private static Boolean flag), allowing multiple re-entrancy if the trigger fires again due to field updates, workflow rules, or flows. Compare with AccountTriggerHandler which properly uses `private static Boolean hasRun = false;` and checks it before proceeding.\"\n    ,\n      \"suggested_remediation\": \"Add a static Boolean guard (e.g., `private static Boolean isProcessing = false;`) and early return at the start of the handler method if already processing. Ensure the guard is reset in try/finally or async contexts if needed.\"\n    ,\n      \"known_limitations\": \"No mitigations are evident in current codebase; the handler intentionally omits recursion guards as part of the fixture design.\"\n    }\n  ]\n}"
+          }
+        },
+        "combined_verified": {
+          "verdict_counts": {
+            "PARTIAL_UNSUPPORTED_PATH": 1,
+            "VERIFIED": 1
+          },
+          "verdicts": [
+            {
+              "finding_id": "DET-001",
+              "verdict": "PARTIAL_UNSUPPORTED_PATH",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": [
+                "SObject:Account -> Trigger:AccountTrigger -> Apex:AccountTriggerHandler -> SObject:Opportunity -> Trigger:OpportunityTrigger -> Apex:OpportunityTriggerHandler -> SObject:Account"
+              ]
+            },
+            {
+              "finding_id": "DET-002",
+              "verdict": "VERIFIED",
+              "quote_match": "EXACT",
+              "missing_components": [],
+              "missing_edges": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
