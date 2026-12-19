@@ -36,15 +36,134 @@ VERDICT_COLORS = {
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PRESETS = {
-    "synthetic_sfdx": REPO_ROOT / "fixtures" / "synthetic_sfdx",
-    "oss_dreamhouse": REPO_ROOT / "fixtures" / "oss_dreamhouse",
-    "dreamhouse-lwc (corpus)": Path("/tmp/orgpulse-corpus/dreamhouse-lwc"),
-    "ebikes-lwc (corpus)": Path("/tmp/orgpulse-corpus/ebikes-lwc"),
+    "Practice problems (sample org)": REPO_ROOT / "fixtures" / "synthetic_sfdx",
+    "Sample project (Dreamhouse)": REPO_ROOT / "fixtures" / "oss_dreamhouse",
+    "Downloaded sample: Dreamhouse (LWC)": Path("/tmp/orgpulse-corpus/dreamhouse-lwc"),
+    "Downloaded sample: eBikes (LWC)": Path("/tmp/orgpulse-corpus/ebikes-lwc"),
+}
+DEFAULT_PRESET = "Practice problems (sample org)"
+CUSTOM_PRESET_LABEL = "A folder on this computer…"
+AI_MODE_LABEL = "AI check (GPU model)"
+# Plain-language names for the built-in check rules (DET codes stay as the
+# stable reference small-print next to the friendly title).
+RULE_TITLES = {
+    "DET-001": "Query or save inside a loop",
+    "DET-002": "May run itself again (no safety guard)",
+    "DET-003": "Old workflow rule still active",
+    "DET-004": "Hidden connection decided at runtime",
+    "DET-005": "Missing safety net, or formula hard to read",
+}
+VERDICT_TITLES = {
+    "VERIFIED": "Quote checked",
+    "PARTIAL_UNSUPPORTED_PATH": "Partly checked",
+    "UNVERIFIED_REJECTED": "Quote not found",
+}
+SEVERITY_TITLES = {
+    "CRITICAL": "Fix first",
+    "HIGH": "High",
+    "MEDIUM": "Medium",
+    "LOW": "Low",
+    "INFO": "Info",
 }
 # Live vLLM selector is restricted to the verified base model on purpose:
 # orgpulse-lora crashes vLLM 0.27.1 fused-MoE loading (F7/R-06). The adapter
 # comparison stays visible in the Evaluation tab as an offline result.
 LIVE_MODEL_OPTIONS = ["orgpulse-coder"]
+
+BUBBLES_HTML = (
+    '<div class="orgpulse-bubbles"><span class="b1"></span><span class="b2"></span>'
+    '<span class="b3"></span><span class="b4"></span></div>'
+)
+
+DASHBOARD_CSS = """
+<style>
+.stApp {
+    background: linear-gradient(135deg, #f6f9ff 0%, #eef6ff 45%, #fdf4ff 100%);
+}
+.block-container { position: relative; z-index: 1; }
+.stApp h1 {
+    background: linear-gradient(90deg, #4f46e5, #0891b2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+}
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, rgba(224, 231, 255, 0.85), rgba(255, 255, 255, 0.72));
+    backdrop-filter: blur(12px);
+    border-right: 1px solid rgba(148, 163, 184, 0.35);
+}
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(219, 234, 254, 0.55));
+    border: 1px solid rgba(148, 163, 184, 0.40);
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 10px 24px rgba(30, 41, 59, 0.10);
+    backdrop-filter: blur(8px);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+[data-testid="stMetric"]:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(30, 41, 59, 0.16); }
+[data-testid="stTabs"] button[role="tab"] {
+    border-radius: 999px;
+    font-weight: 700;
+    padding: 0.45rem 1.1rem;
+    margin-right: 0.4rem;
+    color: #334155;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.08);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+[data-testid="stTabs"] button[role="tab"]:hover { transform: translateY(-2px) scale(1.03); }
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 10px 22px rgba(79, 70, 229, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+[data-testid="stButton"] > button, .stDownloadButton > button {
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    font-weight: 700;
+    padding: 0.5rem 1.4rem;
+    box-shadow: 0 10px 22px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(6px);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+[data-testid="stButton"] > button:hover, .stDownloadButton > button:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 16px 32px rgba(79, 70, 229, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+[data-testid="stButton"] > button:active, .stDownloadButton > button:active { transform: scale(0.96); }
+[data-testid="stSelectbox"] > div > div, [data-testid="stTextInput"] > div > div, [data-testid="stNumberInput"] > div > div {
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
+}
+input[type="radio"], input[type="checkbox"] { accent-color: #4f46e5; }
+[data-testid="stExpander"] {
+    background: rgba(255, 255, 255, 0.70);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+}
+[data-testid="stExpander"] summary { font-weight: 700; color: #3730a3; }
+[data-testid="stDataFrame"] { border-radius: 16px; overflow: hidden; box-shadow: 0 10px 24px rgba(30, 41, 59, 0.10); }
+.orgpulse-bubbles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.orgpulse-bubbles span {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(99, 102, 241, 0.18) 60%, rgba(6, 182, 212, 0.12));
+    box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.6), 0 18px 40px rgba(99, 102, 241, 0.18);
+    animation: orgpulse-float 9s ease-in-out infinite alternate;
+}
+.orgpulse-bubbles .b1 { width: 180px; height: 180px; left: 5%; top: 10%; }
+.orgpulse-bubbles .b2 { width: 120px; height: 120px; right: 8%; top: 22%; animation-duration: 11s; }
+.orgpulse-bubbles .b3 { width: 90px; height: 90px; left: 12%; bottom: 12%; animation-duration: 8s; }
+.orgpulse-bubbles .b4 { width: 150px; height: 150px; right: 16%; bottom: 6%; animation-duration: 12s; }
+@keyframes orgpulse-float { from { transform: translateY(0); } to { transform: translateY(-26px); } }
+</style>
+"""
 
 
 @lru_cache(maxsize=8)
@@ -291,9 +410,10 @@ def build_graph_svg(graph: nx.DiGraph, target: str, max_hops: int = 2,
                 + f'<text x="{label_x:.1f}" y="{label_y:.1f}" style="text-anchor:{anchor}">{label}</text></g>'
             )
     kind_labels = {
-        "Flow": "Flow", "Trigger": "Trigger", "ApexClass": "Apex class",
-        "ValidationRule": "Validation rule", "WorkflowRule": "Workflow rule",
-        "RollUpSummary": "Roll-up summary", "ObjectField": "Field",
+        "Flow": "Flow", "Trigger": "Trigger (runs on save)",
+        "ApexClass": "Apex code class",
+        "ValidationRule": "Validation rule", "WorkflowRule": "Workflow rule (old style)",
+        "RollUpSummary": "Roll-up field (total from below)", "ObjectField": "Field",
     }
     kinds_present = [
         kind for kind in kind_labels
@@ -306,10 +426,10 @@ def build_graph_svg(graph: nx.DiGraph, target: str, max_hops: int = 2,
     legend = [
         f'<g class="legend" transform="translate({leg_x:.1f},{leg_y:.1f})">',
         f'<rect width="{leg_w:.1f}" height="{leg_h:.1f}" rx="10" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" filter="url(#soft)"/>',
-        '<text x="14" y="21" font-weight="700" font-size="12.5" fill="#0f172a">How to read this graph</text>',
-        f'<line x1="14" y1="40" x2="40" y2="40" stroke="#334155" stroke-width="2.4"/><text x="48" y="44">Static edge (proven in XML)</text>',
-        f'<line x1="14" y1="60" x2="40" y2="60" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 4"/><text x="48" y="64">Inferred edge (heuristic match)</text>',
-        f'<rect x="14" y="76" width="26" height="13" rx="4" fill="#334155"/><text x="48" y="87">Selected SObject hub</text>',
+        '<text x="14" y="21" font-weight="700" font-size="12.5" fill="#0f172a">How to read this map</text>',
+        f'<line x1="14" y1="40" x2="40" y2="40" stroke="#334155" stroke-width="2.4"/><text x="48" y="44">Proven link (written in the file)</text>',
+        f'<line x1="14" y1="60" x2="40" y2="60" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 4"/><text x="48" y="64">Likely link (matched by pattern)</text>',
+        f'<rect x="14" y="76" width="26" height="13" rx="4" fill="#334155"/><text x="48" y="87">The object you picked</text>',
     ]
     row_y = 108.0
     for kind in kinds_present:
@@ -321,9 +441,9 @@ def build_graph_svg(graph: nx.DiGraph, target: str, max_hops: int = 2,
     legend.append(f'<line x1="14" y1="{row_y + 4:.1f}" x2="{leg_w - 14:.1f}" y2="{row_y + 4:.1f}" stroke="#e2e8f0"/>')
     notes_top = row_y + 24
     for offset, note in enumerate([
-        "Inner ring: direct connections",
-        "Outer ring: two hops away",
-        "Hover for details · drag one node to move it",
+        "Ring 1: directly connected",
+        "Ring 2: two steps away",
+        "Hover for details · drag a dot to move it",
     ]):
         legend.append(f'<text x="14" y="{notes_top + offset * 17:.1f}" fill="#64748b">{html_lib.escape(note)}</text>')
     legend.append("</g>")
@@ -333,7 +453,7 @@ def build_graph_svg(graph: nx.DiGraph, target: str, max_hops: int = 2,
     btn_x, btn_y = width - btn_w - 16.0, 16.0
     parts.append(
         f'<g id="auto-align-btn" class="align-btn" transform="translate({btn_x:.1f},{btn_y:.1f})">'
-        "<title>Reset all nodes to the computed clean layout</title>"
+        "<title>Put every dot back into its tidy place</title>"
         f'<rect width="{btn_w:.1f}" height="{btn_h:.1f}" rx="9" fill="#1e293b" filter="url(#soft)"/>'
         f'<text x="{btn_w / 2:.1f}" y="{btn_h / 2 + 5:.1f}" text-anchor="middle">⟲ Auto-align</text></g>'
     )
@@ -355,13 +475,13 @@ def build_report_markdown(target, components, findings, subgraph, verified=None)
     parser_ids = slice_component_ids(subgraph, components)
     slice_findings = [f for f in findings if f.component_id in parser_ids]
     lines = [
-        f"# OrgPulse Audit: {target}",
+        f"# OrgPulse check: {target}",
         "",
-        f"Slice components: {len(parser_ids)}",
-        f"Static-verified edges: {sum(1 for e in subgraph['edges'] if e['confidence'] == 'STATIC_VERIFIED')}",
-        f"Inferred edges: {sum(1 for e in subgraph['edges'] if e['confidence'] == 'INFERRED')}",
+        f"Things checked in this view: {len(parser_ids)}",
+        f"Proven links (written in the files): {sum(1 for e in subgraph['edges'] if e['confidence'] == 'STATIC_VERIFIED')}",
+        f"Likely links (matched by pattern): {sum(1 for e in subgraph['edges'] if e['confidence'] == 'INFERRED')}",
         "",
-        "## Execution timeline",
+        "## Save order (what runs when a record is saved)",
         "",
     ]
     for entry in subgraph["execution_timeline"]:
@@ -369,11 +489,11 @@ def build_report_markdown(target, components, findings, subgraph, verified=None)
             f"- step {entry['step']}: `{entry['component_id']}` ({entry['kind']})"
         )
     if not subgraph["execution_timeline"]:
-        lines.append("- (no save-ordered components in slice)")
-    lines += ["", "## Deterministic findings", ""]
+        lines.append("- (nothing runs automatically in this view)")
+    lines += ["", "## Problems found by the quick check", ""]
     for finding in slice_findings:
         lines += [
-            f"### {finding.rule_id} · {finding.severity} · `{finding.component_id}`",
+            f"### {RULE_TITLES.get(finding.rule_id, finding.rule_id)} ({finding.rule_id}) · {finding.severity} · `{finding.component_id}`",
             "",
             f"> {finding.exact_quote}",
             "",
@@ -384,21 +504,21 @@ def build_report_markdown(target, components, findings, subgraph, verified=None)
         lines.append("- (none)")
         lines.append("")
     if verified is not None:
-        lines += ["## LLM findings (verified)", ""]
+        lines += ["## AI check findings (quotes checked against your files)", ""]
         for item in verified:
             finding = item.finding
             lines += [
-                f"### {finding.finding_id} · {finding.severity} · {item.verdict} · `{finding.cited_component_id}`",
+                f"### {finding.finding_id} · {finding.severity} · {VERDICT_TITLES.get(str(item.verdict), str(item.verdict))} ({item.verdict}) · `{finding.cited_component_id}`",
                 "",
                 f"> {finding.exact_quote}",
                 "",
                 finding.explanation,
                 "",
-                f"Remediation: {finding.suggested_remediation}",
+                f"Suggested fix: {finding.suggested_remediation}",
                 "",
             ]
         if not verified:
-            lines.append("- (no LLM findings)")
+            lines.append("- (the AI check found no problems)")
             lines.append("")
     return "\n".join(lines)
 
@@ -407,7 +527,7 @@ def load_scorecard_text() -> str:
     path = REPO_ROOT / "benchmarks" / "results" / "p5_scorecard.md"
     if path.exists():
         return path.read_text()
-    return "No scorecard found. Run scripts/score_eval.py first."
+    return "No test results found yet. Run scripts/score_eval.py first."
 
 
 def graph_export_dict(graph: nx.DiGraph) -> dict:
@@ -428,65 +548,77 @@ def _badge(text: str, color: str) -> str:
 def main() -> None:
     import streamlit as st
 
-    st.set_page_config(page_title="OrgPulse Dashboard", layout="wide")
+    st.set_page_config(page_title="OrgPulse: Salesforce impact checker", layout="wide")
+    st.markdown(DASHBOARD_CSS, unsafe_allow_html=True)
+    st.markdown(BUBBLES_HTML, unsafe_allow_html=True)
     st.title("OrgPulse")
     st.caption(
-        "Salesforce metadata blast-radius explorer. Metadata is analysed locally; "
-        "LLM audits run only against the endpoint in Settings."
+        "Before you change something in Salesforce, see what else it touches. "
+        "OrgPulse checks your files right here on this computer; the optional "
+        "AI check runs only when you press its button."
     )
 
     with st.sidebar:
-        st.header("Project")
+        st.header("1. Choose a project")
         preset_name = st.selectbox(
-            "Dataset", [*PRESETS.keys(), "Custom path"], index=0
+            "Project to check", [*PRESETS.keys(), CUSTOM_PRESET_LABEL], index=0
         )
-        custom_path = st.text_input("Custom SFDX path", value="")
-        if preset_name == "Custom path" and custom_path.strip():
+        custom_path = st.text_input("Folder path (your SFDX project folder)", value="")
+        if preset_name == CUSTOM_PRESET_LABEL and custom_path.strip():
             project_path = Path(custom_path.strip())
         else:
-            project_path = PRESETS.get(preset_name, PRESETS["synthetic_sfdx"])
-        st.header("Target")
-        max_hops = st.slider("Graph hops", min_value=1, max_value=3, value=2)
-        st.header("Mode")
+            project_path = PRESETS.get(preset_name, PRESETS[DEFAULT_PRESET])
+        st.header("2. Pick an object")
+        max_hops = st.slider(
+            "How far to look (1 = direct neighbours only)", min_value=1, max_value=3, value=2
+        )
+        st.header("3. How deep should we check?")
         mode = st.radio(
-            "Audit mode",
-            ["Deterministic Only", "LLM Audit (vLLM)"],
+            "Check type",
+            ["Quick check (built-in rules, no AI)", AI_MODE_LABEL],
             index=0,
         )
         model_choice = st.selectbox(
-            "Model", LIVE_MODEL_OPTIONS, index=0,
-            disabled=mode != "LLM Audit (vLLM)",
+            "AI model", LIVE_MODEL_OPTIONS, index=0,
+            disabled=mode != AI_MODE_LABEL,
+            help="Only the verified GPU model is offered here. The trained "
+            "adapter was tested offline; see Test results for why.",
         )
-        with st.expander("Settings"):
+        with st.expander("AI server settings"):
             endpoint = st.text_input(
-                "vLLM base URL",
+                "AI server address",
                 value=__import__("os").environ.get(
                     "ORGPULSE_VLLM_BASE_URL", "http://127.0.0.1:8000/v1"
                 ),
             )
             api_key = st.text_input(
-                "API key", type="password",
+                "Access key", type="password",
                 value=__import__("os").environ.get("ORGPULSE_VLLM_API_KEY", "orgpulse-local"),
             )
-            timeout_s = st.number_input("Timeout (s)", min_value=10, max_value=600, value=180)
+            timeout_s = st.number_input(
+                "Wait time (seconds)", min_value=10, max_value=600, value=180
+            )
 
     if not project_path.exists():
-        st.error(f"Project path not found: {project_path}")
+        st.error(f"We could not find that folder: {project_path}")
         st.stop()
 
     try:
         components, findings, graph = load_project(str(project_path))
     except Exception as exc:  # noqa: BLE001 - show in UI
-        st.error(f"Failed to parse project: {exc}")
+        st.error(f"We could not read this project. Details: {exc}")
         st.stop()
 
     targets = list_targets(components, graph)
     if not targets:
-        st.warning("No SObject targets found in this project.")
+        st.warning("No Salesforce objects found in this project yet. Pick another project or folder.")
         st.stop()
     default_target = "Opportunity" if "Opportunity" in targets else targets[0]
     with st.sidebar:
-        target = st.selectbox("Target SObject", targets, index=targets.index(default_target))
+        target = st.selectbox(
+            "Object (for example Opportunity)", targets,
+            index=targets.index(default_target),
+        )
 
     stats = project_stats(graph)
     subgraph = extract_sobject_subgraph(graph, [target], max_hops=max_hops)
@@ -495,29 +627,31 @@ def main() -> None:
 
     cols = st.columns(6)
     metrics = [
-        ("Components", len(components)),
-        ("Findings", len(findings)),
-        ("Graph nodes", stats["node_count"]),
-        ("Graph edges", stats["edge_count"]),
-        ("STATIC_VERIFIED", stats["static_verified"]),
-        ("INFERRED", stats["inferred"]),
+        ("Things checked", len(components)),
+        ("Possible problems", len(findings)),
+        ("Items in map", stats["node_count"]),
+        ("Connections in map", stats["edge_count"]),
+        ("Proven links", stats["static_verified"]),
+        ("Likely links", stats["inferred"]),
     ]
     for col, (label, value) in zip(cols, metrics):
         col.metric(label, value)
 
     tab_graph, tab_findings, tab_llm, tab_eval = st.tabs(
-        ["Blast-radius graph", "Deterministic findings", "LLM audit", "Evaluation"]
+        ["Impact map", "Problems found", "AI check", "Test results"]
     )
     with tab_graph:
-        st.subheader(f"Blast radius: {target}")
+        st.subheader(f"What touches {target}?")
         st.components.v1.html(build_graph_html(graph, target, max_hops), height=820)
         st.markdown(
-            '<span style="color:#334155">━━ static XML-proven edge</span> &nbsp; '
-            '<span style="color:#d97706">╌╌ inferred edge (dashed)</span> &nbsp; '
-            "Hover any node or edge for details. Drag a node to move only it and its connectors.",
+            '<span style="color:#334155">━━ proven link (written in the file)</span> &nbsp; '
+            '<span style="color:#d97706">╌╌ likely link (dashed)</span> &nbsp; '
+            "Hover a dot or line for details. Drag a dot to move only it. "
+            "Use Auto-align to tidy everything back.",
             unsafe_allow_html=True,
         )
-        st.markdown("**Execution timeline (ascending save order)**")
+        st.markdown("**Save order: what runs, in order, when a record is saved**")
+        st.caption("Lower step number runs earlier. Steps follow Salesforce's official save order.")
         timeline_rows = [
             {
                 "step": e["step"],
@@ -531,16 +665,16 @@ def main() -> None:
         if timeline_rows:
             st.dataframe(timeline_rows, use_container_width=True)
         else:
-            st.info("No save-ordered components in this slice.")
+            st.info("Nothing here runs automatically when this object is saved.")
 
     with tab_findings:
-        st.subheader("Deterministic findings in slice")
+        st.subheader(f"Possible problems with {target}")
         if not slice_findings:
-            st.info("No deterministic findings for this slice.")
+            st.info("Good news: the quick check found no problems for this object.")
         for finding in slice_findings:
             st.markdown(
-                f"{_badge(finding.severity, severity_color(finding.severity))} "
-                f"**{finding.rule_id}** · `{finding.component_id}` · line {finding.line_number}",
+                f"{_badge(SEVERITY_TITLES.get(finding.severity, finding.severity), severity_color(finding.severity))} "
+                f"**{RULE_TITLES.get(finding.rule_id, finding.rule_id)}** ({finding.rule_id}) · `{finding.component_id}` · line {finding.line_number}",
                 unsafe_allow_html=True,
             )
             st.markdown(f"> {finding.exact_quote}")
@@ -548,11 +682,11 @@ def main() -> None:
             st.divider()
 
     with tab_llm:
-        st.subheader("LLM audit (vLLM)")
-        if mode != "LLM Audit (vLLM)":
-            st.info("Switch Audit mode in the sidebar to LLM Audit (vLLM) to enable model calls.")
+        st.subheader("AI check")
+        if mode != AI_MODE_LABEL:
+            st.info("Choose AI check under “How deep should we check?” in the sidebar, then press the button here.")
         else:
-            if st.button("Run LLM audit", type="primary"):
+            if st.button("Run AI check", type="primary"):
                 import os
 
                 os.environ["ORGPULSE_VLLM_BASE_URL"] = endpoint.strip()
@@ -572,64 +706,65 @@ def main() -> None:
                     st.session_state["llm_verified"] = verified
                     st.session_state["llm_metrics"] = metrics_llm
                     st.success(
-                        f"Audit complete: {len(verified)} findings, "
-                        f"{metrics_llm.total_tokens} tokens, {metrics_llm.total_latency_s:.1f}s"
+                        f"AI check finished: {len(verified)} possible problems, "
+                        f"{metrics_llm.total_tokens} tokens, {metrics_llm.total_latency_s:.1f} seconds. "
+                        "Each quote was checked against your files."
                     )
                 except Exception as exc:  # noqa: BLE001 - surface friendly error
                     st.error(
-                        "LLM endpoint unreachable or rejected the request. "
-                        "Start vLLM (see Agent.md Section 4) or use Deterministic Only. "
-                        f"Detail: {exc}"
+                        "We could not reach the AI server. Check the address and "
+                        "access key under AI server settings, make sure the GPU "
+                        f"server is running, or use the quick check instead. Details: {exc}"
                     )
             verified = st.session_state.get("llm_verified")
             if verified:
                 for item in verified:
                     finding = item.finding
-                    color = VERDICT_COLORS.get(item.verdict, "#475569")
+                    color = VERDICT_COLORS.get(str(item.verdict), "#475569")
                     st.markdown(
-                        f"{_badge(item.verdict, color)} {_badge(finding.severity, severity_color(finding.severity))} "
+                        f"{_badge(VERDICT_TITLES.get(str(item.verdict), str(item.verdict)), color)} {_badge(SEVERITY_TITLES.get(finding.severity, finding.severity), severity_color(finding.severity))} "
                         f"**{finding.finding_id}** · `{finding.cited_component_id}`",
                         unsafe_allow_html=True,
                     )
                     st.markdown(f"> {finding.exact_quote}")
                     st.write(finding.explanation)
-                    st.write(f"**Path:** {' → '.join(finding.dependency_path) or '(none)'}")
-                    st.write(f"**Fix:** {finding.suggested_remediation}")
+                    st.write(f"**How it connects:** {' → '.join(finding.dependency_path) or '(no path given)'}")
+                    st.write(f"**Suggested fix:** {finding.suggested_remediation}")
                     if item.missing_components:
-                        st.warning("Missing components: " + ", ".join(item.missing_components))
+                        st.warning("Names we could not find in your files: " + ", ".join(item.missing_components))
                     if item.missing_edges:
-                        st.warning("Missing edges: " + "; ".join(item.missing_edges))
+                        st.warning("Connections we could not confirm: " + "; ".join(item.missing_edges))
                     st.divider()
-            elif mode == "LLM Audit (vLLM)":
-                st.caption("No LLM run yet in this session.")
+            elif mode == AI_MODE_LABEL:
+                st.caption("You have not run the AI check in this visit yet.")
 
     with tab_eval:
-        st.subheader("Evaluation artifacts")
+        st.subheader("How well does OrgPulse work?")
         st.markdown(load_scorecard_text())
         compare_path = REPO_ROOT / "benchmarks" / "results" / "adapter_eval_compare.json"
         st.info(
-            "LoRA adapter comparison below was evaluated offline via Transformers "
-            "generate, because vLLM 0.27.1 fused-MoE LoRA loading fails on PEFT "
-            "expert weights (F7/R-06). The live Model selector is therefore "
-            "restricted to orgpulse-coder."
+            "The trained AI adapter comparison below comes from an offline test, "
+            "not the live AI server: the live server cannot load the adapter yet "
+            "(known issue). That is why the AI model list only offers the "
+            "verified model."
         )
         if compare_path.exists():
-            with st.expander("LoRA adapter comparison (JSON)"):
+            with st.expander("Trained AI comparison (technical details)"):
                 st.json(json.loads(compare_path.read_text()))
 
-    verified_now = st.session_state.get("llm_verified") if mode == "LLM Audit (vLLM)" else None
+    verified_now = st.session_state.get("llm_verified") if mode == AI_MODE_LABEL else None
     report_md = build_report_markdown(target, components, findings, subgraph, verified_now)
     c1, c2, c3 = st.columns(3)
     c1.download_button(
-        "Download report (Markdown)", data=report_md,
+        "Download the report", data=report_md,
         file_name=f"orgpulse_{target}_report.md", mime="text/markdown",
     )
     c2.download_button(
-        "Download graph (JSON)", data=json.dumps(graph_export_dict(graph), indent=2),
+        "Download the connection map (JSON)", data=json.dumps(graph_export_dict(graph), indent=2),
         file_name=f"orgpulse_{target}_graph.json", mime="application/json",
     )
     c3.download_button(
-        "Download findings (JSON)",
+        "Download the problems list (JSON)",
         data=json.dumps([f.model_dump() for f in slice_findings], indent=2),
         file_name=f"orgpulse_{target}_findings.json", mime="application/json",
     )

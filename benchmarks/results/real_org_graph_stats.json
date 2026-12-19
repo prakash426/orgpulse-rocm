@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-12-18T18:18:10.845594+00:00",
+  "repos": {
+    "NebulaLogger": {
+      "name": "NebulaLogger",
+      "repo": "jongpie/NebulaLogger",
+      "clone_path": "/tmp/orgpulse-corpus2/jongpie__NebulaLogger",
+      "clone_status": "exists",
+      "component_count": 1077,
+      "node_count": 1025,
+      "edge_count": 1215,
+      "nodes_by_kind": {
+        "ApexClass": 136,
+        "Flow": 10,
+        "ObjectField": 805,
+        "RollUpSummary": 12,
+        "SObject": 48,
+        "Trigger": 9,
+        "ValidationRule": 5
+      },
+      "edges_by_rel": {
+        "CALLS_APEX": 95,
+        "CASCADES_PARENT_SAVE": 12,
+        "HAS_FIELD": 817,
+        "INFERRED_DML_OR_QUERY": 223,
+        "INVOKES_APEX": 8,
+        "LOOKUP_TO": 21,
+        "READS_FIELD": 6,
+        "SAVE_ORDER_INTERACTION": 13,
+        "SUMMARIZES_CHILD": 4,
+        "TRIGGERS_APEX": 9,
+        "UPDATES_FIELD": 2,
+        "VALIDATES": 5
+      },
+      "edges_by_confidence": {
+        "INFERRED": 236,
+        "STATIC_VERIFIED": 979
+      },
+      "static_verified": 979,
+      "inferred": 236,
+      "dynamic_apex_ref_edges": 0
+    },
+    "EDA": {
+      "name": "EDA",
+      "repo": "SalesforceFoundation/EDA",
+      "clone_path": "/tmp/orgpulse-corpus2/SalesforceFoundation__EDA",
+      "clone_status": "exists",
+      "component_count": 1108,
+      "node_count": 884,
+      "edge_count": 1503,
+      "nodes_by_kind": {
+        "ApexClass": 302,
+        "ObjectField": 444,
+        "SObject": 99,
+        "Trigger": 37,
+        "ValidationRule": 2
+      },
+      "edges_by_rel": {
+        "CALLS_APEX": 367,
+        "DYNAMIC_APEX_REF": 7,
+        "HAS_FIELD": 444,
+        "INFERRED_DML_OR_QUERY": 573,
+        "LOOKUP_TO": 69,
+        "READS_FIELD": 2,
+        "SAVE_ORDER_INTERACTION": 2,
+        "TRIGGERS_APEX": 37,
+        "VALIDATES": 2
+      },
+      "edges_by_confidence": {
+        "INFERRED": 582,
+        "STATIC_VERIFIED": 921
+      },
+      "static_verified": 921,
+      "inferred": 582,
+      "dynamic_apex_ref_edges": 7
+    }
+  },
+  "combined": {
+    "component_count": 2185,
+    "node_count": 1909,
+    "edge_count": 2718,
+    "static_verified": 1900,
+    "inferred": 818,
+    "dynamic_apex_ref_edges": 7
+  }
+}

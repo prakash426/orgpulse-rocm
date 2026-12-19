@@ -5,7 +5,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from orgpulse.ui.dashboard import (  # noqa: E402
+    BUBBLES_HTML,
+    DASHBOARD_CSS,
     LIVE_MODEL_OPTIONS,
+    RULE_TITLES,
+    SEVERITY_TITLES,
+    VERDICT_TITLES,
     build_graph_html,
     build_graph_svg,
     build_report_markdown,
@@ -60,9 +65,10 @@ def test_graph_svg_is_fixed_layout_with_drag():
     assert "620.0" in svg and "430.0" in svg
     assert "auto-align-btn" in svg and "Auto-align" in svg
     assert "resetLayout" in svg
-    assert "How to read this graph" in svg
-    assert "Static edge (proven in XML)" in svg
-    assert "Inferred edge (heuristic match)" in svg
+    assert "How to read this map" in svg
+    assert "Proven link (written in the file)" in svg
+    assert "Likely link (matched by pattern)" in svg
+    assert "The object you picked" in svg
     assert "HOP 1" in svg
     assert "bgGrad" in svg
 
@@ -71,9 +77,11 @@ def test_report_markdown_has_timeline_and_finding():
     components, findings, graph = load_project(SYNTHETIC)
     subgraph = extract_sobject_subgraph(graph, ["Opportunity"], max_hops=2)
     report = build_report_markdown("Opportunity", components, findings, subgraph)
-    assert "# OrgPulse Audit: Opportunity" in report
+    assert "# OrgPulse check: Opportunity" in report
     assert "step 14" in report
     assert "DET-001" in report
+    assert "Query or save inside a loop" in report
+    assert "Save order (what runs when a record is saved)" in report
     assert slice_component_ids(subgraph, components)
 
 
@@ -86,3 +94,21 @@ def test_live_model_selector_restricted_to_verified_vllm_model():
     # orgpulse-lora is excluded on purpose (F7/R-06): vLLM fused-MoE LoRA
     # loading crashes, so the adapter stays an offline Evaluation result.
     assert LIVE_MODEL_OPTIONS == ["orgpulse-coder"]
+
+
+def test_plain_language_titles_cover_all_rules_verdicts_and_severities():
+    assert set(RULE_TITLES) == {"DET-001", "DET-002", "DET-003", "DET-004", "DET-005"}
+    assert RULE_TITLES["DET-001"] == "Query or save inside a loop"
+    assert VERDICT_TITLES["VERIFIED"] == "Quote checked"
+    assert VERDICT_TITLES["UNVERIFIED_REJECTED"] == "Quote not found"
+    assert SEVERITY_TITLES["CRITICAL"] == "Fix first"
+    assert all(titles for titles in RULE_TITLES.values())
+
+
+def test_design_css_has_tabs_buttons_glass_and_bubbles():
+    assert "stTabs" in DASHBOARD_CSS
+    assert "stButton" in DASHBOARD_CSS
+    assert "backdrop-filter" in DASHBOARD_CSS
+    assert "orgpulse-bubbles" in DASHBOARD_CSS
+    assert "orgpulse-bubbles" in BUBBLES_HTML
+    assert "orgpulse-float" in DASHBOARD_CSS
