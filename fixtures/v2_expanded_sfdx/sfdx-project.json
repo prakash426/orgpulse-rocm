@@ -1,0 +1,11 @@
+{
+    "packageDirectories": [
+        {
+            "path": "main/default",
+            "default": true
+        }
+    ],
+    "name": "orgpulse-v2-expanded",
+    "namespace": "",
+    "sourceApiVersion": "62.0"
+}

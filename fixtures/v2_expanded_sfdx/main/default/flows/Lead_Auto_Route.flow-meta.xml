@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <assignments>
+        <name>Set_Default_Score</name>
+        <label>Set Default Score</label>
+        <locationX>100</locationX>
+        <locationY>100</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Lead_Score__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>50.0</numberValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>Synthetic v2 after-save flow. Gives new leads a default score after insert; the trigger handler may overwrite Lead_Score__c in the same save window.</description>
+    <label>Lead Auto Route</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>100</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Default_Score</targetReference>
+        </connector>
+        <object>Lead</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Synthetic v2 elevated sales operations permission set. Grants broad record access plus field edit rights used by the security escalation audit.</description>
+    <label>Sales Ops Elevated</label>
+    <modifyAllRecords>true</modifyAllRecords>
+    <viewAllRecords>true</viewAllRecords>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Discount_Tier__c.Tier_Percent__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.Lead_Score__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <object>Discount_Tier__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+</PermissionSet>

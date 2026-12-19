@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Quote_Margin_Guard</fullName>
+    <active>true</active>
+    <description>Synthetic v2 hook rule (G11 boundary: custom metadata only, no real CPQ package behavior). Blocks quote saves whose discount override exceeds forty percent.</description>
+    <errorConditionFormula>Discount_Override_Pct__c &gt; 0.4</errorConditionFormula>
+    <errorDisplayField>Discount_Override_Pct__c</errorDisplayField>
+    <errorMessage>Discount override cannot exceed 40 percent on synthetic quotes.</errorMessage>
+</ValidationRule>

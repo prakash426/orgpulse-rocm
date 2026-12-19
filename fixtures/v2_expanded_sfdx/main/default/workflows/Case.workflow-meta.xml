@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>Escalate_Low_SLA_Priority</fullName>
+        <description>Synthetic v2 legacy field update. Writes Priority with re-evaluation enabled on Low SLA tier cases, so the save can refire after-save automations. Workflow Rules reached end of support on Dec 31, 2025; this is the migration blueprint source.</description>
+        <field>Priority</field>
+        <literalValue>High</literalValue>
+        <name>Escalate_Low_SLA_Priority</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Escalate_On_Low_SLA</fullName>
+        <actions>
+            <name>Escalate_Low_SLA_Priority</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <description>Fires on every change where SLA_Tier__c is Low and runs the legacy priority field update.</description>
+        <formula>SLA_Tier__c = "Low"</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

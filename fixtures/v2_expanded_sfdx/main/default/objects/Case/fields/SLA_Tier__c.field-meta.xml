@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SLA_Tier__c</fullName>
+    <description>Synthetic SLA tier driving both the escalation flow and the legacy workflow rule on Case.</description>
+    <label>SLA Tier</label>
+    <length>20</length>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+</CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Discount_Override_Pct__c</fullName>
+    <description>Synthetic quote discount override percent, guarded by Quote_Margin_Guard and synced by SBQQ_Quote_Sync.</description>
+    <label>Discount Override Pct</label>
+    <precision>18</precision>
+    <scale>2</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>
