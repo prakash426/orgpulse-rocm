@@ -795,7 +795,9 @@ def main() -> None:
     st.markdown(
         """
         <style>
-        .stApp { background: linear-gradient(160deg, #f7fbff 0%, #eef4ff 45%, #fdf7ec 100%); }
+        .stApp { background: linear-gradient(160deg, #f7fbff 0%, #eef4ff 45%, #fdf7ec 100%); color: #1e293b !important; }
+        .stApp p, .stApp li, .stApp span, .stApp label { color: #243b53 !important; }
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4 { color: #12283f !important; }
         .block-container { padding-top: 1.2rem; }
         h1 { color: #0f2a4a; }
         div[data-testid="stButton"] > button {
@@ -921,7 +923,8 @@ def main() -> None:
         _band_color = {"HEALTHY": "#15803d", "MODERATE": "#b45309", "AT_RISK": "#b91c1c"}
         st.markdown(
             f"**Overall org health: {_badge(str(health.score), _band_color.get(health.band, '#475569'))}** "
-            f"&nbsp; Band: **{health.band}** (80+ healthy, 55-79 needs attention, below 55 at risk)."
+            f"&nbsp; Band: **{health.band}** (80+ healthy, 55-79 needs attention, below 55 at risk).",
+            unsafe_allow_html=True,
         )
         st.caption(
             "Scores start at 100 per object and drop for each problem found: "
@@ -960,7 +963,8 @@ def main() -> None:
             for item in unused:
                 st.markdown(
                     f"- {_badge('Check before deleting', '#b45309')} **{item.component_id}** "
-                    f"({item.kind}): no other file points to it statically."
+                    f"({item.kind}): no other file points to it statically.",
+                    unsafe_allow_html=True,
                 )
         else:
             st.success("Nothing looks unused from a static scan. Every automation here is referenced somewhere.")
@@ -1077,7 +1081,8 @@ def main() -> None:
                 " ".join(
                     _badge(f"{SEVERITY_SHAPES.get(k, '○')} {k} × {v}", SEVERITY_COLORS.get(k, "#475569"))
                     for k, v in sorted(_sev_counts.items())
-                )
+                ),
+                unsafe_allow_html=True,
             )
             _obj_by_id = {c.component_id: c.sobject for c in components}
             _order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
@@ -1088,7 +1093,7 @@ def main() -> None:
                 _cat = RULE_CATEGORY_LABELS.get(_f.rule_id, "")
                 _title = RULE_TITLES.get(_f.rule_id, _f.rule_id)
                 _where_obj = _obj_by_id.get(_f.component_id, "")
-                st.markdown(f"{_badge_html} {_badge(_symbol + ' ' + _cat if _cat else _symbol, '#334155')} **{_title}** ({_f.rule_id})" + (f" — affects {_where_obj}" if _where_obj else ""))
+                st.markdown(f"{_badge_html} {_badge(_symbol + ' ' + _cat if _cat else _symbol, '#334155')} **{_title}** ({_f.rule_id})" + (f" — affects {_where_obj}" if _where_obj else ""), unsafe_allow_html=True)
                 st.markdown(f"- **What:** {_f.message}")
                 st.markdown(f"- **Where:** `{_f.component_id}` (line {_f.line_number})")
                 st.markdown(f"- **Exact evidence from the file:** `{_f.exact_quote}`")
@@ -1138,7 +1143,7 @@ def main() -> None:
                 st.info("Add at least one changed file path.")
             else:
                 _risk = assess_cicd_risk(_changed, components, findings, field_graph)
-                st.markdown(_badge(f"Deployment risk: {_risk.risk_rating}", _risk_color(_risk.risk_rating)))
+                st.markdown(_badge(f"Deployment risk: {_risk.risk_rating}", _risk_color(_risk.risk_rating)), unsafe_allow_html=True)
                 st.markdown(f"**{len(_risk.affected_sobjects)}** objects affected: {', '.join(_risk.affected_sobjects) or 'none'}")
                 st.markdown(f"**{len(_risk.blast_radius_components)}** things could feel the change:")
                 for _cid in _risk.blast_radius_components[:25]:
@@ -1192,7 +1197,7 @@ def main() -> None:
                             continue
                         for verdict in c.get("citation_verdicts") or []:
                             _ok = verdict.get("verdict") in {"EXACT", "WHITESPACE_NORMALIZED"}
-                            st.markdown(f"- `{verdict.get('source_component')}` {_quote_badge(_ok)}")
+                            st.markdown(f"- `{verdict.get('source_component')}` {_quote_badge(_ok)}", unsafe_allow_html=True)
                 try:
                     _power = load_replay_power()
                     st.caption(
@@ -1264,7 +1269,7 @@ def main() -> None:
                         _check = verify_citations(_payload, _org["sources"])
                         for _verdict in _check["verdicts"]:
                             _ok = _verdict.get("verdict") in {"EXACT", "WHITESPACE_NORMALIZED"}
-                            st.markdown(f"- `{_verdict.get('source_component')}` {_quote_badge(_ok)}")
+                            st.markdown(f"- `{_verdict.get('source_component')}` {_quote_badge(_ok)}", unsafe_allow_html=True)
                         with st.expander("Full answer"):
                             st.json(_payload)
                     st.caption(

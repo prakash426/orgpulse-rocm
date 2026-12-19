@@ -126,3 +126,21 @@ def test_apptest_help_texts_and_hops_range():
     selects = {s.label: s for s in at.selectbox}
     assert "__c" in (selects["Object"].help or "")
     assert "orgpulse-local" in (selects["AI check (GPU model)"].help or "") or "adapter" in (selects["AI check (GPU model)"].help or "")
+
+
+def test_theme_config_is_explicit_light_and_no_raw_badge_html_visible():
+    config = (REPO_ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    assert 'base = "light"' in config
+    assert "textColor" in config
+    # Every markdown call that carries a badge must opt into HTML rendering,
+    # otherwise Streamlit prints the span markup as literal text (owner bug).
+    source = (REPO_ROOT / "src" / "orgpulse" / "ui" / "dashboard.py").read_text(encoding="utf-8")
+    lines = source.splitlines()
+    checked = 0
+    for idx, line in enumerate(lines):
+        if "st.markdown(" in line:
+            window = "\n".join(lines[idx: idx + 7])
+            if "_badge" in window or "_quote_badge" in window:
+                assert "unsafe_allow_html=True" in window, f"badge markdown without HTML flag near line {idx + 1}"
+                checked += 1
+    assert checked >= 5, f"expected several badge markdown calls, found {checked}"
