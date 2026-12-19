@@ -516,6 +516,35 @@ def parse_file(path: Path, root: Path) -> ParsedComponent | None:
         return fallback
 
 
+def list_objects_and_fields(components: list[ParsedComponent]) -> dict[str, list[str]]:
+    """Map every discovered SObject to its sorted field API names.
+
+    Discovery is fully dynamic (no hardcoded object list): declared
+    ``Field:<Obj>.<Field>`` components contribute their field, and bare
+    field references on any component contribute theirs against the
+    referenced object when qualified (``Obj.Field``) or the component's
+    own SObject otherwise. Standard and custom (``*__c``) objects are
+    handled identically.
+    """
+    found: dict[str, set[str]] = {}
+    for component in components:
+        if component.component_id.startswith("Field:"):
+            body = component.component_id.split(":", 1)[-1]
+            if "." in body:
+                sobject, field = body.split(".", 1)
+                if sobject and field:
+                    found.setdefault(sobject, set()).add(field)
+        for ref in component.references.get("fields") or []:
+            if "." in ref:
+                sobject, field = ref.split(".", 1)
+            else:
+                sobject, field = component.sobject or "", ref
+            field = field.rsplit(".", 1)[-1]
+            if sobject and field:
+                found.setdefault(sobject, set()).add(field)
+    return {obj: sorted(fields) for obj, fields in sorted(found.items())}
+
+
 def parse_sfdx_directory(root: Path) -> list[ParsedComponent]:
     """Parse every classified metadata file under an SFDX source root."""
     root = Path(root)
@@ -529,4 +558,9 @@ def parse_sfdx_directory(root: Path) -> list[ParsedComponent]:
     return components
 
 
-__all__ = ["MAX_FILE_BYTES", "parse_file", "parse_sfdx_directory"]
+__all__ = [
+    "MAX_FILE_BYTES",
+    "list_objects_and_fields",
+    "parse_file",
+    "parse_sfdx_directory",
+]
