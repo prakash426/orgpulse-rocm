@@ -154,3 +154,10 @@ def test_enter_hint_hidden_and_no_placeholders():
     assert "padding-right: 10rem" not in source
     # Salesforce-style help icons instead of placeholders, everywhere.
     assert "placeholder=" not in source
+
+
+def test_element_animations_disabled_no_fade_replay():
+    # Streamlit replays fade-in animations on changed elements each rerun;
+    # tabs 2-5 looked washed out in screenshots. Animations stay off.
+    source = (REPO_ROOT / "src" / "orgpulse" / "ui" / "dashboard.py").read_text(encoding="utf-8")
+    assert ".stApp *, .stApp *::before, .stApp *::after { animation: none !important; transition: none !important; }" in source

@@ -816,6 +816,7 @@ def main() -> None:
         [data-testid="stSelectbox"] div, [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input { color: #16324f !important; }
         [data-testid="stSidebar"] label, [data-testid="stSidebar"] p { color: #243b53 !important; }
         div[data-testid="InputInstructions"] { display: none !important; }
+        .stApp *, .stApp *::before, .stApp *::after { animation: none !important; transition: none !important; }
         </style>
         """,
         unsafe_allow_html=True,
