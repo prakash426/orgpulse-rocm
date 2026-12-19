@@ -79,8 +79,19 @@ DASHBOARD_CSS = """
 <style>
 .stApp {
     background: linear-gradient(135deg, #f6f9ff 0%, #eef6ff 45%, #fdf4ff 100%);
+    color: #1e293b;
 }
-.block-container { position: relative; z-index: 1; }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebar"] { color: #1e293b; }
+[data-testid="stSidebar"] label, [data-testid="stSidebar"] p { color: #334155; }
+[data-testid="stMetricLabel"] p { color: #475569; }
+[data-testid="stMetricValue"] div { color: #0f172a; }
+.stApp h2, .stApp h3 { color: #1e293b; }
+[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: #1e293b !important; }
+[data-testid="stMarkdown"] p, [data-testid="stCaption"] p { color: #334155; }
+[data-testid="stSelectbox"] div, [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input { color: #1e293b; }
+[data-testid="stRadio"] label p { color: #1e293b; }
+[data-testid="stSlider"] label p { color: #334155; }
 .stApp h1 {
     background: linear-gradient(90deg, #4f46e5, #0891b2);
     -webkit-background-clip: text;
@@ -102,7 +113,7 @@ DASHBOARD_CSS = """
     transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 [data-testid="stMetric"]:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(30, 41, 59, 0.16); }
-[data-testid="stTabs"] button[role="tab"] {
+[data-testid="stTabs"] [role="tab"] {
     border-radius: 999px;
     font-weight: 700;
     padding: 0.45rem 1.1rem;
@@ -113,8 +124,8 @@ DASHBOARD_CSS = """
     box-shadow: 0 4px 12px rgba(30, 41, 59, 0.08);
     transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
-[data-testid="stTabs"] button[role="tab"]:hover { transform: translateY(-2px) scale(1.03); }
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+[data-testid="stTabs"] [role="tab"]:hover { transform: translateY(-2px) scale(1.03); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
     background: linear-gradient(135deg, #6366f1, #06b6d4);
     color: #ffffff;
     border: none;
@@ -149,7 +160,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: #4f46e5; }
 }
 [data-testid="stExpander"] summary { font-weight: 700; color: #3730a3; }
 [data-testid="stDataFrame"] { border-radius: 16px; overflow: hidden; box-shadow: 0 10px 24px rgba(30, 41, 59, 0.10); }
-.orgpulse-bubbles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.orgpulse-bubbles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
 .orgpulse-bubbles span {
     position: absolute;
     border-radius: 50%;
@@ -550,7 +561,6 @@ def main() -> None:
 
     st.set_page_config(page_title="OrgPulse: Salesforce impact checker", layout="wide")
     st.markdown(DASHBOARD_CSS, unsafe_allow_html=True)
-    st.markdown(BUBBLES_HTML, unsafe_allow_html=True)
     st.title("OrgPulse")
     st.caption(
         "Before you change something in Salesforce, see what else it touches. "
