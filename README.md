@@ -2,6 +2,7 @@
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0">
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/ROCm-vLLM_on_MI300X-22d3ee.svg" alt="ROCm vLLM on MI300X">
+  <img src="https://img.shields.io/badge/AMD-AI_Developer_Program-ED1C24.svg" alt="Built as part of the AMD AI Developer Program">
   <img src="https://img.shields.io/badge/Tests-119_passing-brightgreen.svg" alt="Tests: 119 passing">
   <img src="https://img.shields.io/badge/Platform-V1%2BV2-brightgreen.svg" alt="Platform V1 plus V2">
 </p>
@@ -14,7 +15,7 @@
   <strong>Salesforce architectural intelligence</strong> — deterministic parsing, a typed dependency graph, self-hosted AMD ROCm inference, and verbatim evidence verification for every claim.
 </p>
 
-OrgPulse surfaces the failures single-silo scanners miss: two automations writing the same field at different save-order steps, a roll-up recalculation that resaves the parent into its triggers, a legacy Workflow Rule and a Flow fighting over the same field in one save. It runs on local SFDX files with no org credentials required, and every AI risk claim must cite a verbatim quote that exists in the cited file.
+Built as part of the AMD AI Developer Program, whose MI300X credits powered the recorded GPU evaluations in this repo. OrgPulse surfaces the failures single-silo scanners miss: two automations writing the same field at different save-order steps, a roll-up recalculation that resaves the parent into its triggers, a legacy Workflow Rule and a Flow fighting over the same field in one save. It runs on local SFDX files with no org credentials required, and every AI risk claim must cite a verbatim quote that exists in the cited file.
 
 ## Quickstart
 
