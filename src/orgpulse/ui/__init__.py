@@ -8,12 +8,14 @@ from .dashboard import (
     list_targets,
     load_project,
     main,
+    preset_options,
     project_stats,
     severity_color,
 )
 
 __all__ = [
     "PRESETS",
+    "preset_options",
     "build_graph_html",
     "build_graph_svg",
     "build_report_markdown",

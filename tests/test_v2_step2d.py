@@ -13,8 +13,10 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from orgpulse.cli import main as cli_main  # noqa: E402
 from orgpulse.ingest.sf_cli import (  # noqa: E402
     list_authenticated_orgs,
+    login_org,
     retrieve_selected_objects,
     validate_alias,
+    validate_instance_url,
     validate_sobjects,
 )
 from orgpulse.ui.dashboard import (  # noqa: E402
@@ -148,6 +150,55 @@ def test_retrieve_rejects_bad_inputs_before_running(tmp_path):
         retrieve_selected_objects("ok", ["Bad;Name"], dest_root=tmp_path, runner=runner)
     with pytest.raises(ValueError):
         retrieve_selected_objects("ok", [], dest_root=tmp_path, runner=runner)
+
+
+def test_login_org_runs_web_login_with_validated_inputs():
+    captured = {}
+
+    def runner(cmd, timeout):
+        captured["cmd"] = cmd
+        captured["timeout"] = timeout
+        return _Proc(0, "raw output with SECRETTOKENVALUE and orgId 00DSECRET")
+
+    result = login_org("Pathway", "https://test.salesforce.com", runner=runner)
+    assert result["logged_in"] is True
+    assert result["alias"] == "Pathway"
+    cmd = captured["cmd"]
+    assert cmd[:4] == ["sf", "org", "login", "web"]
+    assert "--alias" in cmd and "Pathway" in cmd
+    assert "--instance-url" in cmd and "https://test.salesforce.com" in cmd
+    assert captured["timeout"] == 600
+    blob = json.dumps(result)
+    assert "SECRETTOKENVALUE" not in blob
+    assert "00DSECRET" not in blob
+
+
+def test_login_org_rejects_bad_alias_and_url_before_running():
+    def runner(cmd, timeout):
+        raise AssertionError("runner must not be called for invalid input")
+
+    with pytest.raises(ValueError):
+        login_org("../escape", "", runner=runner)
+    for bad_url in [
+        "http://login.salesforce.com",
+        "https://evil.example.com",
+        "https://login.salesforce.com/path?x=1",
+        "https://user:pw@login.salesforce.com",
+        "not a url",
+    ]:
+        with pytest.raises(ValueError):
+            validate_instance_url(bad_url)
+    assert validate_instance_url("") == "https://login.salesforce.com"
+    assert validate_instance_url("https://acme.my.salesforce.com/") == "https://acme.my.salesforce.com"
+
+
+def test_login_org_graceful_when_sf_fails():
+    def failing(cmd, timeout):
+        return _Proc(1, "SECRETTOKENVALUE in raw output")
+
+    result = login_org("Pathway", "", runner=failing)
+    assert result["logged_in"] is False
+    assert "SECRETTOKENVALUE" not in json.dumps(result)
 
 
 # -------------------------------------------------------------- dashboard

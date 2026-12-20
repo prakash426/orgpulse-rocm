@@ -14,3 +14,7 @@ id_ed25519*
 local_orgs/
 *.log
 benchmarks/raw_private/
+# Maintainer build notes kept locally, not distributed with the repo
+docs/PROJECT_TRACKER.md
+docs/Results.md
+docs/Agent.md
