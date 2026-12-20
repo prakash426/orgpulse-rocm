@@ -362,3 +362,16 @@ def test_no_benchmarks_tab_in_final_dashboard():
     assert "tab_bench" not in source
     assert "BENCH_TITLES" not in source
     assert "plain_scorecard_text" not in source
+
+
+def test_hero_banner_has_amd_program_pill_and_readme_has_no_red_badge():
+    # Owner call Dec 20: program credit as a pill label at the top right of
+    # the hero banner (CancerLens style), not a badge in the top badge row.
+    import xml.etree.ElementTree as ET
+
+    svg_text = (REPO_ROOT / "assets" / "orgpulse-hero.svg").read_text(encoding="utf-8")
+    ET.fromstring(svg_text)
+    assert "AMD AI DEVELOPER PROGRAM" in svg_text
+    assert "#2dd4bf" in svg_text.lower()
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert "badge/AMD-AI_Developer_Program" not in readme
