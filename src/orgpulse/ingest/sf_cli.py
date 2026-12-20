@@ -12,12 +12,15 @@ import json
 import re
 import shutil
 import subprocess
+import urllib.parse
 from pathlib import Path
 
 ALIAS_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 SOBJECT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(__c|__e|__mdt)?$")
 LIST_TIMEOUT_S = 15
 RETRIEVE_TIMEOUT_S = 300
+LOGIN_TIMEOUT_S = 600
+DEFAULT_INSTANCE_URL = "https://login.salesforce.com"
 
 
 def _default_runner(cmd: list[str], timeout: float):
@@ -45,6 +48,95 @@ def validate_sobjects(sobjects: list[str]) -> list[str]:
             raise ValueError(f"invalid SObject API name: {name!r}")
         validated.append(name)
     return validated
+
+
+def validate_instance_url(instance_url: str) -> str:
+    """Salesforce instance URL for web login; https Salesforce hosts only.
+
+    Empty means the default production endpoint. Paths, queries, embedded
+    credentials and ports are rejected so a pasted link cannot smuggle
+    extra parameters into the sign in command.
+    """
+    raw = (instance_url or "").strip()
+    if not raw:
+        return DEFAULT_INSTANCE_URL
+    parsed = urllib.parse.urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    allowed = (
+        host in {"login.salesforce.com", "test.salesforce.com"}
+        or host.endswith(".my.salesforce.com")
+        or host.endswith(".force.com")
+    )
+    if (
+        parsed.scheme != "https"
+        or not allowed
+        or parsed.username
+        or parsed.password
+        or parsed.port
+        or parsed.query
+        or parsed.fragment
+        or parsed.path not in ("", "/")
+    ):
+        raise ValueError(f"invalid Salesforce instance URL: {instance_url!r}")
+    return f"https://{host}"
+
+
+def login_org(
+    alias: str,
+    instance_url: str = "",
+    *,
+    timeout: float = LOGIN_TIMEOUT_S,
+    runner=None,
+) -> dict:
+    """Sign in through Salesforce's own web page via the sf CLI.
+
+    The username and password are entered on Salesforce's page, never in
+    OrgPulse. The sf CLI keeps the resulting session in its own protected
+    store on this computer; OrgPulse stores no password and no token, and
+    raw sf output (which can carry org URLs) is never returned. Raises
+    ValueError for invalid alias or instance URL before anything runs.
+    """
+    alias = validate_alias(alias)
+    url = validate_instance_url(instance_url)
+    result = {
+        "logged_in": False,
+        "alias": alias,
+        "instance_url": url,
+        "message": "",
+    }
+    if runner is None and not _sf_available():
+        result["message"] = (
+            "Salesforce CLI (sf) not found on PATH. Install sf on this "
+            "computer first, then sign in here."
+        )
+        return result
+    cmd = [
+        "sf", "org", "login", "web",
+        "--alias", alias,
+        "--instance-url", url,
+    ]
+    run = runner or _default_runner
+    try:
+        proc = run(cmd, timeout)
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        result["message"] = (
+            "Sign in did not finish. No browser sign in completed within "
+            "10 minutes, or sf could not be run."
+        )
+        return result
+    if proc.returncode != 0:
+        result["message"] = (
+            "Salesforce sign in failed or was cancelled. Check the org "
+            "address and try again."
+        )
+        return result
+    result["logged_in"] = True
+    result["message"] = (
+        f"Signed in as {alias}. Salesforce saved the session on this "
+        "computer through the sf CLI. OrgPulse keeps no password or token. "
+        "Copy objects below and the org will appear in Org to check."
+    )
+    return result
 
 
 def list_authenticated_orgs(runner=None) -> dict:
@@ -186,17 +278,20 @@ def retrieve_selected_objects(
         return result
     result["retrieved"] = True
     result["message"] = (
-        f"Retrieved into {dest} (gitignored). Point the custom folder "
-        "picker at that folder to analyse it locally."
+        f"Retrieved into {dest} (gitignored). Refresh the page and "
+        f"{alias} will appear in Org to check at the top."
     )
     return result
 
 
 __all__ = [
     "ALIAS_RE",
+    "LOGIN_TIMEOUT_S",
     "SOBJECT_RE",
     "list_authenticated_orgs",
+    "login_org",
     "retrieve_selected_objects",
     "validate_alias",
+    "validate_instance_url",
     "validate_sobjects",
 ]

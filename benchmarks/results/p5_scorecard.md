@@ -1,6 +1,6 @@
-# P5-01 Four-Mode Scorecard (synthetic_sfdx, MI300X run)
+# Four mode scorecard (Test org, saved GPU run)
 
-Generated: 2026-12-19T07:23:19.658423+00:00 from eval generated 2026-12-17T22:15:11.189567+00:00.
+Generated: 2026-12-19T20:28:24.481783+00:00 from eval generated 2026-12-17T22:15:11.189567+00:00.
 
 S1 to S4 share target_sobject=Opportunity, so Opportunity-level combined runs evaluate the unified Opportunity subgraph (identical per-target prompts across S1-S4). S5 is the Account clean control (0 findings expected).
 

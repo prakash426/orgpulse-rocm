@@ -13,6 +13,7 @@ from orgpulse.ui.dashboard import (  # noqa: E402
     VERDICT_TITLES,
     build_graph_html,
     build_graph_svg,
+    graph_legend_lines,
     build_report_markdown,
     list_targets,
     load_project,
@@ -65,10 +66,10 @@ def test_graph_svg_is_fixed_layout_with_drag():
     assert "620.0" in svg and "430.0" in svg
     assert "auto-align-btn" in svg and "Auto-align" in svg
     assert "resetLayout" in svg
-    assert "How to read this map" in svg
-    assert "Proven link (written in the file)" in svg
-    assert "Likely link (matched by pattern)" in svg
-    assert "The object you picked" in svg
+    # Legend moved below the map in the page (owner screenshot: it covered
+    # node labels inside the map), so the wording now lives in the helper.
+    assert "How to read this map" not in svg
+    assert "Proven link (written in the file)" in "\n".join(graph_legend_lines(["Flow"]))
     assert "HOP 1" in svg
     assert "bgGrad" in svg
 

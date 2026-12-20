@@ -322,7 +322,7 @@ def _fmt_pct(value) -> str:
 def render_scorecard(summary: dict) -> str:
     modes = summary["modes"]
     lines = [
-        "# P5-01 Four-Mode Scorecard (synthetic_sfdx, MI300X run)",
+        "# Four mode scorecard (Test org, saved GPU run)",
         "",
         f"Generated: {summary['generated_at']} from eval generated {summary.get('eval_generated_at')}.",
         "",

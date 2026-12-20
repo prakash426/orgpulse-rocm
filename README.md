@@ -2,7 +2,8 @@
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0">
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/ROCm-vLLM_on_MI300X-22d3ee.svg" alt="ROCm vLLM on MI300X">
-  <img src="https://img.shields.io/badge/Tests-86_passing-brightgreen.svg" alt="Tests: 86 passing">
+  <img src="https://img.shields.io/badge/AMD-AI_Developer_Program-ED1C24.svg" alt="Built as part of the AMD AI Developer Program">
+  <img src="https://img.shields.io/badge/Tests-119_passing-brightgreen.svg" alt="Tests: 119 passing">
   <img src="https://img.shields.io/badge/Platform-V1%2BV2-brightgreen.svg" alt="Platform V1 plus V2">
 </p>
 
@@ -14,7 +15,7 @@
   <strong>Salesforce architectural intelligence</strong> — deterministic parsing, a typed dependency graph, self-hosted AMD ROCm inference, and verbatim evidence verification for every claim.
 </p>
 
-OrgPulse surfaces the failures single-silo scanners miss: two automations writing the same field at different save-order steps, a roll-up recalculation that resaves the parent into its triggers, a legacy Workflow Rule and a Flow fighting over the same field in one save. It runs on local SFDX files with no org credentials required, and every AI risk claim must cite a verbatim quote that exists in the cited file.
+Built as part of the AMD AI Developer Program, whose MI300X credits powered the recorded GPU evaluations in this repo. OrgPulse surfaces the failures single-silo scanners miss: two automations writing the same field at different save-order steps, a roll-up recalculation that resaves the parent into its triggers, a legacy Workflow Rule and a Flow fighting over the same field in one save. It runs on local SFDX files with no org credentials required, and every AI risk claim must cite a verbatim quote that exists in the cited file.
 
 ## Quickstart
 
@@ -23,10 +24,19 @@ python3 -m venv .venv
 .venv/bin/pip install -e .        # cross-platform install from pyproject.toml
 .venv/bin/python -m orgpulse scan fixtures/synthetic_sfdx
 .venv/bin/streamlit run app.py    # dashboard at http://127.0.0.1:8501
-.venv/bin/pytest -v               # 86 tests
+.venv/bin/pytest -v               # 119 tests
 ```
 
 The frozen `requirements.txt` from the original development venv is kept for exact reproduction on that platform; `pyproject.toml` is the supported install path on any platform (Python 3.11 or newer, tested on 3.12 in CI).
+
+### Connect a Salesforce org (optional)
+
+No sign in is needed to check local project folders. To check a live org from the dashboard sidebar:
+
+1. Install the Salesforce CLI (`sf`) on your computer.
+2. Open **Connect a live Salesforce org**, choose a short org name (for example Pathway), pick Production, Sandbox, or paste your My Domain address, then choose **Open Salesforce sign in**.
+3. Sign in on Salesforce's own web page in your browser. OrgPulse never sees or stores your password or token; `sf` keeps the signed in session on your computer.
+4. Enter the object API names to copy, choose **Copy selected objects to this computer**, then pick the org by name in **Org to check** at the top. Copied files stay in the gitignored `local_orgs/` folder on your computer, and the panel forgets the signed in org after 10 minutes without activity.
 
 Unified CLI commands: `scan`, `health`, `field-impact`, `cicd-check`, and `ui`. Example:
 
@@ -49,8 +59,8 @@ Unified CLI commands: `scan`, `health`, `field-impact`, `cicd-check`, and `ui`. 
 10. **CI/CD deployment risk gate.** Changed files map to affected objects, a two-hop blast radius, in-radius findings, health impact, a LOW to CRITICAL rating, and a review-only regression checklist. It never deploys.
 11. **Grounded AI workflows (nine).** Multi-object audits, change-impact simulation, natural-language org Q&A (including your own free-text question), auto technical docs, regression test plans, PR diff risk, legacy workflow migration blueprints, Apex remediation advice, and security escalation audits. Every output item must quote its source verbatim, and code or test recommendations are marked review-only.
 12. **Evidence verifier.** Checks component existence, dependency paths against the graph, and that each quote exists word for word inside the cited component only. Verdicts: VERIFIED, PARTIAL_UNSUPPORTED_PATH, UNVERIFIED_REJECTED.
-13. **Live org option.** With the Salesforce CLI signed in, selected objects can be retrieved into a gitignored local folder only. Org IDs and tokens are never stored or shown.
-14. **Dashboard.** Five plain-language tabs for admins through architects: Org Health & Overview, Impact Map (object and field levels, radial save-order map with legend and Auto-align), Problems, Permissions & CI/CD, AI Architect Copilot (live GPU model or saved GPU answers at $0), and Benchmarks & Evidence.
+13. **Live org option.** Sign in through Salesforce's own web page via the Salesforce CLI from the dashboard sidebar (see Connect a Salesforce org above). Selected objects are retrieved into a gitignored local folder only, the org then appears by name in **Org to check**, and Org IDs and tokens are never stored or shown by OrgPulse.
+14. **Dashboard.** Four plain-language tabs for admins through architects: Org Health & Overview, Impact Map (object and field levels, radial save-order map with legend below it and Auto-align, plus zoom and drag), Problems, Permissions & CI/CD, and AI Architect Copilot (a live model server on your computer, or saved answers at no cost). The sidebar AI model name is the name your model server must offer; only the verified name is listed.
 15. **Saved GPU replay.** When no GPU is running, the dashboard replays the recorded MI300X answers with their quote-check badges, so the full evidence trail is inspectable offline.
 
 ## Measured results: 16 GB laptop vs MI300X (192 GB)
@@ -105,7 +115,7 @@ Deterministic mode catches the planted loop, recursion, and legacy-workflow faul
 - `src/orgpulse/ui/` Streamlit dashboard (`app.py` at the root)
 - `fixtures/` synthetic practice orgs and the held-out Dreamhouse slice
 - `benchmarks/results/` every measured artifact behind the numbers above
-- `docs/` tracker, results register with gaps and decisions, and the AMD submission draft
+- `docs/AMD_SUBMISSION.md` submission draft (maintainer build notes are kept locally by the maintainers and are not part of the distributed repo)
 
 ## Security posture
 
