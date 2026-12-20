@@ -2,7 +2,6 @@
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0">
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/ROCm-vLLM_on_MI300X-22d3ee.svg" alt="ROCm vLLM on MI300X">
-  <img src="https://img.shields.io/badge/AMD-AI_Developer_Program-ED1C24.svg" alt="Built as part of the AMD AI Developer Program">
   <img src="https://img.shields.io/badge/Tests-119_passing-brightgreen.svg" alt="Tests: 119 passing">
   <img src="https://img.shields.io/badge/Platform-V1%2BV2-brightgreen.svg" alt="Platform V1 plus V2">
 </p>
